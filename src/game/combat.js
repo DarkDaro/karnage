@@ -1,6 +1,6 @@
-export function createCombat({ S, SFX, P, blood, spriteFx, rnd, pick }) {
+export function createCombat({ S, SFX, P, blood, spriteFx, rnd, pick, AW = 760, clamp = v => v }) {
   function comboScale(f){const chain=(f.comboT!==undefined&&f.comboT<60)?(f.combo||0):0;return Math.max(.55,1-chain*.07);}// 24.10: спад урона в длинной серии
-  function hitStunFor(att,opts){const combo=(att.comboT!==undefined&&att.comboT<60)?(att.combo||0):0;return opts&&opts.launch?18:Math.max(12,18-combo*2);}// 25.10: длинная серия быстрее отпускает жертву
+  function hitStunFor(att,opts){const combo=(att.comboT!==undefined&&att.comboT<60)?(att.combo||0):0;return opts&&opts.launch?18:Math.max(8,18-combo*3);}// 30.11: длинная серия быстро отпускает жертву — стан падает на 3 за хит, минимум 8, иначе мэш одного приёма затыкивает навсегда
   function massScale(f){const w=(f.def&&f.def.weight)||f.weight||1;return Math.max(.82,Math.min(1.15,1.12-(w-1)*.16));}// 25.10: масса гасит горизонтальный отброс
   function autoHit(a,dmg){
   const f=a.foe;
@@ -70,7 +70,8 @@ export function createCombat({ S, SFX, P, blood, spriteFx, rnd, pick }) {
   if(opts.launch){def.vy=-8;def.vx=att.face*Math.min(3,kb);def.state='hit';def.st=0;def.hvx=att.face*Math.min(3,kb);SFX.upper();S.shake=5;}
   else if(def.hp<=0&&S.battle.phase==='fight'){def.state='hit';def.st=0;def.hvx=att.face*4;SFX.hitH();}
   else if((opts.knock||d>9||def.hp<=0)&&!opts.chain){def.state='down';def.st=0;def.vx=att.face*kb;def.vy=-5;def.hvx=att.face*3;SFX.hitH();S.shake=6;if(!opts.noHitFx)S.fx.push({ty:'ring',x:def.x,y:def.y-def.def.h*.55,t:0,col:'#f8d060'});}// 08.09: roundhouse всегда валит + ударное кольцо
-  else{def.state='hit';def.st=0;def.hvx=opts.still?0:att.face*Math.min(2.4,kb);if(opts.chain){def.vx=0;def.hvx=0;}def.vy=def.onGround?-2:0;(Math.random()<.4?SFX.hitV:SFX.hit)();S.shake=2;}return'hit';}// 01.10: +opts.still — AoE не отбрасывает
+  else{def.state='hit';def.st=0;const pc=(att.comboT!==undefined&&att.comboT<60)?Math.min(6,att.combo||0):0;def.hvx=opts.still?0:att.face*Math.min(5.2,2.4+pc*.5);if(!opts.still&&att.onGround)att.x=clamp(att.x-att.face*(1.2+pc*.3),16,AW-16);// 30.11: отдача атакующему и рост отброса с комбо — мэш в углу больше не бесконечен
+  if(opts.chain){def.vx=0;def.hvx=0;}def.vy=def.onGround?-2:0;(Math.random()<.4?SFX.hitV:SFX.hit)();S.shake=2;}return'hit';}// 01.10: +opts.still — AoE не отбрасывает
 
   return { autoHit, resolveHit };
 }

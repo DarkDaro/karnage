@@ -199,7 +199,7 @@ function impactFx(ty,x,y,color,p){const shard=ty==='shard',c=color||'#f8d060';
   }
   return false;}
 /* БОЕЦ */
-const {autoHit,resolveHit}=createCombat({S,SFX,P,blood,spriteFx,rnd,pick});
+const {autoHit,resolveHit}=createCombat({S,SFX,P,blood,spriteFx,rnd,pick,AW,clamp});
 const F=createFighter({
   S, FL, GR, AW, clamp, lerp, rnd, pick, P, blood, spriteFx, SFX, smoke, resolveHit, autoHit,
 });
