@@ -165,6 +165,8 @@ release                 built folder for playing
 
 ## Documentation
 
+- `docs/ROADMAP.md` — roadmap: what is next and in which order.
+- `docs/TECH_DEBT.md` — technical debt registry: rules and entries.
 - `docs/HANDOFF.md` — starting a new chat: state, commands, next tasks.
 - `docs/STATUS.md` — current state, what is done, what is left and the work order.
 - `docs/ASSETS.md` — brief on environment and effects, licenses and pipeline.
