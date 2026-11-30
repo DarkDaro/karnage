@@ -2237,14 +2237,14 @@
   }
 
   // src/game/combat.js
-  function createCombat({ S, SFX, P, blood, spriteFx, rnd, pick }) {
+  function createCombat({ S, SFX, P, blood, spriteFx, rnd, pick, AW = 760, clamp: clamp2 = (v) => v }) {
     function comboScale(f) {
       const chain = f.comboT !== void 0 && f.comboT < 60 ? f.combo || 0 : 0;
       return Math.max(0.55, 1 - chain * 0.07);
     }
     function hitStunFor(att, opts) {
       const combo = att.comboT !== void 0 && att.comboT < 60 ? att.combo || 0 : 0;
-      return opts && opts.launch ? 18 : Math.max(12, 18 - combo * 2);
+      return opts && opts.launch ? 18 : Math.max(8, 18 - combo * 3);
     }
     function massScale(f) {
       const w = f.def && f.def.weight || f.weight || 1;
@@ -2480,7 +2480,9 @@
       } else {
         def.state = "hit";
         def.st = 0;
-        def.hvx = opts.still ? 0 : att.face * Math.min(2.4, kb);
+        const pc = att.comboT !== void 0 && att.comboT < 60 ? Math.min(6, att.combo || 0) : 0;
+        def.hvx = opts.still ? 0 : att.face * Math.min(5.2, 2.4 + pc * 0.5);
+        if (!opts.still && att.onGround) att.x = clamp2(att.x - att.face * (1.2 + pc * 0.3), 16, AW - 16);
         if (opts.chain) {
           def.vx = 0;
           def.hvx = 0;
@@ -8547,7 +8549,7 @@
       }
       return false;
     }
-    const { autoHit, resolveHit } = createCombat({ S, SFX, P, blood, spriteFx, rnd, pick });
+    const { autoHit, resolveHit } = createCombat({ S, SFX, P, blood, spriteFx, rnd, pick, AW, clamp: clamp2 });
     const F = createFighter({
       S,
       FL,

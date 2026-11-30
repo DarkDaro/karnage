@@ -724,7 +724,7 @@ test('long combos shorten hitstun', async () => {
     };
     return { first: hitStun(0), long: hitStun(4) };
   });
-  assert.deepEqual(result, { first: 18, long: 12 });
+  assert.deepEqual(result, { first: 18, long: 8 });// 30.11: стан падает на 3 за хит, минимум 8 — мэш одного приёма больше не затыкивает
 });
 
 test('blocked punch can be canceled into a throw', async () => {
