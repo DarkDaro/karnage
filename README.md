@@ -1,201 +1,202 @@
 # KARNAGE
 
-**KARNAGE — браузерный файтинг, который работает как статический сайт на GitHub Pages.** Открыть игру: https://darkdaro.github.io/karnage/ — установка не нужна.
+> **Русская версия:** [README.ru.md](README.ru.md)
 
-Внутри 13 бойцов, 10 арен, аркада с финальным боссом, бой против CPU, режим на двоих и тренировка с пассивным манекеном. Графика рисуется процедурно в Canvas 2D, звук собран из WAV/MP3 и Web Audio, шрифты и ассеты лежат локально. Серверная часть не нужна: сайт целиком статический.
+**KARNAGE is a browser fighting game that runs as a static site on GitHub Pages.** Play it here: https://darkdaro.github.io/karnage/ — no installation required.
 
-## Что есть на сайте
+The game ships 13 fighters, 10 arenas, an arcade run with a final boss, a fight against the CPU, a two-player local mode and a training room with a passive dummy. All graphics are drawn procedurally in Canvas 2D, audio is a mix of WAV/MP3 and Web Audio, and fonts and assets are stored locally. No backend is needed: the site is fully static.
 
-- 13 бойцов с разной скоростью, весом, уроном и двумя спецприёмами.
-- 10 арен с параллаксом, погодой и декором.
-- Аркада с сохранением прогресса, финальным боссом и залом славы; VS CPU и 2P за одной клавиатурой.
-- Тренировка: выбери бойца, манекен стоит или блокирует, HP и ярость не кончаются, виден ввод, `T` — блок, `R` — сброс, `Esc` — список приёмов.
-- Суперы, фаталити, комбо-счётчик, блок, бег, рывок, броски и special cancel.
-- Damage scaling в длинных комбо и проверенные границы урона/дальности/скорости.
-- CC0-эффекты: `hitLight`, `hitHeavy`, `dust`, `block`, `smoke`, `dustRun`, `fireImpact`, `iceImpact`, `shadowImpact`, `explosion`.
-- Все 10 арен на ассетах: слои `far/mid/props/fg`, параллакс, свет и погода; передний план не перекрывает бойцов.
-- UI: 9-slice панели из Kenney Fantasy UI, общий фон меню, карточки паузы и выбора без наложений.
-- Мобильный режим: touch D-pad, P/K/блок, отдельные кнопки броска `P+K`, командного броска `↓P+K`, спецприёмов `СПЕЦ1`/`СПЕЦ2` и супера `СУПЕР`, пауза, safe-area и кнопка полного экрана `ЭКРАН`; кнопки адаптивные 44–56 px, сетка считается от `visualViewport`; в landscape логическая ширина сцены растёт под 20:9 и canvas заполняет экран, в portrait игра центрируется над управлением и показывает кнопку `РАЗВЕРНУТЬ`. Есть PWA-манифест с landscape-ориентацией для установки на домашний экран.
-- Локальные шрифты, без CDN.
-- Настройки в главном меню: звук, голос, громкость, CRT, кровь, тряска и reduce motion.
-- Звук включён по умолчанию; WAV-эффекты и MP3-музыка, настройка сохраняется.
+## Features
 
-## Как устроен сайт
+- 13 fighters with different speed, weight, damage and two special moves each.
+- 10 arenas with parallax, weather and scenery.
+- Arcade with saved progress, a final boss and a hall of fame; VS CPU and 2P on one keyboard.
+- Training: pick a fighter, the dummy stands still or blocks, HP and rage never run out, input is displayed, `T` toggles block, `R` resets, `Esc` shows the move list.
+- Supers, fatalities, combo counter, block, running, dodges, throws and special cancels.
+- Damage scaling in long combos and verified damage/range/speed boundaries.
+- Anti-stun-lock combat rules: hitstun decays in long chains, the 4th consecutive hit forces a knockdown, and getting up is fully invulnerable.
+- CC0 effects: `hitLight`, `hitHeavy`, `dust`, `block`, `smoke`, `dustRun`, `fireImpact`, `iceImpact`, `shadowImpact`, `explosion`.
+- All 10 arenas built from assets: `far/mid/props/fg` layers, parallax, lighting and weather; foreground layers never cover the fighters.
+- UI: 9-slice panels from Kenney Fantasy UI, a shared menu background, and pause/character-select cards without overlaps.
+- Mobile mode: touch D-pad, P/K/block, dedicated throw buttons `P+K` and command throw `↓P+K`, specials `SPEC1`/`SPEC2` and super `SUPER`, pause, safe areas and a fullscreen button; buttons scale adaptively at 44–56 px, the grid is computed from `visualViewport`. In landscape the logical scene width stretches toward 20:9 and the canvas fills the screen; in portrait the game is centered above the controls with an `EXPAND` button. A PWA manifest with landscape orientation supports home-screen installation.
+- Local fonts, no CDN.
+- Main-menu settings: sound, voices, volume, CRT, blood, screen shake and reduced motion.
+- Sound on by default; WAV effects and MP3 music, the choice is persisted.
 
-- GitHub Pages раздаёт статику из ветки `main`; точка входа — корневой `index.html`.
-- `index.html` подключает `release/app.js`; папку `release/` можно открыть локально без сервера.
-- `dev.html` и `npm run dev` — режим разработки с модулями из `src/`.
-- Бэкенда, базы данных и CDN нет: HTML, CSS, JS, шрифты, звук и графика лежат в репозитории.
-- На touch-устройствах автоматически появляется мобильное управление.
+## How the site works
 
-## Требования
+- GitHub Pages serves static files from the `main` branch; the entry point is the root `index.html`.
+- `index.html` loads `release/app.js`; the `release/` folder can be opened locally without a server.
+- `dev.html` and `npm run dev` are the development mode with modules from `src/`.
+- There is no backend, database or CDN: HTML, CSS, JS, fonts, audio and graphics all live in the repository.
+- Touch devices automatically get mobile controls.
 
-- Node.js 24 и npm 11.
-- Python 3.14 — для `tools/audit.py` и `tools/assets_import.py`.
-- Chromium для Playwright: `npx playwright install chromium`.
+## Requirements
 
-## Статус
+- Node.js 24 and npm 11.
+- Python 3.14 — for `tools/audit.py` and `tools/assets_import.py`.
+- Chromium for Playwright: `npx playwright install chromium`.
 
-- Живая страница: https://darkdaro.github.io/karnage/ — запущена.
-- Готовый запуск: `index.html` (подхватывает `release/app.js`).
-- Сборка для переноса: `release/index.html`.
-- Активная разработка: `dev.html` → `src/main.js` → `src/game/karnage.js`.
-- Бойцы и арены вынесены в `src/data`.
-- Основная логика пока остаётся в переходной обёртке монолита; разбор на модули продолжается.
-- Бойцы, портреты, HUD и эффекты рисуются из `src/render/render.js`; титул, логотип и меню — из `src/render/ui-art.js`.
-- Звук, WAV/MP3-банк, SFX и музыка вынесены в `src/audio/audio.js`.
-- Подключены 10 FX-атласов: `hitLight`, `hitHeavy`, `dust`, `block`, `smoke`, `dustRun`, `fireImpact`, `iceImpact`, `shadowImpact`, `explosion`.
-- Тесты: 90 сценариев (14 unit + 76 Playwright), ESLint покрывает `src`.
-- Известные ошибки и ограничения: `DEVNOTES.md`.
+## Status
 
-## Запуск
+- Live page: https://darkdaro.github.io/karnage/ — running.
+- Ready-made launch: `index.html` (loads `release/app.js`).
+- Portable build: `release/index.html`.
+- Active development: `dev.html` → `src/main.js` → `src/game/karnage.js`.
+- Fighters and arenas live in `src/data`.
+- Core logic is still in a transitional monolith wrapper; the split into modules continues.
+- Fighters, portraits, HUD and effects are drawn in `src/render/render.js`; the title, logo and menu are drawn in `src/render/ui-art.js`.
+- Sound, the WAV/MP3 bank, SFX and music live in `src/audio/audio.js`.
+- 10 FX atlases are connected: `hitLight`, `hitHeavy`, `dust`, `block`, `smoke`, `dustRun`, `fireImpact`, `iceImpact`, `shadowImpact`, `explosion`.
+- Tests: 90 scenarios (14 unit + 76 Playwright), ESLint covers `src`.
+- Known bugs and limitations: `DEVNOTES.md`.
 
-### Онлайн
+## Running
 
-GitHub Pages: https://darkdaro.github.io/karnage/ — страница запущена.
+### Online
 
-Проверено: титул, меню, 13 бойцов, 10 арен, FX-атласы, без 404 и ошибок в консоли.
+GitHub Pages: https://darkdaro.github.io/karnage/ — the page is live.
 
-Страница отдаёт корневой `index.html`, который загружает `release/app.js` и `release/assets`. После изменений в `src/` или `assets/` нужно выполнить `npm run build`, закоммитить `release/` и запушить.
+Verified: title, menu, 13 fighters, 10 arenas, FX atlases, no 404s or console errors.
 
-### Готовая сборка
+The page serves the root `index.html`, which loads `release/app.js` and `release/assets`. After changes in `src/` or `assets/` run `npm run build`, commit `release/` and push.
 
-Открыть `index.html` в корне проекта двойным кликом. Он загружает `release/app.js` и локальные ассеты; сервер не нужен.
+### Ready build
 
-Папку `release/` можно переносить отдельно: внутри свой `index.html`, `app.js` и `assets/`.
+Open `index.html` in the project root by double-clicking. It loads `release/app.js` and local assets; no server needed.
 
-### Разработка
+The `release/` folder can be moved elsewhere on its own: it contains its own `index.html`, `app.js` and `assets/`.
+
+### Development
 
 ```bash
 npm ci
 npm run dev
 ```
 
-Открыть `http://127.0.0.1:8613/dev.html`.
+Open `http://127.0.0.1:8613/dev.html`.
 
-После изменений в `src/` или `assets/` пересобрать релиз:
+After changes in `src/` or `assets/`, rebuild the release:
 
 ```bash
 npm run build
 ```
 
-`release/` — генерируемая папка. Правки нужно вносить в `src/` и `assets/`, а не в `release/`.
+`release/` is a generated folder. Make edits in `src/` and `assets/`, not in `release/`.
 
-### Тесты
+### Tests
 
 ```bash
 npx playwright install chromium
 npm test
 ```
 
-`npm test` собирает release, запускает unit-тесты и Playwright-сценарии.
+`npm test` builds the release, runs the unit tests and the Playwright scenarios.
 
-## Управление
+## Controls
 
-| Действие | Игрок 1 | Игрок 2 |
+| Action | Player 1 | Player 2 |
 |---|---|---|
-| Ходьба | `A` / `D` | `←` / `→` |
-| Прыжок | `W` | `↑` |
-| Присед | `S` | `↓` |
-| Рука | `J` | `I` |
-| Нога | `K` | `O` |
-| Блок | `L` | `P` |
-| Апперкот | `S` + `J` | `↓` + `I` |
-| Подсечка | `S` + `K` | `↓` + `O` |
-| Roundhouse | назад + `K` | назад + `O` |
-| Бег | двойной тап направления | двойной тап направления |
-| Рывок-уклонение | бег + `L` | бег + `P` |
-| Спецприём | направления + `J`/`K` | направления + `I`/`O` |
-| Супер | `S`, `S` + `J` при полной ярости | `↓`, `↓` + `I` при полной ярости |
-| Бросок | `J` + `K` вблизи | `I` + `O` вблизи |
-| Фаталити | комбинация в окне `FINISH HIM` | комбинация в окне `FINISH HIM` |
+| Walk | `A` / `D` | `←` / `→` |
+| Jump | `W` | `↑` |
+| Crouch | `S` | `↓` |
+| Punch | `J` | `I` |
+| Kick | `K` | `O` |
+| Block | `L` | `P` |
+| Uppercut | `S` + `J` | `↓` + `I` |
+| Sweep | `S` + `K` | `↓` + `O` |
+| Roundhouse | back + `K` | back + `O` |
+| Run | double-tap a direction | double-tap a direction |
+| Dodge | run + `L` | run + `P` |
+| Special move | directions + `J`/`K` | directions + `I`/`O` |
+| Super | `S`, `S` + `J` at full rage | `↓`, `↓` + `I` at full rage |
+| Throw | `J` + `K` up close | `I` + `O` up close |
+| Fatality | combination during the `FINISH HIM` window | combination during the `FINISH HIM` window |
 
-`M` — звук. Звук включён по умолчанию; настройки в главном меню меняют его, выбор сохраняется. `Esc` — пауза в бою и возврат назад в меню.
+`M` — mute. Sound is on by default; settings in the main menu change it and the choice is saved. `Esc` — pause in a fight and back navigation in menus.
 
-В главном меню пункт «НАСТРОЙКИ» открывает звук, голос, громкость, CRT, кровь, тряску и reduce motion. Управление: `W`/`S` — выбор, `A`/`D` — изменение, `J` — переключить, `Esc` — назад.
+The «SETTINGS» item in the main menu opens sound, voices, volume, CRT, blood, shake and reduced motion. Navigation: `W`/`S` — select, `A`/`D` — change, `J` — toggle, `Esc` — back.
 
-Комбинации спецприёмов и фаталити показываются в паузе и на экране выбора. В комбинациях `←`/`→` означают «назад/вперёд относительно взгляда», а не физическую сторону экрана.
+Special-move and fatality combinations are shown in the pause menu and on the character-select screen. In combinations `←`/`→` mean "away from / toward the opponent", not the physical screen side.
 
-Бросок делается `J` + `K` вблизи; он не блокируется и не ловит присед или прыжок. После попадания обычной атакой можно отменить её в спецприём; по блоку и промаху отмена не работает.
+A throw is performed with `J` + `K` up close; it cannot be blocked and it does not catch a crouch or a jump. After a regular attack connects, it can be canceled into a special move; the cancel does not work on block or on whiff.
 
-## Режимы
+## Modes
 
-- **Аркада** — 11 обычных противников и финальный босс «КАЙЗЕР-ПРАЙМ». Прогресс сохраняется; продолжение доступно из главного меню.
-- **Бой против CPU** — выбор бойца, соперника, сложности и арены.
-- **Бой на двоих** — за одной клавиатурой.
+- **Arcade** — 11 regular opponents and the final boss «KAISER-PRIME». Progress is saved; continues are available from the main menu.
+- **VS CPU** — pick a fighter, an opponent, the difficulty and the arena.
+- **2P local** — on one keyboard.
 
-## Структура
+## Structure
 
 ```text
-index.html              готовый запуск из корня
-dev.html                dev-вход для сервера
-src/main.js             вход приложения
-src/game/karnage.js     переходная обёртка монолита
-src/data                бойцы и арены
-src/legacy              замороженная копия исходного монолита
+index.html              ready-made launch from the root
+dev.html                dev entry for the server
+src/main.js             application entry
+src/game/karnage.js     transitional monolith wrapper
+src/data                fighters and arenas
+src/legacy              frozen copy of the original monolith
 assets/styles           CSS
-assets/fonts            локальные WOFF2 и тексты OFL
-assets/fx               атласы эффектов
-assets/vendor           исходные CC0-паки и лицензии
+assets/fonts            local WOFF2 and OFL license texts
+assets/fx               effect atlases
+assets/vendor           source CC0 packs and licenses
 tools                   serve, build, check, audit
-tests                   unit и e2e
-docs                    архитектура, тесты, управление, концепт
-archive                 снимки для отката
-release                 собранная папка для запуска
+tests                   unit and e2e
+docs                    architecture, testing, controls, concept
+archive                 snapshots for rollback
+release                 built folder for playing
 ```
 
-## Команды
+## Commands
 
-| Команда | Что делает |
+| Command | What it does |
 |---|---|
-| `npm run dev` | Локальный сервер без кеша |
-| `npm run build` | Собирает `release/` через esbuild |
-| `npm run build -- --minify` | Собирает release с минифицированным `app.js` |
-| `npm test` | Сборка + unit + e2e |
-| `npm run test:unit` | Проверка данных, текстов и комбинаций |
-| `npm run test:e2e` | Браузерные сценарии через dev-server |
-| `npm run check` | Синтаксис, ESLint и аудит |
-| `npm run audit` | UTF-8, BOM, скобки, ростер, документация |
-| `npm run audit:fix-bom` | Удаляет UTF-8 BOM из текстовых файлов |
-| `npm run audit:write-roster` | Обновляет таблицу роспера в `DEVNOTES.md` |
-| `npm run assets:build` | Пересобирает атласы эффектов из `assets/vendor` |
+| `npm run dev` | Local server without caching |
+| `npm run build` | Builds `release/` via esbuild |
+| `npm run build -- --minify` | Builds release with a minified `app.js` |
+| `npm test` | Build + unit + e2e |
+| `npm run test:unit` | Data, texts and combinations checks |
+| `npm run test:e2e` | Browser scenarios via the dev server |
+| `npm run check` | Syntax, ESLint and audit |
+| `npm run audit` | UTF-8, BOM, braces, roster, documentation |
+| `npm run audit:fix-bom` | Removes UTF-8 BOM from text files |
+| `npm run audit:write-roster` | Updates the roster table in `DEVNOTES.md` |
+| `npm run assets:build` | Rebuilds the effect atlases from `assets/vendor` |
 
-## Документация
+## Documentation
 
-- `docs/HANDOFF.md` — старт нового чата: состояние, команды, следующие задачи.
-- `docs/STATUS.md` — текущее состояние, что сделано, что осталось и порядок работ.
-- `docs/ASSETS.md` — бриф по окружению и эффектам, лицензии и пайплайн.
-- `DEVNOTES.md` — архитектура, состояния, известные проблемы, правила правок.
-- `docs/ARCHITECTURE.md` — слои и контракты.
-- `docs/TESTING.md` — тесты и детерминированный прогон.
-- `docs/CONTROLS.md` — управление.
-- `docs/karnage-concept.md` — концепт.
-- `CHANGELOG.md` — изменения по версиям.
+- `docs/HANDOFF.md` — starting a new chat: state, commands, next tasks.
+- `docs/STATUS.md` — current state, what is done, what is left and the work order.
+- `docs/ASSETS.md` — brief on environment and effects, licenses and pipeline.
+- `DEVNOTES.md` — architecture, states, known issues, editing rules.
+- `docs/ARCHITECTURE.md` — layers and contracts.
+- `docs/TESTING.md` — tests and deterministic runs.
+- `docs/CONTROLS.md` — controls.
+- `docs/karnage-concept.md` — concept.
+- `CHANGELOG.md` — changes per version.
 
-## Лицензии
+## License
 
-Шрифты Russo One и Rubik Mono One распространяются по SIL Open Font License 1.1. Тексты лицензий — в `assets/fonts/`, сводка — в `LICENSES.md`.
+The game code, graphics, audio and all other materials (except the third-party assets listed below) are proprietary — see `LICENSE` for the terms of use. The Russo One and Rubik Mono One fonts are distributed under the SIL Open Font License 1.1 with license texts in `assets/fonts/`; third-party CC0 assets are listed in `LICENSES.md`.
 
-Лицензия кода пока не выбрана: проект распространяется как `UNLICENSED`.
+## Assets
 
-## Ассеты
+- `assets/fx` — finished effect atlases and `fx.json`.
+- `assets/vendor` — source CC0 packs, `LICENSE.txt` and `SOURCE.md`.
+- `assets/vendor/*/extracted/` is not in git; it is unpacked from the zip.
+- Rebuild: `npm run assets:build`.
+- Brief and next slots: `docs/ASSETS.md`.
 
-- `assets/fx` — готовые атласы эффектов и `fx.json`.
-- `assets/vendor` — исходные CC0-паки, `LICENSE.txt` и `SOURCE.md`.
-- `assets/vendor/*/extracted/` не входит в git; распаковывается из zip.
-- Пересборка: `npm run assets:build`.
-- Бриф и следующие слоты: `docs/ASSETS.md`.
+## Archive
 
-## Архив
+`archive/2026-10-24-baseline/` — the original monolith, the concept, the old `DEVNOTES.md` and `karnage.rar`.
 
-`archive/2026-10-24-baseline/` — исходный монолит, концепт, старый `DEVNOTES.md` и `karnage.rar`.
+`archive/2026-10-24-infrastructure/` — a release snapshot after the project was split out and moved to the modular entry.
 
-`archive/2026-10-24-infrastructure/` — снимок release после выделения проекта и перехода на модульный вход.
+`archive/2026-10-24-preproduction/` — a snapshot after the finish/KO, input, supers and status blockers.
 
-`archive/2026-10-24-preproduction/` — снимок после блокеров finish/KO, ввода, суперов и статусов.
+`archive/2026-10-24-fx-pilot/` — a snapshot after the CC0 effects were connected.
 
-`archive/2026-10-24-fx-pilot/` — снимок после подключения CC0-эффектов.
+`archive/2026-10-24-handoff/` — a snapshot before the new chat: FX, mute, blockstun/wakeup, technical pass.
 
-`archive/2026-10-24-handoff/` — снимок перед новым чатом: FX, mute, blockstun/wakeup, технический проход.
-
-Архивы хранятся в git для отката.
+The archives are kept in git for rollback.
