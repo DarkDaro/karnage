@@ -1500,6 +1500,10 @@
           SFX.swing();
           for (let i = 0; i < 6; i++) P(this.x, this.y - rnd(4, 22), -this.running * rnd(1, 2.2), rnd(-1, 0), "#9a9080", 16, 2, 0.04);
         }
+        if (this.state === "hit" && this.st > (this.hitStun || 18) && this.onGround) {
+          this.state = "idle";
+          this.vx = 0;
+        }
         const M = { idle: 1, walk: 1, crouch: 1, block: 1, atk: 1, cast: 1, super: 1, fatal: 1, jump: 1 }[this.state] ? 1 : 0;
         if (M) {
           if (this.state === "super" || this.state === "cast" || this.state === "atk") this.running = 0;
@@ -1569,13 +1573,7 @@
             else this.startAtk("jkick");
           }
         } else this.vx *= 0.98;
-        if (this.state === "hit") {
-          this.vx = this.hvx;
-          if (this.st > (this.hitStun || 18) && this.onGround) {
-            this.state = "idle";
-            this.vx = 0;
-          }
-        }
+        if (this.state === "hit") this.vx = this.hvx;
         if (this.state === "down") {
           this.tilt = lerp(this.tilt, -1.4, 0.2);
           this.vx *= 0.9;

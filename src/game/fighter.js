@@ -57,6 +57,7 @@ export function createFighter({
   if(this.state==='grabbed'){const g=this.grabbedBy;if(g&&g.state==='atk'&&g.atk&&g.atk.t==='throw'&&!g.atk.thrown){const ph=clamp((g.st-(g.atk.A.wd+g.atk.A.ac))/8,0,1);this.x=clamp(g.x+g.face*(16+ph*8),16,AW-16);this.y=g.y-6-ph*8;this.vx=0;this.vy=0;this.face=-g.face;this.tilt=lerp(this.tilt,.22,.2);return;}this.grabbedBy=0;this.state='idle';this.st=0;}
   if(this.state==='dash'){this.vx=this.dvx;this.dodging=1;if(this.st>14){this.state='idle';this.dodging=0;}}
   else if(this.running&&this.onGround&&c.pB){this.st=0;this.state='dash';this.dvx=this.running*d.spd*3.4;this.dodging=1;SFX.swing();for(let i=0;i<6;i++)P(this.x,this.y-rnd(4,22),-this.running*rnd(1,2.2),rnd(-1,0),'#9a9080',16,2,.04);}// 30.09: рывок-уклонение (бег+блок), неуязвимость 15 кадров
+  if(this.state==='hit'&&this.st>(this.hitStun||18)&&this.onGround){this.state='idle';this.vx=0;}// 30.11: выход из стана до блока действий — жертва управляема на том же кадре, а не через кадр
   const M=({idle:1,walk:1,crouch:1,block:1,atk:1,cast:1,super:1,fatal:1,jump:1}[this.state])?1:0;
   if(M){if(this.state==='super'||this.state==='cast'||this.state==='atk')this.running=0;
   let mv=0;if(!stunned&&['idle','walk','jump'].includes(this.state)){if(c.l&&!c.r)mv=-1;else if(c.r&&!c.l)mv=1;}
@@ -94,7 +95,7 @@ export function createFighter({
   else if(btn==='P')this.startAtk(c.d?'upper':'punch');else if(c.d)this.startAtk('sweep');else this.startAtk(((c.l&&!c.r&&this.face>0)||(c.r&&!c.l&&this.face<0))?'rh':'kick');}// 08.09: назад+нога = roundhouse; 25.10: командные нормалы
   if(this.state==='jump'&&(c.pP||c.pK)){if(this.ctrl.matchRel(d.spec,this.face,75))this.startSpec(foe,this.ctrl.ai);else if(this.ctrl.matchRel(d.spec2,this.face,75))this.startSpec2(foe,this.ctrl.ai);else this.startAtk('jkick');}}// 08.09: спец Вольта (DUP) перехватывался прыжком — теперь комбо проверяется в воздухе
   else this.vx*=.98;
-  if(this.state==='hit'){this.vx=this.hvx;if(this.st>(this.hitStun||18)&&this.onGround){this.state='idle';this.vx=0;}}
+  if(this.state==='hit')this.vx=this.hvx;
   if(this.state==='down'){this.tilt=lerp(this.tilt,-1.4,.2);this.vx*=.9;if(this.st>40){this.state='getup';this.st=0;this.invuln=12;}}
   else if(this.state==='getup'){this.tilt=lerp(this.tilt,0,.15);if(this.st>18){this.state='idle';this.tilt=0;}}
   else if(this.onGround)this.tilt=lerp(this.tilt,0,.3);
