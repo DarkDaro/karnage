@@ -96,7 +96,7 @@ export function createFighter({
   if(this.state==='jump'&&(c.pP||c.pK)){if(this.ctrl.matchRel(d.spec,this.face,75))this.startSpec(foe,this.ctrl.ai);else if(this.ctrl.matchRel(d.spec2,this.face,75))this.startSpec2(foe,this.ctrl.ai);else this.startAtk('jkick');}}// 08.09: спец Вольта (DUP) перехватывался прыжком — теперь комбо проверяется в воздухе
   else this.vx*=.98;
   if(this.state==='hit')this.vx=this.hvx;
-  if(this.state==='down'){this.tilt=lerp(this.tilt,-1.4,.2);this.vx*=.9;if(this.st>40){this.state='getup';this.st=0;this.invuln=18;}}// 30.11: неуязвимость на всё вставание — по встающему нельзя попасть, нокдаун гарантирует передышку
+  if(this.state==='down'){this.tilt=lerp(this.tilt,-1.4,.2);this.vx*=.9;if(this.st>40){this.state='getup';this.st=0;this.invuln=19;}}// 30.11: неуязвимость на все кадры вставания (19 — вставание длится 19 обновлений, иначе дыра на последнем кадре) — по встающему нельзя попасть, нокдаун гарантирует передышку
   else if(this.state==='getup'){this.tilt=lerp(this.tilt,0,.15);if(this.st>18){this.state='idle';this.tilt=0;}}
   else if(this.onGround)this.tilt=lerp(this.tilt,0,.3);
   this.vy+=.42;this.x+=this.vx;this.y+=this.vy;

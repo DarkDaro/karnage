@@ -1580,7 +1580,7 @@
           if (this.st > 40) {
             this.state = "getup";
             this.st = 0;
-            this.invuln = 18;
+            this.invuln = 19;
           }
         } else if (this.state === "getup") {
           this.tilt = lerp(this.tilt, 0, 0.15);
@@ -2466,7 +2466,7 @@
         def.st = 0;
         def.hvx = att.face * 4;
         SFX.hitH();
-      } else if ((opts.knock || d > 9 || def.hp <= 0 || att.comboT !== void 0 && att.comboT < 60 && (att.combo || 0) >= 3) && !opts.chain) {
+      } else if ((opts.knock || d > 9 || def.hp <= 0 || att.comboT !== void 0 && att.comboT < 60 && (att.combo || 0) >= 4) && !opts.chain) {
         def.state = "down";
         def.st = 0;
         def.vx = att.face * kb;

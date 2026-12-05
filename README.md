@@ -34,7 +34,7 @@ The game ships 13 fighters, 10 arenas, an arcade run with a final boss, a fight 
 ## Requirements
 
 - Node.js 24 and npm 11.
-- Python 3.14 — for `tools/audit.py` and `tools/assets_import.py`.
+- Python 3 (3.14 or newer recommended) — for `tools/audit.py`, `tools/write_archive_sums.py` and `tools/assets_import.py`; any Python 3 works via the `tools/py.mjs` launcher.
 - Chromium for Playwright: `npx playwright install chromium`.
 
 ## Status

@@ -33,7 +33,7 @@
 ## Требования
 
 - Node.js 24 и npm 11.
-- Python 3.14 — для `tools/audit.py` и `tools/assets_import.py`.
+- Python 3 (рекомендуется 3.14 или новее) — для `tools/audit.py`, `tools/write_archive_sums.py` и `tools/assets_import.py`; подойдёт любой Python 3 через лаунчер `tools/py.mjs`.
 - Chromium для Playwright: `npx playwright install chromium`.
 
 ## Статус
