@@ -48,7 +48,8 @@ The game ships 13 fighters, 10 arenas, an arcade run with a final boss, a fight 
 - Fighters, portraits, HUD and effects are drawn in `src/render/render.js`; the title, logo and menu are drawn in `src/render/ui-art.js`.
 - Sound, the WAV/MP3 bank, SFX and music live in `src/audio/audio.js`.
 - 10 FX atlases are connected: `hitLight`, `hitHeavy`, `dust`, `block`, `smoke`, `dustRun`, `fireImpact`, `iceImpact`, `shadowImpact`, `explosion`.
-- Tests: 90 scenarios (14 unit + 76 Playwright), ESLint covers `src`.
+- Tests: 99 scenarios (21 unit + 78 Playwright), ESLint covers `src`.
+- Interface language: Russian; an English translation of the UI is planned (scope in `docs/ROADMAP.md`).
 - Known bugs and limitations: `DEVNOTES.md`.
 
 ## Running
@@ -140,7 +141,7 @@ assets/styles           CSS
 assets/fonts            local WOFF2 and OFL license texts
 assets/fx               effect atlases
 assets/vendor           source CC0 packs and licenses
-tools                   serve, build, check, audit
+tools                   serve, build, check, audit, Python launcher
 tests                   unit and e2e
 docs                    architecture, testing, controls, concept
 archive                 snapshots for rollback
@@ -161,6 +162,7 @@ release                 built folder for playing
 | `npm run audit` | UTF-8, BOM, braces, roster, documentation |
 | `npm run audit:fix-bom` | Removes UTF-8 BOM from text files |
 | `npm run audit:write-roster` | Updates the roster table in `DEVNOTES.md` |
+| `npm run audit:write-sums` | Regenerates `SHA256SUMS.txt` for the `archive/` snapshots after their files change |
 | `npm run assets:build` | Rebuilds the effect atlases from `assets/vendor` |
 
 ## Documentation

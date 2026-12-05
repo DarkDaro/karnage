@@ -47,7 +47,8 @@
 - Бойцы, портреты, HUD и эффекты рисуются из `src/render/render.js`; титул, логотип и меню — из `src/render/ui-art.js`.
 - Звук, WAV/MP3-банк, SFX и музыка вынесены в `src/audio/audio.js`.
 - Подключены 10 FX-атласов: `hitLight`, `hitHeavy`, `dust`, `block`, `smoke`, `dustRun`, `fireImpact`, `iceImpact`, `shadowImpact`, `explosion`.
-- Тесты: 90 сценариев (14 unit + 76 Playwright), ESLint покрывает `src`.
+- Тесты: 99 сценариев (21 unit + 78 Playwright), ESLint покрывает `src`.
+- Язык интерфейса: русский; перевод интерфейса на английский в планах (объём — в `docs/ROADMAP.md`).
 - Известные ошибки и ограничения: `DEVNOTES.md`.
 
 ## Запуск
@@ -139,7 +140,7 @@ assets/styles           CSS
 assets/fonts            локальные WOFF2 и тексты OFL
 assets/fx               атласы эффектов
 assets/vendor           исходные CC0-паки и лицензии
-tools                   serve, build, check, audit
+tools                   serve, build, check, audit, лаунчер Python
 tests                   unit и e2e
 docs                    архитектура, тесты, управление, концепт
 archive                 снимки для отката
@@ -160,6 +161,7 @@ release                 собранная папка для запуска
 | `npm run audit` | UTF-8, BOM, скобки, ростер, документация |
 | `npm run audit:fix-bom` | Удаляет UTF-8 BOM из текстовых файлов |
 | `npm run audit:write-roster` | Обновляет таблицу роспера в `DEVNOTES.md` |
+| `npm run audit:write-sums` | Перегенерирует `SHA256SUMS.txt` снимков `archive/` после изменения их файлов |
 | `npm run assets:build` | Пересобирает атласы эффектов из `assets/vendor` |
 
 ## Документация
