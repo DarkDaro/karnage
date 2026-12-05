@@ -18,7 +18,7 @@ The game ships 13 fighters, 10 arenas, an arcade run with a final boss, a fight 
 - CC0 effects: `hitLight`, `hitHeavy`, `dust`, `block`, `smoke`, `dustRun`, `fireImpact`, `iceImpact`, `shadowImpact`, `explosion`.
 - All 10 arenas built from assets: `far/mid/props/fg` layers, parallax, lighting and weather; foreground layers never cover the fighters.
 - UI: 9-slice panels from Kenney Fantasy UI, a shared menu background, and pause/character-select cards without overlaps.
-- Mobile mode: touch D-pad, P/K/block, dedicated throw buttons `P+K` and command throw `↓P+K`, specials `SPEC1`/`SPEC2` and super `SUPER`, pause, safe areas and a fullscreen button; buttons scale adaptively at 44–56 px, the grid is computed from `visualViewport`. In landscape the logical scene width stretches toward 20:9 and the canvas fills the screen; in portrait the game is centered above the controls with an `EXPAND` button. A PWA manifest with landscape orientation supports home-screen installation.
+- Mobile mode: touch D-pad, P/K/block, dedicated throw button `P+K`, specials `SPEC1`/`SPEC2` and super `SUPER`, pause, safe areas and a fullscreen button; buttons scale adaptively at 44–56 px, the grid is computed from `visualViewport`. In landscape the logical scene width stretches toward 20:9 and the canvas fills the screen; in portrait the game is centered above the controls with an `EXPAND` button. Buttons are consistent: a single corner-radius token, pause and fullscreen share one top stack, pause is visible only during a fight; the command throw `↓P+K` is collapsed by default and expands via the `MORE` chip in the D-pad corner, and the choice is persisted. A PWA manifest with landscape orientation supports home-screen installation.
 - Local fonts, no CDN.
 - Main-menu settings: sound, voices, volume, CRT, blood, screen shake and reduced motion.
 - Sound on by default; WAV effects and MP3 music, the choice is persisted.
@@ -48,7 +48,7 @@ The game ships 13 fighters, 10 arenas, an arcade run with a final boss, a fight 
 - Fighters, portraits, HUD and effects are drawn in `src/render/render.js`; the title, logo and menu are drawn in `src/render/ui-art.js`.
 - Sound, the WAV/MP3 bank, SFX and music live in `src/audio/audio.js`.
 - 10 FX atlases are connected: `hitLight`, `hitHeavy`, `dust`, `block`, `smoke`, `dustRun`, `fireImpact`, `iceImpact`, `shadowImpact`, `explosion`.
-- Tests: 99 scenarios (21 unit + 78 Playwright), ESLint covers `src`.
+- Tests: 100 scenarios (21 unit + 79 Playwright), ESLint covers `src`.
 - Interface language: Russian; an English translation of the UI is planned (scope in `docs/ROADMAP.md`).
 - Known bugs and limitations: `DEVNOTES.md`.
 

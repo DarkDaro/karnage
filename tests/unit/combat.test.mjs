@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { CH } from '../../src/data/characters.js';
-import { createInput, KM1, KM2 } from '../../src/game/input.js';
+import { createInput } from '../../src/game/input.js';
 import { createCombat } from '../../src/game/combat.js';
 import { createFighter } from '../../src/game/fighter.js';
 

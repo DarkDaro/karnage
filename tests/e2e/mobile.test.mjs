@@ -1,4 +1,4 @@
-/* global window, document, CanvasRenderingContext2D */
+/* global window, document, localStorage, CanvasRenderingContext2D */
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { after, before, test } from 'node:test';
@@ -116,6 +116,10 @@ test('touch controls navigate the menu and hold fight buttons', async () => {
     K.battle.phase = 'fight';
     K.battle.phaseT = 200;
   });
+  // командный бросок свёрнут по умолчанию — разворачиваем чипом «ЕЩЁ»
+  await page.locator('[data-action="more"]').dispatchEvent('click', { bubbles: true });
+  const advanced = await page.evaluate(() => document.body.classList.contains('touch-advanced'));
+  assert.equal(advanced, true);
   const cmdThrowButton = page.locator('[data-keys="d P K"]');
   await cmdThrowButton.dispatchEvent('pointerdown', { pointerId: 3, pointerType: 'touch' });
   const cmdChord = await page.evaluate(() => ({
@@ -169,6 +173,68 @@ test('touch menu hides 2P and training hints use touch buttons', async () => {
   assert.ok(result.training.some((text) => text.includes('B — БЛОК')));
   assert.ok(result.training.some((text) => text.includes('Ⅱ — ПРИЁМЫ')));
   assert.equal(result.training.some((text) => text.includes('T — БЛОК') || text.includes('R — СБРОС') || text.includes('ESC')), false);
+});
+
+test('command throw collapses by default and the choice persists', async () => {
+  const fresh = await browser.newPage({ viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true });
+  await fresh.addInitScript(() => {
+    window.requestAnimationFrame = () => 0;
+  });
+  try {
+    await fresh.goto(entry, { waitUntil: 'load' });
+    await fresh.waitForFunction(() => Boolean(window.KARNAGE), null, { polling: 100 });
+    // меню: пауза и чип «ЕЩЁ» не нужны, командный бросок свёрнут
+    const menu = await fresh.evaluate(() => ({
+      advanced: document.body.classList.contains('touch-advanced'),
+      cmd: document.querySelector('[data-keys="d P K"]').checkVisibility(),
+      chip: document.querySelector('[data-action="more"]').checkVisibility(),
+      pause: document.querySelector('[data-key="pause"]').checkVisibility()
+    }));
+    assert.equal(menu.advanced, false);
+    assert.equal(menu.cmd, false);
+    assert.equal(menu.chip, false);
+    assert.equal(menu.pause, false);
+    // в бою чип и пауза появляются, командный бросок всё ещё свёрнут
+    await fresh.evaluate(() => {
+      const K = window.KARNAGE;
+      K.newBattle(0, new K.Ctrl(K.KM1), 1, new K.Ctrl(K.KM2), 9);
+      K.battle.mode = '2p';
+      K.battle.phase = 'fight';
+      K.battle.phaseT = 200;
+      K.render();
+    });
+    const fight = await fresh.evaluate(() => ({
+      chip: document.querySelector('[data-action="more"]').checkVisibility(),
+      pause: document.querySelector('[data-key="pause"]').checkVisibility(),
+      cmd: document.querySelector('[data-keys="d P K"]').checkVisibility(),
+      label: document.querySelector('[data-action="more"]').textContent
+    }));
+    assert.equal(fight.chip, true);
+    assert.equal(fight.pause, true);
+    assert.equal(fight.cmd, false);
+    assert.equal(fight.label, 'ЕЩЁ');
+    // чип разворачивает командный бросок и меняет подпись
+    await fresh.locator('[data-action="more"]').tap();
+    const expanded = await fresh.evaluate(() => ({
+      advanced: document.body.classList.contains('touch-advanced'),
+      cmd: document.querySelector('[data-keys="d P K"]').checkVisibility(),
+      label: document.querySelector('[data-action="more"]').textContent
+    }));
+    assert.equal(expanded.advanced, true);
+    assert.equal(expanded.cmd, true);
+    assert.equal(expanded.label, '−');
+    // выбор сохраняется: после перезагрузки командный бросок развёрнут
+    await fresh.reload({ waitUntil: 'load' });
+    await fresh.waitForFunction(() => Boolean(window.KARNAGE), null, { polling: 100 });
+    const persisted = await fresh.evaluate(() => ({
+      advanced: document.body.classList.contains('touch-advanced'),
+      cmd: document.querySelector('[data-keys="d P K"]').checkVisibility()
+    }));
+    assert.equal(persisted.advanced, true);
+    assert.equal(persisted.cmd, true);
+  } finally {
+    await fresh.close();
+  }
 });
 
 test('touch button releases when pointerup lands outside it', async () => {
@@ -269,6 +335,7 @@ test('short touch landscape keeps every control inside the viewport', async () =
   });
   await short.addInitScript(() => {
     window.requestAnimationFrame = () => 0;
+    localStorage.setItem('KARNAGE_TOUCH_ADV', '1'); // командный бросок развёрнут — меряем его кнопку
   });
   try {
     await short.goto(entry, { waitUntil: 'load' });
@@ -294,6 +361,7 @@ test('short touch landscape keeps every control inside the viewport', async () =
           '.dpad',
           '.actions',
           '[data-action="fullscreen"]',
+          '[data-action="more"]',
           '[data-key="pause"]',
           '[data-key="P"]',
           '[data-key="K"]',
@@ -334,6 +402,7 @@ test('portrait touch layout keeps controls inside the viewport', async () => {
   });
   await portrait.addInitScript(() => {
     window.requestAnimationFrame = () => 0;
+    localStorage.setItem('KARNAGE_TOUCH_ADV', '1');
   });
   try {
     await portrait.goto(entry, { waitUntil: 'load' });
@@ -357,6 +426,7 @@ test('portrait touch layout keeps controls inside the viewport', async () => {
         canvas: rect('#cv'),
         fullscreen: rect('[data-action="rotate"]'),
         dpad: ['l', 'r', 'u', 'd', 'pause'].map((key) => rect(`[data-key="${key}"]`)),
+        more: rect('[data-action="more"]'),
         actions: [
           '[data-key="P"]',
           '[data-key="K"]',
@@ -381,7 +451,7 @@ test('portrait touch layout keeps controls inside the viewport', async () => {
     for (const control of layout.actions) {
       assert.ok(control.width >= 44 && control.height >= 44, JSON.stringify(control));
     }
-    for (const control of [...layout.dpad, layout.fullscreen, ...layout.actions]) {
+    for (const control of [...layout.dpad, layout.more, layout.fullscreen, ...layout.actions]) {
       assert.ok(control.left >= 0 && control.top >= 0, JSON.stringify(control));
       assert.ok(control.right <= layout.viewport.width && control.bottom <= layout.viewport.height, JSON.stringify(control));
     }
