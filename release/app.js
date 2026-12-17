@@ -2432,6 +2432,7 @@
       att.comboT = 0;
       if (def.combo >= 3) SFX.cbreak();
       def.combo = 0;
+      const comboKnock = att.combo >= 4;
       const ar0 = att.rage;
       att.rage = Math.min(100, att.rage + d * 1.1);
       def.rage = Math.min(100, def.rage + d * 0.9);
@@ -2453,7 +2454,7 @@
       S.freeze = def.hp <= 0 ? Math.max(S.freeze, 12) : Math.max(S.freeze, Math.min(6, 2 + d * 0.25));
       const mass = massScale(def), kb = (opts.kb || 5) * (opts.knock ? mass : 1);
       def.hitStatus = opts.status || (opts.launch ? "launch" : opts.knock ? "knockdown" : "stagger");
-      if (opts.launch) {
+      if (opts.launch && !comboKnock) {
         def.vy = -8;
         def.vx = att.face * Math.min(3, kb);
         def.state = "hit";
@@ -2461,12 +2462,12 @@
         def.hvx = att.face * Math.min(3, kb);
         SFX.upper();
         S.shake = 5;
-      } else if (def.hp <= 0 && S.battle.phase === "fight") {
+      } else if (def.hp <= 0 && S.battle.phase === "fight" && !comboKnock) {
         def.state = "hit";
         def.st = 0;
         def.hvx = att.face * 4;
         SFX.hitH();
-      } else if ((opts.knock || d > 9 || def.hp <= 0 || att.comboT !== void 0 && att.comboT < 60 && (att.combo || 0) >= 4) && !opts.chain) {
+      } else if (comboKnock || (opts.knock || d > 9 || def.hp <= 0) && !opts.chain) {
         def.state = "down";
         def.st = 0;
         def.vx = att.face * kb;
@@ -8592,6 +8593,7 @@
       spriteFx("smoke", x, y, { scale: 0.85, alpha: 0.4 });
       for (let i = 0; i < 10; i++) P(x + rnd(-8, 8), y + rnd(-20, 10), rnd(-1, 1), rnd(-1.5, -0.2), "#889", 30, 3, -0.02);
     }
+    const FREEZE_T = 50, NET_T = 55;
     function updProjs() {
       if (S.battle && ["finish", "fatal", "over", "ko"].includes(S.battle.phase)) {
         S.projs.length = 0;
@@ -8640,7 +8642,7 @@
             if (hit !== "block") impactFx(p.ty, p.x, p.y, p.c, p);
             const blk = f.state === "block";
             if ((p.ty === "ice" || p.frz) && !wf && !blk && f.hp > 0) {
-              f.frozen = 85;
+              f.frozen = FREEZE_T;
               f.state = "frozen";
               f.atk = null;
               SFX.freeze();
@@ -8654,7 +8656,7 @@
               f.poisonC = "#d82040";
             }
             if (p.ty === "net" && !blk && f.hp > 0) {
-              f.netT = 95;
+              f.netT = NET_T;
               f.state = "net";
               f.atk = null;
             }

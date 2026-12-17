@@ -205,6 +205,7 @@ const F=createFighter({
 });
 function smoke(x,y){spriteFx('smoke',x,y,{scale:.85,alpha:.4});for(let i=0;i<10;i++)P(x+rnd(-8,8),y+rnd(-20,10),rnd(-1,1),rnd(-1.5,-.2),'#889',30,3,-.02);}
 /* СНАРЯДЫ */
+const FREEZE_T=50,NET_T=55;// 18.12: контроль короче SPEC_CD=90, иначе спам льда/сети держит жертву без окна ответа
 function updProjs(){if(S.battle&&['finish','fatal','over','ko'].includes(S.battle.phase)){S.projs.length=0;return;}if(S.projs.length>60)S.projs.splice(0,S.projs.length-60);// 08.09: страховочный лимит
 for(let i=S.projs.length;i--;){const p=S.projs[i];p.l--;p.x+=p.vx;p.y+=p.vy;
 if(S.FRAME%2===0){
@@ -225,11 +226,11 @@ if(f&&!f.hidden&&!f.dodging&&f.state!=='down'&&f.state!=='victim'){const b=f.box
 if(p.ty!=='meteor'&&p.ty!=='rocket'&&p.ty!=='bomb'&&p.x>b.x-4&&p.x<b.x+b.w+4&&p.y>b.y-6&&p.y<b.y+b.h+4){
 const wf=f.frozen>0;const hit=resolveHit(p.o,f,p.d,p.k?{knock:1,noHitFx:1}:{noHitFx:1});if(hit!=='block')impactFx(p.ty,p.x,p.y,p.c,p);// 08.09: shard с k:1 валит с ног; 25.10: снаряд рисует один импакт, без generic hit-спрайта
 const blk=f.state==='block';// 08.09: блок гасит контроль-эффекты снарядов
-if((p.ty==='ice'||p.frz)&&!wf&&!blk&&f.hp>0){f.frozen=85;f.state='frozen';f.atk=null;SFX.freeze();}// 25.10: ледяные иглы тоже замораживают
+if((p.ty==='ice'||p.frz)&&!wf&&!blk&&f.hp>0){f.frozen=FREEZE_T;f.state='frozen';f.atk=null;SFX.freeze();}// 25.10: ледяные иглы тоже замораживают; 18.12: заморозка короче кулдауна спеца — лёд не держит жертву постоянно
 // 08.09: баланс Крио — заморозка 100→85 кадров; звон льда; блок больше не замораживает
 if(p.pois&&!blk&&f.hp>0){f.poison=120;f.poisonC='#7ac83a';}// 08.09: яд через блок не проходит; 30.09: цвет яда всегда зелёный
 if(p.bl&&!blk&&f.hp>0){f.poison=150;f.poisonC='#d82040';}// 30.09: кровотечение от игл Кармин
-if(p.ty==='net'&&!blk&&f.hp>0){f.netT=95;f.state='net';f.atk=null;}// 08.09: блок больше не опутывает
+if(p.ty==='net'&&!blk&&f.hp>0){f.netT=NET_T;f.state='net';f.atk=null;}// 08.09: блок больше не опутывает; 18.12: сеть короче кулдауна спеца — повторный каст не сбрасывает таймер до бесконечности
 if(p.ty==='shadow'&&!blk){p.o.hp=Math.min(100,p.o.hp+p.d*.7);for(let j=0;j<6;j++)P(p.x,p.y,(p.o.x-p.x)*.04,rnd(-1,-.3),'#7a3aa8',26,2,0);}// 08.09: блок гасит вытягивание
 S.projs.splice(i,1);continue;}}
 if((p.ty==='meteor'||p.ty==='rocket'||p.ty==='bomb')&&p.y>=FL+GR-2){const col=p.ty==='rocket'?'#f0a030':p.ty==='meteor'?'#f06020':'#f8d060';spriteFx('explosion',p.x,FL+GR-2,{scale:1.05,alpha:.9});spriteFx('dust',p.x,FL+GR,{scale:1.25,alpha:.5});S.fx.push({ty:'boom',x:p.x,y:FL+GR-4,t:0});S.fx.push({ty:'impact',x:p.x,y:FL+GR-4,t:0,life:16,col,r:30});SFX.boom();S.shake=6;for(let j=0;j<10;j++)P(p.x+rnd(-14,14),FL+GR-2,rnd(-2.4,2.4),rnd(-3.4,-.6),pick(['#6a5a44','#3a3028','#8a7a5c']),24,2,.12);for(let j=0;j<8;j++)P(p.x+rnd(-10,10),FL+GR-4,rnd(-1.5,1.5),rnd(-2.5,-.4),pick(['#f06020','#f8d060','#f0a030']),18,2,-.01);const f=p.o.foe;if(f&&!f.dodging&&Math.abs(f.x-p.x)<30&&f.state!=='down'&&f.state!=='victim')resolveHit(p.o,f,p.d,{still:1,noHitFx:1});S.projs.splice(i,1);continue;}// 01.10: AoE 26→30, без отброса и без требования onGround (жертва подпрыгивает от попаданий)// 08.09: AoE бомб не должен трогать жертву фаталити

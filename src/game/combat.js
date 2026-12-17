@@ -54,6 +54,7 @@ export function createCombat({ S, SFX, P, blood, spriteFx, rnd, pick, AW = 760, 
   def.hp=Math.max(0,def.hp-d);if(def.hp<=0)S.freeze=Math.max(S.freeze,12);def.hitStun=hitStunFor(att,opts);def.blockStun=0;def.damageTaken=(def.damageTaken||0)+d;def.netT=0;def.spec2go=0;def.atk=null;def.invis=0;def.chain='';def.chainT=0;
   att.combo=(att.comboT!==undefined&&att.comboT<60?att.combo:0)+1;att.comboT=0;if(def.combo>=3)SFX.cbreak();// 30.09: разрыв длинной серии звучит
   def.combo=0;
+  const comboKnock=att.combo>=4;// 18.12: 4-й хит серии валит даже внутри target-цепочки (chainPart у P сбрасывал нокдаун — мэш P затыкивал жертву)
   // 08.09: комбо-счётчик — серия без ответа, сброс при получении урона; блок не считается (ранний return выше)
   const ar0=att.rage;att.rage=Math.min(100,att.rage+d*1.1);def.rage=Math.min(100,def.rage+d*.9);def.flash=4;if(ar0<100&&att.rage>=100)SFX.rdy();
   if(att.combo>=3)att.rage=Math.min(100,att.rage+att.combo);// 08.09: бонус ярости за длинное комбо
@@ -67,9 +68,9 @@ export function createCombat({ S, SFX, P, blood, spriteFx, rnd, pick, AW = 760, 
   }
   S.freeze=def.hp<=0?Math.max(S.freeze,12):Math.max(S.freeze,Math.min(6,2+d*.25));
   const mass=massScale(def),kb=(opts.kb||5)*(opts.knock?mass:1);def.hitStatus=opts.status||(opts.launch?'launch':opts.knock?'knockdown':'stagger');
-  if(opts.launch){def.vy=-8;def.vx=att.face*Math.min(3,kb);def.state='hit';def.st=0;def.hvx=att.face*Math.min(3,kb);SFX.upper();S.shake=5;}
-  else if(def.hp<=0&&S.battle.phase==='fight'){def.state='hit';def.st=0;def.hvx=att.face*4;SFX.hitH();}
-  else if((opts.knock||d>9||def.hp<=0||(att.comboT!==undefined&&att.comboT<60&&(att.combo||0)>=4))&&!opts.chain){def.state='down';def.st=0;def.vx=att.face*kb;def.vy=-5;def.hvx=att.face*3;SFX.hitH();S.shake=6;if(!opts.noHitFx)S.fx.push({ty:'ring',x:def.x,y:def.y-def.def.h*.55,t:0,col:'#f8d060'});}// 08.09: roundhouse всегда валит + ударное кольцо; 30.11: 4-й хит серии валит (combo уже инкрементирован выше, проверяем post-значение) — станлок одного приёма обрывается нокдауном, жертва встаёт под неуязвимостью
+  if(opts.launch&&!comboKnock){def.vy=-8;def.vx=att.face*Math.min(3,kb);def.state='hit';def.st=0;def.hvx=att.face*Math.min(3,kb);SFX.upper();S.shake=5;}
+  else if(def.hp<=0&&S.battle.phase==='fight'&&!comboKnock){def.state='hit';def.st=0;def.hvx=att.face*4;SFX.hitH();}
+  else if(comboKnock||((opts.knock||d>9||def.hp<=0)&&!opts.chain)){def.state='down';def.st=0;def.vx=att.face*kb;def.vy=-5;def.hvx=att.face*3;SFX.hitH();S.shake=6;if(!opts.noHitFx)S.fx.push({ty:'ring',x:def.x,y:def.y-def.def.h*.55,t:0,col:'#f8d060'});}// 08.09: roundhouse всегда валит + ударное кольцо; 30.11: 4-й хит серии валит (combo уже инкрементирован выше, проверяем post-значение) — станлок одного приёма обрывается нокдауном, жертва встаёт под неуязвимостью; 18.12: comboKnock важнее launch/chain, иначе верхний удар и target-цепочка обходят нокдаун
   else{def.state='hit';def.st=0;const pc=(att.comboT!==undefined&&att.comboT<60)?Math.min(6,att.combo||0):0;def.hvx=opts.still?0:att.face*Math.min(5.2,2.4+pc*.5);if(!opts.still&&att.onGround)att.x=clamp(att.x-att.face*(1.2+pc*.3),16,AW-16);// 30.11: отдача атакующему и рост отброса с комбо — мэш в углу больше не бесконечен
   if(opts.chain){def.vx=0;def.hvx=0;}def.vy=def.onGround?-2:0;(Math.random()<.4?SFX.hitV:SFX.hit)();S.shake=2;}return'hit';}// 01.10: +opts.still — AoE не отбрасывает
 

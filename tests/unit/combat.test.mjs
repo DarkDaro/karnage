@@ -60,6 +60,34 @@ test('first three hits of a series keep the victim standing in stagger', () => {
   }
 });
 
+test('4th hit knocks down even when the target-combo chain flag is set', () => {
+  const [a, v] = makePair();
+  a.combo = 3; a.comboT = 0;
+  resolveHit(a, v, 5, { chain: true });
+  assert.equal(v.state, 'down', `state ${v.state}`);
+});
+
+test('target-combo chain parts keep standing until the 4th hit', () => {
+  const [a, v] = makePair();
+  for (let i = 0; i < 3; i++) {
+    a.combo = i; a.comboT = 0;
+    standUp(v);
+    resolveHit(a, v, 5, { chain: true });
+    assert.equal(v.state, 'hit', `combo ${i}: state ${v.state}`);
+  }
+  a.combo = 3; a.comboT = 0;
+  standUp(v);
+  resolveHit(a, v, 5, { chain: true });
+  assert.equal(v.state, 'down');
+});
+
+test('4th hit of a launch juggle knocks down instead of relaunching', () => {
+  const [a, v] = makePair();
+  a.combo = 3; a.comboT = 0;
+  resolveHit(a, v, 15, { launch: true });
+  assert.equal(v.state, 'down', `state ${v.state}`);
+});
+
 test('autoHit cannot touch a downed victim', () => {
   const [a, v] = makePair();
   a.combo = 3; a.comboT = 0;
