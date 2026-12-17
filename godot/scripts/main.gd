@@ -27,7 +27,7 @@ var fighter: Fighter
 
 func _ready() -> void:
 	_setup_input()
-	fighter = Fighter.new(Characters.EMBER)
+	fighter = Fighter.new(Characters.by_id(0))
 	fighter.reset(200.0, 1)
 	queue_redraw()
 

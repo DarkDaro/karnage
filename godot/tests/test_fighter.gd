@@ -1,7 +1,6 @@
 extends SceneTree
 
 const FighterScript := preload("res://scripts/fighter.gd")
-const Ember := preload("res://scripts/characters.gd").EMBER
 
 var failed := 0
 
@@ -13,6 +12,7 @@ func check(cond: bool, msg: String) -> void:
 
 
 func _init() -> void:
+	var Ember := Characters.by_id(0)
 	var f := FighterScript.new(Ember)
 	check(f.state == "idle" and is_equal_approx(f.x, 200.0), "старт в стойке на x=200")
 	var start_x := f.x
