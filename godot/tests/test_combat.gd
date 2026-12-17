@@ -44,6 +44,20 @@ func _init() -> void:
 
 	att.reset(200.0, 1)
 	def.reset(228.0, -1)
+	att.combo = 3
+	att.combo_t = 0
+	res = Combat.resolve_hit(att, def, 7.0, {"chain": true})
+	check(res == "hit" and def.state == "down", "4-й хит валит даже в target-цепочке")
+
+	att.reset(200.0, 1)
+	def.reset(228.0, -1)
+	att.combo = 3
+	att.combo_t = 0
+	res = Combat.resolve_hit(att, def, 15.0, {"launch": true})
+	check(res == "hit" and def.state == "down", "4-й хит launch-серии валит вместо подброса")
+
+	att.reset(200.0, 1)
+	def.reset(228.0, -1)
 	def.invuln = 5
 	res = Combat.resolve_hit(att, def, 7.0, {})
 	check(res == "miss" and is_equal_approx(def.hp, 100.0), "неуязвимость отменяет удар")

@@ -62,13 +62,14 @@ static func resolve_hit(att, def, dmg: float, opts: Dictionary = {}) -> String:
 		return "hit"
 	var mass := mass_scale(def)
 	var kb: float = float(opts.get("kb", 5)) * (mass if opts.get("knock", false) else 1.0)
-	if opts.get("launch", false):
+	var combo_knock: bool = att.combo >= 4
+	if opts.get("launch", false) and not combo_knock:
 		def.vy = -8.0
 		def.vx = att.face * minf(3.0, kb)
 		def.state = "hit"
 		def.st = 0
 		def.hvx = att.face * minf(3.0, kb)
-	elif opts.get("knock", false) or d > 9.0 or att.combo >= 4:
+	elif combo_knock or ((opts.get("knock", false) or d > 9.0) and not opts.get("chain", false)):
 		def.state = "down"
 		def.st = 0
 		def.vx = att.face * kb
