@@ -103,19 +103,49 @@ const {keys,TOUCH,KM1,KM2,Ctrl,press,clearPress}=createInput();
 let resetTouch=()=>{},touchSync=()=>{},syncTouchLang=()=>{};
 function resetInput(){for(const k in keys)keys[k]=false;for(const k in TOUCH)TOUCH[k]=0;clearPress();resetTouch();if(S.battle)for(const w of [S.battle.p1,S.battle.p2])if(w&&w.ctrl&&w.ctrl.cancel)w.ctrl.cancel();}// 25.10: после переходов, паузы и потери фокуса старый ввод не должен протекать в бой
 addEventListener('pointerdown',()=>{initA();if(AU.ctx&&AU.ctx.state==='suspended')AU.ctx.resume();if(S.GAME==='title'){toLobby('menu');SFX.sel();}});// 08.09: клик мыши на титуле тоже открывает меню
-function bindTouch(){const isTouch=('ontouchstart' in window)||navigator.maxTouchPoints>0;if(!isTouch)return;document.body.classList.add('touch');const root=document.createElement('div');root.id='touch';root.innerHTML='<div class="dpad"><button class="up" data-key="u">▲</button><button class="left" data-key="l">◀</button><button class="down" data-key="d">▼</button><button class="right" data-key="r">▶</button><button class="more" data-action="more" aria-label="'+t('touchMoreShow')+'">'+t('touchMore')+'</button></div><div class="actions"><button class="punch" data-key="P" aria-label="'+t('touchHand')+'">P</button><button class="kick" data-key="K" aria-label="'+t('touchFoot')+'">K</button><button class="block" data-key="B" aria-label="'+t('touchBlockAria')+'">'+t('blockState')+'</button><button class="throw" data-keys="P K" aria-label="'+t('touchThrowAria')+'"><span>P+K</span><small>'+t('touchThrow')+'</small></button><button class="cmdthrow" data-keys="d P K" aria-label="'+t('touchCmdThrowAria')+'"><span>↓P+K</span><small>'+t('touchCmdThrow')+'</small></button><button class="spec1" data-action="spec1" aria-label="'+t('touchSpec1Aria')+'">'+t('touchSpec1')+'</button><button class="spec2" data-action="spec2" aria-label="'+t('touchSpec2Aria')+'">'+t('touchSpec2')+'</button><button class="super" data-action="super" aria-label="'+t('touchSuperAria')+'">'+t('touchSuper')+'</button></div><button class="pause" data-key="pause" aria-label="'+t('touchPauseAria')+'">Ⅱ</button><button class="fullscreen" data-action="fullscreen" aria-label="'+t('touchFullscreenAria')+'">'+t('touchFullscreen')+'</button><button class="rotate" data-action="rotate" aria-label="'+t('touchRotateAria')+'">'+t('touchRotate')+'</button>';document.body.appendChild(root);syncLayoutViewport();const codes={l:'ArrowLeft',r:'ArrowRight',u:'ArrowUp',d:'ArrowDown',P:'Enter',K:'KeyK',B:'Escape'};const held=new Map(),active=new Map();
-const fullscreenButton=root.querySelector('.fullscreen');let wantLandscape=false;
-const lockLandscape=()=>{try{if(window.screen.orientation&&window.screen.orientation.lock)window.screen.orientation.lock('landscape').catch(()=>{});}catch(e){}};
-const syncFullscreen=()=>{const on=!!document.fullscreenElement;fullscreenButton.classList.toggle('on',on);fullscreenButton.textContent=on?t('touchFullscreenExit'):t('touchFullscreen');fullscreenButton.setAttribute('aria-label',on?t('touchFullscreenExitAria'):t('touchFullscreenAria'));};
-async function toggleFullscreen(){const el=document.documentElement;try{if(document.fullscreenElement){wantLandscape=false;try{if(window.screen.orientation&&window.screen.orientation.unlock)window.screen.orientation.unlock();}catch(e){}await document.exitFullscreen();return;}const request=el.requestFullscreen||el.webkitRequestFullscreen;if(!request)return;wantLandscape=true;try{await request.call(el,{navigationUI:'hide'});}catch(e){await request.call(el);}lockLandscape();}catch(e){wantLandscape=false;}}
-fullscreenButton.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();toggleFullscreen();});const rotateButton=root.querySelector('.rotate');rotateButton.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();if(document.fullscreenElement){wantLandscape=true;lockLandscape();return;}toggleFullscreen();});const moreBtn=root.querySelector('.more'),ADV_KEY='KARNAGE_TOUCH_ADV';const setAdvanced=on=>{document.body.classList.toggle('touch-advanced',on);moreBtn.textContent=on?'−':t('touchMore');moreBtn.setAttribute('aria-label',on?t('touchMoreHide'):t('touchMoreShow'));};let touchAdvanced=false;try{touchAdvanced=localStorage.getItem(ADV_KEY)==='1';}catch(err){}setAdvanced(touchAdvanced);syncTouchLang=()=>{const btn=(sel,text,aria)=>{const el=root.querySelector(sel);if(!el)return;if(text!==null)el.textContent=text;if(aria)el.setAttribute('aria-label',aria);};btn('.punch',null,t('touchHand'));btn('.kick',null,t('touchFoot'));btn('.block',t('blockState'),t('touchBlockAria'));btn('.spec1',t('touchSpec1'),t('touchSpec1Aria'));btn('.spec2',t('touchSpec2'),t('touchSpec2Aria'));btn('.super',t('touchSuper'),t('touchSuperAria'));btn('.pause',null,t('touchPauseAria'));btn('.rotate',t('touchRotate'),t('touchRotateAria'));const th=root.querySelector('.throw');if(th){th.setAttribute('aria-label',t('touchThrowAria'));th.querySelector('small').textContent=t('touchThrow');}const ct=root.querySelector('.cmdthrow');if(ct){ct.setAttribute('aria-label',t('touchCmdThrowAria'));ct.querySelector('small').textContent=t('touchCmdThrow');}syncFullscreen();setAdvanced(touchAdvanced);};moreBtn.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();touchAdvanced=!touchAdvanced;try{localStorage.setItem(ADV_KEY,touchAdvanced?'1':'0');}catch(err){}setAdvanced(touchAdvanced);SFX.sel();});/* 05.12: командный бросок сворачивается чипом «ЕЩЁ», выбор сохраняется */const touchMove=(kind,e)=>{e.preventDefault();e.stopPropagation();if(S.GAME!=='fight'||S.paused||!S.battle||S.battle.phase!=='fight')return;const p=S.battle.p1,foe=S.battle.p2;if(!p||!foe||p.defeated||!['idle','walk','crouch','block','jump'].includes(p.state))return;initA();if(AU.ctx&&AU.ctx.state==='suspended')AU.ctx.resume();if(kind==='super'){if(p.rage<100){S.fx.push({ty:'name',x:p.x+p.face*10,y:p.y-p.def.h-10,txt:t('noRage'),col:'#c8a040',life:28,t:0});SFX.whiff();return;}if(!p.onGround)return;p.startSuper();}else if(kind==='spec2')p.startSpec2(foe);else p.startSpec(foe);};for(const [kind,selector] of [['spec1','.spec1'],['spec2','.spec2'],['super','.super']])root.querySelector(selector).addEventListener('pointerdown',e=>touchMove(kind,e));
-const spec1Btn=root.querySelector('.spec1'),spec2Btn=root.querySelector('.spec2'),superBtn=root.querySelector('.super');touchSync=()=>{document.body.classList.toggle('is-fighting',S.GAME==='fight'&&!S.paused);const p=S.battle&&S.GAME==='fight'&&!S.paused&&S.battle.phase==='fight'?S.battle.p1:null;const can=!!p&&!p.defeated&&['idle','walk','crouch','block','jump'].includes(p.state);for(const btn of [spec1Btn,spec2Btn])btn.classList.toggle('locked',!can||p.specCd>0);superBtn.classList.toggle('locked',!can||!p.onGround||p.rage<100);superBtn.classList.toggle('ready',!!p&&can&&p.onGround&&p.rage>=100);};
-document.addEventListener('fullscreenchange',()=>{syncFullscreen();scheduleFit();if(document.fullscreenElement&&wantLandscape)setTimeout(lockLandscape,150);});syncFullscreen();const release=id=>{const rec=active.get(id);if(!rec)return;active.delete(id);for(const key of rec.keys){const ids=held.get(key);if(!ids)continue;ids.delete(id);if(ids.size)continue;held.delete(key);if(key!=='pause')TOUCH[key]=0;}rec.btn.classList.remove('on');};const releasePointer=id=>release(id);const releaseAll=()=>{for(const id of [...active.keys()])release(id);};
-resetTouch=releaseAll;
-for(const btn of root.querySelectorAll('button[data-key],button[data-keys]')){const keys=(btn.dataset.keys||btn.dataset.key||'').split(/\s+/).filter(Boolean);const down=e=>{e.preventDefault();e.stopPropagation();if(btn.setPointerCapture)try{btn.setPointerCapture(e.pointerId);}catch(err){}if(active.has(e.pointerId))return;active.set(e.pointerId,{btn,keys});for(const key of keys){if(!held.has(key))held.set(key,new Set());held.get(key).add(e.pointerId);}btn.classList.add('on');initA();if(AU.ctx&&AU.ctx.state==='suspended')AU.ctx.resume();if(keys.includes('pause')){onKey('Escape');return;}const fighting=S.GAME==='fight'&&!S.paused;if(fighting)for(const key of keys){TOUCH[key]=1;press(key,S.FRAME);}if(!fighting){if(keys.length===1)onKey(codes[keys[0]]);return;}if(keys.includes('P'))onKey('KeyJ');};const up=e=>{e.preventDefault();release(e.pointerId);};btn.addEventListener('pointerdown',down);btn.addEventListener('pointerup',up);btn.addEventListener('pointercancel',up);btn.addEventListener('lostpointercapture',up);}
-addEventListener('pointerup',e=>releasePointer(e.pointerId),true);// 25.10: отпускание вне кнопки больше не оставляет блок/удар зажатыми
-addEventListener('pointercancel',e=>releasePointer(e.pointerId),true);
-addEventListener('touchcancel',releaseAll,{passive:true});}// 24.10: touch-управление
+function bindTouch(){
+ const isTouch=('ontouchstart' in window)||navigator.maxTouchPoints>0;
+ if(!isTouch)return;
+ document.body.classList.add('touch');
+ const root=document.createElement('div');
+ root.id='touch';
+ root.innerHTML='<div class="dpad"><button class="up" data-key="u" aria-label="'+t('touchDpadUp')+'">▲</button><button class="left" data-key="l" aria-label="'+t('touchDpadLeft')+'">◀</button><button class="down" data-key="d" aria-label="'+t('touchDpadDown')+'">▼</button><button class="right" data-key="r" aria-label="'+t('touchDpadRight')+'">▶</button></div><div class="actions"><button class="spec1" data-action="spec1" aria-label="'+t('touchSpec1Aria')+'">'+t('touchSpec1')+'</button><button class="spec2" data-action="spec2" aria-label="'+t('touchSpec2Aria')+'">'+t('touchSpec2')+'</button><button class="super" data-action="super" aria-label="'+t('touchSuperAria')+'">'+t('touchSuper')+'</button><button class="block" data-key="B" aria-label="'+t('touchBlockAria')+'">'+t('blockState')+'</button><button class="punch" data-key="P" aria-label="'+t('touchPunchAria')+'">'+t('touchPunch')+'</button><button class="kick" data-key="K" aria-label="'+t('touchKickAria')+'">'+t('touchKick')+'</button><button class="throw" data-keys="P K" aria-label="'+t('touchThrowAria')+'">'+t('touchThrow')+'</button><button class="cmdthrow" data-keys="d P K" aria-label="'+t('touchCmdThrowAria')+'">'+t('touchCmdThrow')+'</button></div><button class="pause" data-key="pause" aria-label="'+t('touchPauseAria')+'">Ⅱ</button><button class="fullscreen" data-action="fullscreen" aria-label="'+t('touchFullscreenAria')+'">'+t('touchFullscreen')+'</button><div class="portrait-msg"><span class="portrait-text">'+t('touchRotateHint')+'</span><button class="rotate" data-action="rotate" aria-label="'+t('touchRotateAria')+'">'+t('touchRotate')+'</button></div>';
+ document.body.appendChild(root);
+ syncLayoutViewport();
+ const fullscreenButton=root.querySelector('.fullscreen'),rotateButton=root.querySelector('.rotate');
+ const canFullscreen=!!(document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen);
+ root.classList.toggle('no-fs',!canFullscreen);
+ let wantLandscape=false;
+ const lockLandscape=()=>{try{if(window.screen.orientation&&window.screen.orientation.lock)window.screen.orientation.lock('landscape').catch(()=>{});}catch(e){}};
+ const syncFullscreen=()=>{const on=!!document.fullscreenElement;fullscreenButton.classList.toggle('on',on);fullscreenButton.textContent=on?t('touchFullscreenExit'):t('touchFullscreen');fullscreenButton.setAttribute('aria-label',on?t('touchFullscreenExitAria'):t('touchFullscreenAria'));};
+ async function toggleFullscreen(){const el=document.documentElement;try{if(document.fullscreenElement){wantLandscape=false;try{if(window.screen.orientation&&window.screen.orientation.unlock)window.screen.orientation.unlock();}catch(e){}await document.exitFullscreen();return;}const request=el.requestFullscreen||el.webkitRequestFullscreen;if(!request)return;wantLandscape=true;try{await request.call(el,{navigationUI:'hide'});}catch(e){await request.call(el);}lockLandscape();}catch(e){wantLandscape=false;}}
+ fullscreenButton.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();toggleFullscreen();});
+ rotateButton.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();if(document.fullscreenElement){wantLandscape=true;lockLandscape();return;}toggleFullscreen();});
+ const syncBtn=(sel,text,aria)=>{const el=root.querySelector(sel);if(!el)return;if(text!==null)el.textContent=text;if(aria)el.setAttribute('aria-label',aria);};
+ syncTouchLang=()=>{syncBtn('.up',null,t('touchDpadUp'));syncBtn('.left',null,t('touchDpadLeft'));syncBtn('.down',null,t('touchDpadDown'));syncBtn('.right',null,t('touchDpadRight'));syncBtn('.punch',t('touchPunch'),t('touchPunchAria'));syncBtn('.kick',t('touchKick'),t('touchKickAria'));syncBtn('.block',t('blockState'),t('touchBlockAria'));syncBtn('.throw',t('touchThrow'),t('touchThrowAria'));syncBtn('.cmdthrow',t('touchCmdThrow'),t('touchCmdThrowAria'));syncBtn('.spec1',t('touchSpec1'),t('touchSpec1Aria'));syncBtn('.spec2',t('touchSpec2'),t('touchSpec2Aria'));syncBtn('.super',t('touchSuper'),t('touchSuperAria'));syncBtn('.pause',null,t('touchPauseAria'));syncBtn('.portrait-text',t('touchRotateHint'));syncBtn('.rotate',t('touchRotate'),t('touchRotateAria'));syncFullscreen();};
+ syncFullscreen();
+ const active=new Map(),held=new Map();
+ const dropRec=(rec,id)=>{for(const key of rec.keys){const ids=held.get(key);if(!ids)continue;ids.delete(id);if(ids.size)continue;held.delete(key);if(key!=='pause')TOUCH[key]=0;}if(rec.btn)rec.btn.classList.remove('on');};
+ const release=id=>{const rec=active.get(id);if(!rec)return;active.delete(id);dropRec(rec,id);};
+ const pressKeys=(id,keys,btn)=>{const prev=active.get(id);if(prev&&prev.btn===btn&&prev.keys.length===keys.length&&keys.every((k,i)=>prev.keys[i]===k))return;if(prev)dropRec(prev,id);const rec={btn,keys:[...keys]};active.set(id,rec);for(const key of keys){if(!held.has(key))held.set(key,new Set());held.get(key).add(id);TOUCH[key]=1;press(key,S.FRAME);}if(btn)btn.classList.add('on');};
+ const isFighting=()=>S.GAME==='fight'&&!S.paused;
+ const touchMove=(kind,e)=>{e.preventDefault();e.stopPropagation();if(S.GAME!=='fight'||S.paused||!S.battle||S.battle.phase!=='fight')return;const p=S.battle.p1,foe=S.battle.p2;if(!p||!foe||p.defeated||!['idle','walk','crouch','block','jump'].includes(p.state))return;initA();if(AU.ctx&&AU.ctx.state==='suspended')AU.ctx.resume();if(kind==='super'){if(p.rage<100){S.fx.push({ty:'name',x:p.x+p.face*10,y:p.y-p.def.h-10,txt:t('noRage'),col:'#c8a040',life:28,t:0});SFX.whiff();return;}if(!p.onGround)return;p.startSuper();}else if(kind==='spec2')p.startSpec2(foe);else p.startSpec(foe);};
+ const spec1Btn=root.querySelector('.spec1'),spec2Btn=root.querySelector('.spec2'),superBtn=root.querySelector('.super');
+ touchSync=()=>{document.body.classList.toggle('is-fighting',S.GAME==='fight'&&!S.paused);const p=S.battle&&S.GAME==='fight'&&!S.paused&&S.battle.phase==='fight'?S.battle.p1:null;const can=!!p&&!p.defeated&&['idle','walk','crouch','block','jump'].includes(p.state);for(const btn of [spec1Btn,spec2Btn])btn.classList.toggle('locked',!can||p.specCd>0);superBtn.classList.toggle('locked',!can||!p.onGround||p.rage<100);superBtn.classList.toggle('ready',!!p&&can&&p.onGround&&p.rage>=100);};
+ document.addEventListener('fullscreenchange',()=>{syncFullscreen();scheduleFit();if(document.fullscreenElement&&wantLandscape)setTimeout(lockLandscape,150);});
+ const dpad=root.querySelector('.dpad'),dpadBtns={u:root.querySelector('.up'),l:root.querySelector('.left'),d:root.querySelector('.down'),r:root.querySelector('.right')},dpadPointers=new Map();
+ const dirFromPoint=e=>{const r=dpad.getBoundingClientRect();if(!r.width||!r.height)return null;const dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2);if(Math.abs(dx)<2&&Math.abs(dy)<2)return null;return Math.abs(dx)>=Math.abs(dy)?(dx<0?'l':'r'):(dy<0?'u':'d');};
+ const dpadDown=e=>{e.preventDefault();e.stopPropagation();if(!isFighting())return;initA();if(AU.ctx&&AU.ctx.state==='suspended')AU.ctx.resume();const target=e.target&&e.target.closest?e.target.closest('button[data-key]'):null;let key=target&&dpadBtns[target.dataset.key]?target.dataset.key:null;if(!key){if(!e.clientX&&!e.clientY)return;key=dirFromPoint(e);}if(!key)return;if(dpad.setPointerCapture)try{dpad.setPointerCapture(e.pointerId);}catch(err){}dpadPointers.set(e.pointerId,key);pressKeys(e.pointerId,[key],dpadBtns[key]);};
+ const dpadUp=e=>{if(!dpadPointers.has(e.pointerId))return;dpadPointers.delete(e.pointerId);release(e.pointerId);};
+ const dpadMove=e=>{if(!dpadPointers.has(e.pointerId))return;e.preventDefault();if(!isFighting()){dpadUp(e);return;}const key=dirFromPoint(e),prev=dpadPointers.get(e.pointerId);if(key===prev)return;if(!key){dpadPointers.set(e.pointerId,null);release(e.pointerId);return;}dpadPointers.set(e.pointerId,key);pressKeys(e.pointerId,[key],dpadBtns[key]);};
+ dpad.addEventListener('pointerdown',dpadDown);dpad.addEventListener('pointermove',dpadMove);dpad.addEventListener('pointerup',dpadUp);dpad.addEventListener('pointercancel',dpadUp);dpad.addEventListener('lostpointercapture',dpadUp);
+ for(const btn of root.querySelectorAll('.actions button')){if(btn.dataset.action){btn.addEventListener('pointerdown',e=>touchMove(btn.dataset.action,e));continue;}const keyList=(btn.dataset.keys||btn.dataset.key||'').split(/\s+/).filter(Boolean);const down=e=>{e.preventDefault();e.stopPropagation();if(btn.setPointerCapture)try{btn.setPointerCapture(e.pointerId);}catch(err){}if(active.has(e.pointerId))return;initA();if(AU.ctx&&AU.ctx.state==='suspended')AU.ctx.resume();if(keyList.includes('pause')){onKey('Escape');return;}if(!isFighting())return;pressKeys(e.pointerId,keyList,btn);if(keyList.includes('P'))onKey('KeyJ');};const up=e=>{e.preventDefault();release(e.pointerId);};btn.addEventListener('pointerdown',down);btn.addEventListener('pointerup',up);btn.addEventListener('pointercancel',up);btn.addEventListener('lostpointercapture',up);}
+ root.querySelector('.pause').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(!isFighting())return;initA();onKey('Escape');touchSync();});
+ resetTouch=()=>{dpadPointers.clear();for(const id of [...active.keys()])release(id);};
+ addEventListener('pointerup',e=>{dpadPointers.delete(e.pointerId);release(e.pointerId);},true);
+ addEventListener('pointercancel',e=>{dpadPointers.delete(e.pointerId);release(e.pointerId);},true);
+ addEventListener('touchcancel',()=>resetTouch(),{passive:true});
+}
 bindTouch();
 addEventListener('keydown',e=>{if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(e.code))e.preventDefault();if(e.repeat){if((S.GAME!=='fight'||S.paused)&&['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','KeyW','KeyA','KeyS','KeyD'].includes(e.code))onKey(e.code);return;}keys[e.code]=true;press(e.code,S.FRAME);initA();if(AU.ctx&&AU.ctx.state==='suspended')AU.ctx.resume();onKey(e.code);});// 25.10: удержание стрелок листает меню, но не повторяет выбор
 addEventListener('keyup',e=>{keys[e.code]=false;});
@@ -382,7 +412,8 @@ function resumeArc(){SFX.coin();arcFight();}// 25.10: продолжение и�
 function resumeSavedArcade(){const run=loadArcRun();if(!run)return false;S.arcP1=run.c1;S.ladder=run.ladder.slice();S.lStep=run.step;S.arcDiff=run.diff??1;SFX.vsroar();arcFight();return true;}// 25.10: продолжение забега после перезагрузки
 /* ЭКРАНЫ: ВВОД */
 function menuItems(){let raw='';try{raw=localStorage[ARC_KEY]||'';}catch(e){}const key=raw+'|'+(isTouchUI()?1:0)+'|'+getLang();if(menuCacheKey===key)return menuCache;const saved=!!loadArcRun(),items=[];if(saved)items.push({id:'resume',label:t('menuResume')});items.push({id:'arcade',label:saved?t('menuArcadeNew'):t('menuArcade')},{id:'cpu',label:t('menuCpu')},{id:'training',label:t('menuTraining')});if(!isTouchUI())items.push({id:'2p',label:t('menu2p')});items.push({id:'settings',label:t('menuSettings')},{id:'controls',label:t('menuControls')},{id:'top',label:t('menuTop')});menuCacheKey=key;menuCache=items;return items;}// 25.10: сохранённый забег добавляет пункт продолжения + тренировка; 25.10: на touch 2P скрыт — второго набора управления нет
-function pauseItems(){return[t('pauseResume'),t('sound',{v:AU.on?t('on'):t('off')}),t('voice',{v:AU.voice?t('on'):t('off')}),t('volume',{v:AU.vol}),t('toMenu')];}// 08.09: +громкость
+function pauseList(){const b=S.battle,training=!!(b&&b.mode==='training');const items=[{id:'resume',label:t('pauseResume')},{id:'sound',label:t('sound',{v:AU.on?t('on'):t('off')})},{id:'voice',label:t('voice',{v:AU.voice?t('on'):t('off')})},{id:'volume',label:t('volume',{v:AU.vol})}];if(training)items.push({id:'block',label:t('pauseDummyBlock',{v:b.trainBlock?t('on'):t('off')})},{id:'reset',label:t('pauseReset')});items.push({id:'toMenu',label:t('toMenu')});return items;}
+function pauseItems(){return pauseList().map(it=>it.label);}// 08.09: +громкость
 function settingsItems(){return[t('sound',{v:AU.on?t('on'):t('off')}),t('voice',{v:AU.voice?t('on'):t('off')}),t('volume',{v:AU.vol}),t('crt',{v:OPT.crt?t('on'):t('off')}),t('blood',{v:OPT.blood?t('on'):t('off')}),t('shake',{v:OPT.shake?t('on'):t('off')}),t('reduce',{v:OPT.reduce?t('on'):t('off')}),t('language',{v:getLang()==='en'?t('langEn'):t('langRu')}),t('back')];}
 function settingsChange(i,dir){
 if(i===0){AU.on=!AU.on;setVol();if(!AU.on){try{speechSynthesis.cancel();}catch(e){}}else SFX.menu();saveSet();}
@@ -393,6 +424,25 @@ else if(i===4){OPT.blood=!OPT.blood;saveOpts();SFX.menu();}
 else if(i===5){OPT.shake=!OPT.shake;saveOpts();SFX.menu();}
 else if(i===6){OPT.reduce=!OPT.reduce;if(OPT.reduce){S.shake=0;S.flashS=0;}saveOpts();SFX.menu();}
 else if(i===7){setLang(getLang()==='en'?'ru':'en');menuCacheKey='';redrawUiArt();syncTouchLang();SFX.menu();}}
+const inRect=(p,r)=>p.x>=r.x&&p.x<=r.x+r.w&&p.y>=r.y&&p.y<=r.y+r.h;
+function touchButton(x,y,w,h,label,primary){g.fillStyle=primary?'rgba(120,22,14,.88)':'rgba(20,12,8,.9)';g.fillRect(x,y,w,h);frame(x,y,w,h,'button');g.font='9px "Russo One"';g.textAlign='center';g.fillStyle=primary?'#fff5dc':'#e8c040';g.fillText(label,x+w/2,y+h/2+3);}
+function choiceButtons(){const w=150,h=26,gap=12,x0=Math.round((RW-(w*2+gap))/2),y=204;return{left:{x:x0,y,w,h},right:{x:x0+w+gap,y,w,h}};}
+const MENU_SECONDARY=['settings','controls','top'];
+function menuLayout(){const items=menuItems();const primary=items.filter(it=>!MENU_SECONDARY.includes(it.id)),secondary=items.filter(it=>MENU_SECONDARY.includes(it.id));let y=76;const rows=[];for(const item of primary){rows.push({item,idx:items.indexOf(item),x:24,y:y-13,w:200,h:18});y+=18;}const sepY=y-7;y+=9;for(const item of secondary){rows.push({item,idx:items.indexOf(item),x:24,y:y-12,w:200,h:15});y+=15;}return{items,rows,sepY};}
+function menuActivate(item){SFX.sel();if(!item)return;if(item.id==='resume'){resumeSavedArcade();return;}if(item.id==='arcade'){S.GAME='select';S.sel=createSelection('arcade');say('Choose your fighter');}else if(item.id==='cpu'){S.GAME='select';S.sel=createSelection('cpu');say('Choose your fighter');}else if(item.id==='training'){S.GAME='select';S.sel=createSelection('training');say('Choose your fighter');}else if(item.id==='2p'){S.GAME='select';S.sel=createSelection('2p');say('Choose your fighters');}else if(item.id==='settings'){S.settingsIdx=0;S.GAME='settings';}else if(item.id==='controls')S.GAME='controls';else S.GAME='top';}
+function menuTap(p){const lay=menuLayout();for(const row of lay.rows){if(inRect(p,row)){S.menuIdx=row.idx;menuActivate(row.item);return;}}}
+function settingsTap(p){const n=settingsItems().length;for(let i=0;i<n;i++){const y=70+i*16;if(inRect(p,{x:64,y:y-13,w:RW-128,h:16})){S.settingsIdx=i;if(i===n-1){toLobby('menu');SFX.menu();return;}if(i===2){settingsChange(2,p.x<RW/2?-1:1);return;}settingsChange(i,1);return;}}}
+function selBack(){const s=S.sel;if(s.mode==='arcade'&&s.ph===2){s.ph=0;SFX.menu();return;}if(s.mode==='cpu'&&s.ph===2){s.ph=1;SFX.menu();return;}if(s.mode==='cpu'&&s.ph===1){s.ph=0;SFX.menu();return;}toLobby('menu');}
+function selAdvance(){const s=S.sel;if(s.ph===2){if(s.mode==='arcade'){SFX.sel();startLadder(s.c1,s.diff);return;}SFX.sel();startSel();return;}if(s.mode==='training'){SFX.sel();startSel();return;}if(s.mode==='arcade'){SFX.sel();s.ph=2;s.row=0;return;}if(s.mode==='cpu'){SFX.sel();if(s.ph===0)s.ph=1;else s.ph=2;return;}s.l1=!s.l1;SFX.sel();if(s.l1&&s.l2&&s.ph===0){s.ph=2;s.row=1;SFX.sel();}}
+function selectButtons(){const w=120,h=26,gap=16,x0=Math.round((RW-(w*2+gap))/2),y=204;return{back:{x:x0,y,w,h},next:{x:x0+w+gap,y,w,h}};}
+function selNextLabel(){const s=S.sel;if(s.mode==='training')return t('touchStart');if(s.mode==='arcade'||s.mode==='cpu')return s.ph===2?t('touchStart'):t('touchNext');return t('touchNext');}
+function selTap(p){const s=S.sel;const btns=selectButtons();if(inRect(p,btns.back)){selBack();return;}if(inRect(p,btns.next)){selAdvance();return;}if(s.ph===2){if(s.mode==='arcade'||s.mode==='cpu'){if(inRect(p,{x:264,y:106,w:140,h:18})){if(s.mode==='arcade'||s.row===0)s.row=0;s.diff=clamp(s.diff+(p.x<334?-1:1),0,2);SFX.menu();return;}}if(s.mode!=='arcade'){const arenaY=s.mode==='cpu'?125:115;if(inRect(p,{x:264,y:arenaY,w:140,h:16})){if(s.mode==='cpu')s.row=1;const dir=p.x<334?-1:1;s.ar=dir>0?(s.ar>=9?-1:s.ar+1):(s.ar<=-1?9:s.ar-1);SFX.menu();return;}}return;}for(let i=0;i<CH.length;i++){const x=12+(i%5)*37,y=36+((i/5)|0)*46;if(inRect(p,{x:x-1,y:y-1,w:36,h:44})){if(s.mode==='2p'){if(!s.l1){s.c1=i;s.last='c1';}else if(!s.l2){s.c2=i;s.last='c2';}else return;}else s.c1=i;SFX.menu();return;}}}
+function vsTap(p){if(inRect(p,{x:8,y:6,w:64,h:20})){onKey('Escape');return;}onKey('Enter');}
+function choiceTap(p,ok,no){const b=choiceButtons();if(inRect(p,b.left))onKey(ok);else if(inRect(p,b.right))onKey(no);else onKey(ok);}
+function pauseTap(p){const items=pauseList();for(let i=0;i<items.length;i++){const y=92+i*17;if(inRect(p,{x:24,y:y-12,w:112,h:16})){S.pauseIdx=i;pauseActivate(items[i].id);return;}if(items[i].id==='volume'&&inRect(p,{x:146,y:y-12,w:126,h:16})){SFX.menu();AU.vol=clamp(AU.vol+(p.x<209?-10:10),0,100);setVol();saveSet();return;}}}
+function pauseActivate(id){const b=S.battle;if(id==='resume'){SFX.sel();S.paused=false;if(b){b.p1.ctrl.clear();b.p2.ctrl.clear();}return;}if(id==='toMenu'){SFX.sel();toLobby('menu');return;}if(id==='block'){toggleTrainingBlock();return;}if(id==='reset'){SFX.sel();resetTraining();return;}if(id==='sound'){SFX.sel();AU.on=!AU.on;setVol();if(!AU.on){try{speechSynthesis.cancel();}catch(e){}}saveSet();return;}if(id==='voice'){SFX.sel();AU.voice=!AU.voice;if(!AU.voice){try{speechSynthesis.cancel();}catch(e){}}saveSet();return;}if(id==='volume'){SFX.sel();AU.vol=AU.vol>=100?0:AU.vol+25;setVol();saveSet();}}
+function canvasTap(e){if(!isTouchUI()||document.body.classList.contains('portrait'))return;const r=cv.getBoundingClientRect();if(!r.width||!r.height)return;const p={x:(e.clientX-r.left)*RW/r.width,y:(e.clientY-r.top)*RH/r.height};if(S.GAME==='title')return;if(S.GAME==='fight'){if(S.paused){pauseTap(p);return;}if(S.battle&&(S.battle.phase==='fatal'||S.battle.phase==='over')&&S.battle.phaseT>30)onKey('Enter');return;}if(S.GAME==='menu'){menuTap(p);return;}if(S.GAME==='settings'){settingsTap(p);return;}if(S.GAME==='controls'){toLobby('menu');SFX.menu();return;}if(S.GAME==='select'){selTap(p);return;}if(S.GAME==='vs'){vsTap(p);return;}if(S.GAME==='continue'||S.GAME==='rematch'){if(S.GAME==='rematch'&&!S.lastSel){toLobby('menu');return;}choiceTap(p,'Enter','Escape');return;}if(S.GAME==='ending'||S.GAME==='gameover'){toLobby('menu');SFX.sel();return;}if(S.GAME==='top'){toLobby('menu');SFX.menu();return;}}
+cv.addEventListener('pointerdown',e=>{if(!isTouchUI())return;e.preventDefault();canvasTap(e);});
 function onKey(k){
 if(S.GAME!=='fight'||S.paused)resetInput();// 25.10: клавиша меню/паузы не становится ударом после возврата в бой
 if(k==='KeyM'){AU.on=!AU.on;setVol();if(!AU.on){try{speechSynthesis.cancel();}catch(e){}}else SFX.menu();saveSet();return;}// 08.09: +сохранение настройки
@@ -402,31 +452,19 @@ if(S.GAME==='fight'&&!S.paused&&k==='KeyR'&&S.battle&&S.battle.mode==='training'
 if(S.GAME==='fight'&&!S.paused&&k==='KeyT'&&S.battle&&S.battle.mode==='training'){toggleTrainingBlock();return;}
 if(S.GAME==='title'){toLobby('menu');SFX.sel();say('Karnage');return;}
 if(S.GAME==='fight'&&S.paused){
-if(k==='KeyW'||k==='ArrowUp'){S.pauseIdx=(S.pauseIdx+4)%5;SFX.menu();}
-if(k==='KeyS'||k==='ArrowDown'){S.pauseIdx=(S.pauseIdx+1)%5;SFX.menu();}
-if((k==='KeyD'||k==='ArrowRight')&&S.pauseIdx===3){AU.vol=Math.min(100,AU.vol+10);setVol();saveSet();SFX.menu();}// 08.09: громкость A/D тонко
-if((k==='KeyA'||k==='ArrowLeft')&&S.pauseIdx===3){AU.vol=Math.max(0,AU.vol-10);setVol();saveSet();SFX.menu();}
+const items=pauseList(),n=items.length;S.pauseIdx=clamp(S.pauseIdx,0,n-1);const curId=items[S.pauseIdx].id;
+if(k==='KeyW'||k==='ArrowUp'){S.pauseIdx=(S.pauseIdx+n-1)%n;SFX.menu();}
+if(k==='KeyS'||k==='ArrowDown'){S.pauseIdx=(S.pauseIdx+1)%n;SFX.menu();}
+if((k==='KeyD'||k==='ArrowRight')&&curId==='volume'){AU.vol=Math.min(100,AU.vol+10);setVol();saveSet();SFX.menu();}// 08.09: громкость A/D тонко
+if((k==='KeyA'||k==='ArrowLeft')&&curId==='volume'){AU.vol=Math.max(0,AU.vol-10);setVol();saveSet();SFX.menu();}
 if(k==='Escape'){S.paused=false;SFX.menu();S.battle.p1.ctrl.clear();S.battle.p2.ctrl.clear();return;}// 08.09: сброс буфера ввода при выходе из паузы
-if(k==='KeyJ'||k==='Enter'||k==='Space'){SFX.sel();
-if(S.pauseIdx===0){S.paused=false;S.battle.p1.ctrl.clear();S.battle.p2.ctrl.clear();}// 08.09: сброс буфера при продолжении
-else if(S.pauseIdx===1){AU.on=!AU.on;setVol();saveSet();}// 08.09: +сохранение
-else if(S.pauseIdx===2){AU.voice=!AU.voice;if(!AU.voice){try{speechSynthesis.cancel();}catch(e){}}saveSet();}// 08.09: +сохранение
-else if(S.pauseIdx===3){AU.vol=AU.vol>=100?0:AU.vol+25;setVol();saveSet();}// 08.09: громкость J — цикл 0/25/50/75/100
-else toLobby('menu');}
+if(k==='KeyJ'||k==='Enter'||k==='Space')pauseActivate(curId);
 return;}
 if(S.GAME==='menu'){
 const items=menuItems(),n=items.length;S.menuIdx=clamp(S.menuIdx,0,n-1);
 if(k==='KeyW'||k==='ArrowUp'){S.menuIdx=(S.menuIdx+n-1)%n;SFX.menu();}
 if(k==='KeyS'||k==='ArrowDown'){S.menuIdx=(S.menuIdx+1)%n;SFX.menu();}
-if(k==='KeyJ'||k==='Enter'||k==='Space'){SFX.sel();const item=items[S.menuIdx];
-if(item.id==='resume'){resumeSavedArcade();return;}
-if(item.id==='arcade'){S.GAME='select';S.sel=createSelection('arcade');say('Choose your fighter');}
-else if(item.id==='cpu'){S.GAME='select';S.sel=createSelection('cpu');say('Choose your fighter');}
-else if(item.id==='training'){S.GAME='select';S.sel=createSelection('training');say('Choose your fighter');}
-else if(item.id==='2p'){S.GAME='select';S.sel=createSelection('2p');say('Choose your fighters');}
-else if(item.id==='settings'){S.settingsIdx=0;S.GAME='settings';}
-else if(item.id==='controls')S.GAME='controls';
-else S.GAME='top';}
+if(k==='KeyJ'||k==='Enter'||k==='Space'){menuActivate(items[S.menuIdx]);}
 return;}
 if(S.GAME==='settings'){
 const n=settingsItems().length;
@@ -468,11 +506,9 @@ function drawRematch(){bgFill();panel(102,70,220,116);// 08.09: экран ре�
 g.font='16px "Rubik Mono One","Russo One",sans-serif';g.fillStyle=UI_GOLD;g.textAlign='center';g.fillText(t('rematchTitle'),RW/2,100);
 g.font='9px "Russo One"';g.fillStyle='#e8e0c0';g.fillText(pickName(CH[S.lastSel.c1])+'  VS  '+pickName(CH[S.lastSel.c2]),RW/2,124);
 if(S.bstat){g.font='7px "Russo One"';g.fillStyle='#c8a040';g.fillText(t('rematchStats1',{a:S.bstat.h1,b:S.bstat.h2,c:Math.round(S.bstat.d1),d:Math.round(S.bstat.d2)}),RW/2,162);g.fillText(t('rematchStats2',{a:S.bstat.c1,b:S.bstat.c2}),RW/2,174);}
-uiHint(isTouchUI()?t('rematchHintTouch'):t('rematchHintKb'),228,8);}// 08.09: статистика боя
+if(isTouchUI()){const b=choiceButtons();touchButton(b.left.x,b.left.y,b.left.w,b.left.h,t('touchRematch'),true);touchButton(b.right.x,b.right.y,b.right.w,b.right.h,t('touchMenu'),false);}else uiHint(t('rematchHintKb'),228,8);}// 08.09: статистика боя
 function selKey(k){const s=S.sel;
-if(k==='Escape'){if(s.mode==='arcade'&&s.ph===2){s.ph=0;SFX.menu();return;}// 25.10: назад к выбору бойца
-if(s.mode==='cpu'&&s.ph===2){s.ph=1;SFX.menu();return;}// 08.09: назад из настроек
-if(s.mode==='cpu'&&s.ph===1){s.ph=0;SFX.menu();return;}toLobby('menu');return;}
+if(k==='Escape'){selBack();return;}
 if(s.ph===2){// 08.09: настройка боя — сложность (cpu) и арена
 if(s.mode==='arcade'){const dd=(k==='KeyD'||k==='ArrowRight')?1:(k==='KeyA'||k==='ArrowLeft')?-1:0;if(dd){s.diff=clamp(s.diff+dd,0,2);SFX.menu();}if(k==='KeyJ'||k==='Enter'||k==='Space'){SFX.sel();startLadder(s.c1,s.diff);}return;}// 25.10: сложность аркады до старта серии
 const rows=s.mode==='cpu'?2:1;
@@ -499,6 +535,16 @@ function uiHint(text,y=228,size=7,col=UI_MUTED){g.font=size+'px "Russo One"';g.t
 function bgFill(){uiArt.drawBase(g);}
 function drawControls(){bgFill();
 g.font='16px "Russo One"';g.fillStyle=UI_GOLD;g.textAlign='center';g.fillText(t('controlsTitle'),RW/2,20);
+if(isTouchUI()){
+ const x0=Math.round((RW-400)/2);
+ panel(x0,30,196,176);panel(x0+204,30,196,176);
+ g.fillStyle='rgba(200,160,64,.22)';g.fillRect(x0+200,42,1,158);
+ g.font='10px "Russo One"';g.fillStyle='#e8c040';g.textAlign='center';g.fillText(t('ctlTouchPanel1'),x0+98,46);g.fillText(t('ctlTouchPanel2'),x0+302,46);
+ g.font='7px "Russo One"';g.fillStyle='#e8e0c0';g.textAlign='left';
+ for(let i=1;i<=8;i++)g.fillText(t('ctlTouch'+i),x0+12,62+(i-1)*15);
+ for(let i=9;i<=11;i++)g.fillText(t('ctlTouch'+i),x0+216,62+(i-9)*15);
+ touchButton(Math.round(RW/2-60),208,120,26,t('touchBack'),false);
+ return;}
 panel(12,30,196,176);panel(216,30,196,176);
 g.fillStyle='rgba(200,160,64,.22)';g.fillRect(212,42,1,158);
 g.font='10px "Russo One"';g.fillStyle='#e8c040';g.textAlign='center';g.fillText(t('player1'),110,46);g.fillText(t('player2'),314,46);
@@ -509,7 +555,7 @@ L1.forEach((l,i)=>g.fillText(l,24,62+i*12));L2.forEach((l,i)=>g.fillText(l,228,6
 g.font='7px "Russo One"';g.fillStyle=UI_ACCENT;g.textAlign='center';
 g.fillText(t('ctlThrow'),RW/2,212);
 g.fillText(t('ctlSpec'),RW/2,220);
-uiHint(isTouchUI()?t('controlsHintTouch'):t('controlsHintKb'),228);}
+uiHint(t('controlsHintKb'),228);}
 function drawSelect(){const s=S.sel;bgFill();
 g.font='15px "Russo One"';g.fillStyle=UI_GOLD;g.textAlign='center';g.fillText(t('selectTitle'),RW/2,16);
 g.font='7px "Russo One"';g.fillStyle='#807850';
@@ -552,8 +598,8 @@ if(s.mode==='cpu'||s.mode==='arcade'){if(s.row===0){g.fillStyle='rgba(224,32,32,
 if(s.mode!=='arcade'&&s.row===1){g.fillStyle='rgba(224,32,32,.10)';g.fillRect(264,s.mode==='cpu'?125:115,140,16);}
 if(s.mode==='arcade'){g.fillStyle='#807850';g.fillText(t('series',{n:ARC_TOTAL}),334,138);}
 else{g.fillStyle=s.row===1?(blink()?'#fff':'#e02020'):'#c8a040';g.fillText(t('arenaLine',{name:s.ar<0?t('arenaFighter'):pickArena(AR[s.ar])}),334,s.mode==='cpu'?138:128);}
-g.font='7px "Russo One"';g.fillStyle='#807850';g.fillText(s.mode==='arcade'?(isTouchUI()?t('selHintArcTouch'):t('selHintArcKb')):(isTouchUI()?t('selHintSetupTouch'):t('selHintSetupKb')),333,156);g.fillText(isTouchUI()?t('startTouch'):t('startKb'),333,166);}
-uiHint(isTouchUI()?t('confirmTouch'):t('confirmKb'),228);}
+g.font='7px "Russo One"';g.fillStyle='#807850';g.fillText(s.mode==='arcade'?(isTouchUI()?t('selHintArcTouch'):t('selHintArcKb')):(isTouchUI()?t('selHintSetupTouch'):t('selHintSetupKb')),333,156);if(!isTouchUI())g.fillText(t('startKb'),333,166);}
+if(isTouchUI()){const b=selectButtons();touchButton(b.back.x,b.back.y,b.back.w,b.back.h,t('touchBack'),false);touchButton(b.next.x,b.next.y,b.next.w,b.next.h,selNextLabel(),true);}else uiHint(t('confirmKb'),228);}
 function drawVS(){bgFill();
 g.fillStyle='#2a0c0c';g.beginPath();g.moveTo(0,0);g.lineTo(RW*.62,0);g.lineTo(RW*.38,RH);g.lineTo(0,RH);g.fill();// 08.09: диагональный сплит — сторона P1
 g.fillStyle='#0c1626';g.beginPath();g.moveTo(RW*.62,0);g.lineTo(RW,0);g.lineTo(RW,RH);g.lineTo(RW*.38,RH);g.fill();// сторона P2
@@ -572,7 +618,7 @@ if(S.battle.mode==='arcade'){g.font='7px "Russo One"';g.fillStyle='#c8a040';g.te
 g.font='40px "Russo One"';g.fillStyle='#000';g.fillText('VS',RW/2+3,103);g.fillStyle='#e02020';g.fillText('VS',RW/2,100);
 panel(132,158,160,18);g.font='8px "Russo One"';g.fillStyle='#e8c040';g.textAlign='center';
 g.fillText(t('arenaLine',{name:pickArena(AR[S.battle.arena])}),RW/2,170);
-if(S.vsEscT>0){uiHint(isTouchUI()?t('vsQuitTouch'):t('vsQuitKb'),202,8,UI_RED);}else if(S.vsT>50){uiHint(isTouchUI()?t('vsStartTouch'):t('vsStartKb'),228,9,UI_TEXT);}}// 08.09: подтверждение выхода
+if(isTouchUI()){if(S.vsEscT>0)uiHint(t('vsQuitTouch'),200,8,UI_RED);touchButton(8,6,64,20,t('touchBack'),false);touchButton(Math.round(RW/2-70),206,140,24,t('touchFight'),true);}else if(S.vsEscT>0){uiHint(t('vsQuitKb'),202,8,UI_RED);}else if(S.vsT>50){uiHint(t('vsStartKb'),228,9,UI_TEXT);}}// 08.09: подтверждение выхода
 function arcEnding(){const d=CH[S.arcP1]||CH[0];const e=ENDINGS.find((item)=>item.id===d.id);return {fighter:d,ending:e||{title:t('endingDefaultTitle'),lines:[t('endingDefault1'),t('endingDefault2')],col:'#e8c040'}};}
 function drawEnd(){bgFill();
 panel(102,12,220,28);g.font='10px "Russo One"';g.fillStyle='#e8c040';g.textAlign='center';g.fillText(t('endingWinner'),RW/2,30);
@@ -582,25 +628,25 @@ drawPort(d,RW/2,94,2.1);
 g.font='16px "Russo One"';g.fillStyle='#e8e0c0';g.fillText(pickName(d),RW/2,146);
 g.font='9px "Russo One"';g.fillStyle=e.col;g.fillText(ee.title,RW/2,166);
 g.font='7px "Russo One"';g.fillStyle='#c8a040';const lines=(ee.lines||[]).filter(l=>typeof l==='string'&&l.trim()).slice(0,2);for(let i=0;i<lines.length;i++)g.fillText(lines[i],RW/2,182+i*12);
-g.font='7px "Russo One"';g.fillStyle='#807850';g.fillText(t('endingBossDown',{name:pickName(BOSS)}),RW/2,212);
-uiHint(isTouchUI()?t('endingToMenuTouch'):t('endingToMenuKb'),228,8);}
+g.font='7px "Russo One"';g.fillStyle='#807850';g.fillText(t('endingBossDown',{name:pickName(BOSS)}),RW/2,isTouchUI()?200:212);
+if(isTouchUI())touchButton(Math.round(RW/2-70),208,140,26,t('touchMenu'),false);else uiHint(t('endingToMenuKb'),228,8);}
 function drawTop(){bgFill();// 08.09: зал славы — топ-5 аркады
 g.font='15px "Russo One"';g.fillStyle=UI_GOLD;g.textAlign='center';g.fillText(t('menuTop'),RW/2,24);
 panel(102,40,220,170);
 const tp=TOP();
 if(!tp.length){g.font='8px "Russo One"';g.fillStyle='#807850';g.fillText(t('topEmpty1'),RW/2,120);g.fillText(t('topEmpty2'),RW/2,134);}
 else tp.forEach((e,i)=>{const y=66+i*28;g.textAlign='left';g.font='9px "Russo One"';g.fillStyle=i===0?(blink()?'#e04020':'#e8c040'):'#e8e0c0';g.fillText((i+1)+'.',128,y);g.fillStyle=i===0?'#e8c040':'#e8e0c0';g.fillText(pickName(CH[e.id]),152,y);g.textAlign='right';g.fillStyle='#c8a040';g.fillText(e.step+' / '+ARC_TOTAL,300,y);if(e.date){g.font='7px "Russo One"';g.fillStyle='#807850';g.fillText(e.date.slice(8,10)+'.'+e.date.slice(5,7)+'.'+e.date.slice(2,4),300,y+9);}});
-uiHint(isTouchUI()?t('topBackTouch'):t('topBackKb'),228,8);}
+if(isTouchUI())touchButton(Math.round(RW/2-60),210,120,24,t('touchBack'),false);else uiHint(t('topBackKb'),228,8);}
 function drawOver(){bgFill();
 g.font='28px "Rubik Mono One","Russo One",sans-serif';g.textAlign='center';g.fillStyle='#000';g.fillText(t('gameOverTitle'),RW/2+2,112);g.fillStyle='#e02020';g.fillText(t('gameOverTitle'),RW/2,110);
 g.font='9px "Russo One"';g.fillStyle='#e8e0c0';g.fillText(t('gameOverLine'),RW/2,140);
-uiHint(isTouchUI()?t('endingToMenuTouch'):t('endingToMenuKb'),228,8);}
+if(isTouchUI())touchButton(Math.round(RW/2-70),206,140,26,t('touchMenu'),false);else uiHint(t('endingToMenuKb'),228,8);}
 function drawCont(){bgFill();
 bigText(t('continueTitle'),84,'#e8c040',1.1);
 const n=Math.max(0,Math.ceil(S.contT/60));const sc=1+.15*Math.sin(S.FRAME*.3);
 g.save();g.translate(RW/2,156);g.scale(sc,sc);g.font='46px "Russo One"';g.textAlign='center';
 g.fillStyle='#000';g.fillText(''+n,3,3);g.fillStyle='#e02020';g.fillText(''+n,0,0);g.restore();
-uiHint(isTouchUI()?t('continueHintTouch'):t('continueHintKb'),228,10,UI_TEXT);}
+if(isTouchUI()){const b=choiceButtons();touchButton(b.left.x,b.left.y,b.left.w,b.left.h,t('touchContinue'),true);touchButton(b.right.x,b.right.y,b.right.w,b.right.h,t('touchMenu'),false);}else uiHint(t('continueHintKb'),228,10,UI_TEXT);}
 const SK=['....SSSSSSSS....','..SSSSSSSSSSSS..','.SSSSSSSSSSSSSS.','.SSSSSSSSSSSSSS.','SSSSSSSSSSSSSSS','SSSSSSSSSSSSSSSS','SSSSSSSSSSSSSSSS','SSEESSSSSSEESSSS','SSEESSSSSSEESSSS','SSSSSSSSSSSSSSSS','.SSSSSDDDSSSSSS.','..SSDDDDDDDSS...','...TDTDTDTDT....','....SSSSSSSS....'];
 function _drawSkull(cx,cy,px){const w=SK[0].length,h=SK.length,ox=cx-w*px/2,oy=cy-h*px/2;// 25.10: старый пиксельный череп оставлен как справка; титул рисует ui-art
 for(let r=0;r<h;r++)for(let c=0;c<w;c++){const ch=SK[r][c];if(ch==='.')continue;g.fillStyle=ch==='S'?'#d8d0c0':ch==='D'?'#a89c88':'#c8c0b0';g.fillRect(ox+c*px,oy+r*px,px,px);}
@@ -611,12 +657,9 @@ g.fillStyle='rgba(200,160,64,.22)';g.fillRect(RW/2-58,207,116,1);
 uiHint(isTouchUI()?t('titleTapTouch'):t('titleTapKb'),228,11,UI_TEXT);}
 function drawMenu(){uiArt.drawMenuBackground(g,S.FRAME,OPT.reduce);uiArt.drawCompact(g);
 panel(20,54,208,160);panel(244,54,160,160);
-const items=menuItems();S.menuIdx=clamp(S.menuIdx,0,items.length-1);
-const secondaryIds=['settings','controls','top'];
-const primary=items.filter(it=>!secondaryIds.includes(it.id)),secondary=items.filter(it=>secondaryIds.includes(it.id));
-let y=76;
-const row=(item,step)=>{
-  const i=items.indexOf(item),on=i===S.menuIdx,font=on?12:10;
+const lay=menuLayout(),items=lay.items;S.menuIdx=clamp(S.menuIdx,0,items.length-1);
+const row=(r,primaryRow)=>{
+  const item=r.item,on=r.idx===S.menuIdx,font=on?12:10,y=r.y+(primaryRow?13:12);
   if(on){g.fillStyle='rgba(224,32,32,.12)';g.fillRect(30,y-12,188,17);frame(30,y-12,188,17,'button');g.fillStyle='rgba(54,8,6,.55)';g.fillRect(30,y-12,188,17);g.fillStyle='#e02020';g.fillRect(34,y-9,2,11);}
   g.font=font+'px "Russo One"';g.textAlign='center';g.fillStyle=on?'#fff5dc':'#c8a040';
   if(on){g.shadowColor='rgba(0,0,0,.9)';g.shadowBlur=2;}
@@ -624,11 +667,9 @@ const row=(item,step)=>{
   g.shadowBlur=0;
   if(on){g.fillStyle='#e02020';g.beginPath();g.moveTo(38,y-6);g.lineTo(45,y-3);g.lineTo(38,y);g.closePath();g.fill();
     g.fillStyle=UI_GOLD;g.beginPath();g.moveTo(206,y-6);g.lineTo(201,y-3);g.lineTo(206,y);g.closePath();g.fill();}
-  y+=step;
 };
-primary.forEach(item=>row(item,18));
-g.fillStyle='rgba(200,160,64,.22)';g.fillRect(38,y-7,172,1);y+=9;
-secondary.forEach(item=>row(item,15));
+lay.rows.forEach(r=>row(r,!MENU_SECONDARY.includes(r.item.id)));
+g.fillStyle='rgba(200,160,64,.22)';g.fillRect(38,lay.sepY,172,1);
 const si=S.FRAME/300%CH.length|0,d=CH[si];
 g.save();g.globalCompositeOperation='lighter';g.globalAlpha=.11;const pg=g.createRadialGradient(324,126,4,324,126,58);pg.addColorStop(0,d.acc);pg.addColorStop(.5,d.acc);pg.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=pg;g.fillRect(266,68,116,116);g.restore();
 g.fillStyle='rgba(0,0,0,.45)';g.beginPath();g.ellipse(324,179,34,5,0,0,7);g.fill();
@@ -658,7 +699,8 @@ g.fillStyle='rgba(0,0,0,.28)';g.fillRect(20,74,120,126);g.fillRect(146,74,126,12
 g.fillStyle='rgba(200,160,64,.24)';g.fillRect(20,74,120,1);g.fillRect(146,74,126,1);g.fillRect(278,74,126,1);
 pauseItems().forEach((it,i)=>{const y=92+i*17,on=i===S.pauseIdx;
 if(on){g.fillStyle='rgba(224,32,32,.10)';g.fillRect(24,y-11,112,15);}
-g.font=on?'8px "Russo One"':'7px "Russo One"';g.fillStyle=on?'#fff':'#c8a040';g.textAlign='center';g.fillText(it,80,y);});
+let size=on?8:7;g.font=size+'px "Russo One"';const tw=g.measureText(it).width;if(tw>108){size=Math.max(5,Math.floor(size*108/tw*10)/10);g.font=size+'px "Russo One"';}
+g.fillStyle=on?'#fff':'#c8a040';g.textAlign='center';g.fillText(it,80,y);});
 const ab=(f,x)=>{const d=f.def,p2=f===S.battle.p2;
 g.font='8px "Russo One"';g.fillStyle=d.acc;g.textAlign='center';g.fillText(pickName(d),x,88);
 g.fillStyle='rgba(200,160,64,.22)';g.fillRect(x-56,92,112,1);
