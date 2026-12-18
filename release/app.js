@@ -526,19 +526,18 @@
       diffEasy: "\u041B\u0401\u0413\u041A\u0410\u042F",
       diffNormal: "\u041D\u041E\u0420\u041C\u0410\u041B\u042C\u041D\u0410\u042F",
       diffHard: "\u0422\u042F\u0416\u0401\u041B\u0410\u042F",
-      touchMore: "\u0415\u0429\u0401",
-      touchMoreShow: "\u041F\u043E\u043A\u0430\u0437\u0430\u0442\u044C \u043A\u043E\u043C\u0430\u043D\u0434\u043D\u044B\u0439 \u0431\u0440\u043E\u0441\u043E\u043A",
-      touchMoreHide: "\u0421\u043A\u0440\u044B\u0442\u044C \u043A\u043E\u043C\u0430\u043D\u0434\u043D\u044B\u0439 \u0431\u0440\u043E\u0441\u043E\u043A",
-      touchHand: "\u0420\u0443\u043A\u0430",
-      touchFoot: "\u041D\u043E\u0433\u0430",
+      touchPunch: "\u0423\u0414\u0410\u0420",
+      touchPunchAria: "\u0423\u0434\u0430\u0440 \u0440\u0443\u043A\u043E\u0439",
+      touchKick: "\u041D\u041E\u0413\u0410",
+      touchKickAria: "\u041F\u0438\u043D\u043E\u043A \u043D\u043E\u0433\u043E\u0439",
       touchBlockAria: "\u0411\u043B\u043E\u043A",
       touchThrow: "\u0411\u0420\u041E\u0421\u041E\u041A",
-      touchThrowAria: "\u0411\u0440\u043E\u0441\u043E\u043A P+K",
-      touchCmdThrow: "\u041A\u041E\u041C\u0410\u041D\u0414\u041D\u042B\u0419",
-      touchCmdThrowAria: "\u041A\u043E\u043C\u0430\u043D\u0434\u043D\u044B\u0439 \u0431\u0440\u043E\u0441\u043E\u043A \u0432\u043D\u0438\u0437 P+K",
-      touchSpec1: "\u0421\u041F\u0415\u04261",
+      touchThrowAria: "\u0411\u0440\u043E\u0441\u043E\u043A",
+      touchCmdThrow: "\u0417\u0410\u0425\u0412\u0410\u0422",
+      touchCmdThrowAria: "\u041A\u043E\u043C\u0430\u043D\u0434\u043D\u044B\u0439 \u0431\u0440\u043E\u0441\u043E\u043A",
+      touchSpec1: "\u041F\u0420\u0418\u0401\u041C 1",
       touchSpec1Aria: "\u041F\u0435\u0440\u0432\u044B\u0439 \u0441\u043F\u0435\u0446\u043F\u0440\u0438\u0451\u043C",
-      touchSpec2: "\u0421\u041F\u0415\u04262",
+      touchSpec2: "\u041F\u0420\u0418\u0401\u041C 2",
       touchSpec2Aria: "\u0412\u0442\u043E\u0440\u043E\u0439 \u0441\u043F\u0435\u0446\u043F\u0440\u0438\u0451\u043C",
       touchSuper: "\u0421\u0423\u041F\u0415\u0420",
       touchSuperAria: "\u0421\u0443\u043F\u0435\u0440\u043F\u0440\u0438\u0451\u043C",
@@ -549,6 +548,18 @@
       touchFullscreenExitAria: "\u0412\u044B\u0439\u0442\u0438 \u0438\u0437 \u043F\u043E\u043B\u043D\u043E\u0433\u043E \u044D\u043A\u0440\u0430\u043D\u0430",
       touchRotate: "\u0420\u0410\u0417\u0412\u0415\u0420\u041D\u0423\u0422\u042C",
       touchRotateAria: "\u0420\u0430\u0437\u0432\u0435\u0440\u043D\u0443\u0442\u044C \u043D\u0430 \u0432\u0435\u0441\u044C \u044D\u043A\u0440\u0430\u043D",
+      touchRotateHint: "\u041F\u041E\u0412\u0415\u0420\u041D\u0418\u0422\u0415 \u0422\u0415\u041B\u0415\u0424\u041E\u041D",
+      touchDpadUp: "\u0412\u0432\u0435\u0440\u0445",
+      touchDpadDown: "\u0412\u043D\u0438\u0437",
+      touchDpadLeft: "\u0412\u043B\u0435\u0432\u043E",
+      touchDpadRight: "\u0412\u043F\u0440\u0430\u0432\u043E",
+      touchNext: "\u0414\u0410\u041B\u0415\u0415",
+      touchStart: "\u0421\u0422\u0410\u0420\u0422",
+      touchBack: "\u041D\u0410\u0417\u0410\u0414",
+      touchMenu: "\u0412 \u041C\u0415\u041D\u042E",
+      touchFight: "\u0412 \u0411\u041E\u0419",
+      touchContinue: "\u041F\u0420\u041E\u0414\u041E\u041B\u0416\u0418\u0422\u042C",
+      touchRematch: "\u0420\u0415\u0412\u0410\u041D\u0428",
       noRage: "\u041D\u0415\u0422 \u042F\u0420\u041E\u0421\u0422\u0418",
       round: "\u0420\u0410\u0423\u041D\u0414 {n}",
       wins: "{name} \u041F\u041E\u0411\u0415\u0416\u0414\u0410\u0415\u0422",
@@ -611,7 +622,20 @@
       ctlP2Spec2: "\u0421\u041F\u0415\u04262 \u2014 \u0432\u0442\u043E\u0440\u0430\u044F \u043A\u043E\u043C\u0431\u0438\u043D\u0430\u0446\u0438\u044F",
       ctlThrow: "\u0411\u0420\u041E\u0421\u041E\u041A: P1 \u2014 J + K \xB7 P2 \u2014 I + O \xB7 \u0412\u041D\u0418\u0417 + \u0411\u0420\u041E\u0421\u041E\u041A \u2014 \u041A\u041E\u041C\u0410\u041D\u0414\u041D\u042B\u0419",
       ctlSpec: "\u0421\u041F\u0415\u0426 \u2014 \u041D\u0410\u041F\u0420\u0410\u0412\u041B\u0415\u041D\u0418\u042F + \u041A\u041D\u041E\u041F\u041A\u0410 \xB7 \u0421\u0423\u041F\u0415\u0420 \u2014 \u0412\u041D\u0418\u0417, \u0412\u041D\u0418\u0417 + \u0423\u0414\u0410\u0420",
-      controlsHintTouch: "\u0424\u0410\u0422\u0410\u041B\u0418\u0422\u0418 \u2014 \u0412 \u041E\u041A\u041D\u0415 FINISH HIM \xB7 B \u2014 \u041D\u0410\u0417\u0410\u0414",
+      ctlTouchPanel1: "\u041A\u041D\u041E\u041F\u041A\u0418 \u0411\u041E\u042F",
+      ctlTouchPanel2: "\u0421\u0415\u041A\u0420\u0415\u0422\u042B",
+      ctlTouch1: "D-PAD \u2014 \u0425\u041E\u0414\u042C\u0411\u0410, \u041F\u0420\u042B\u0416\u041E\u041A, \u041F\u0420\u0418\u0421\u0415\u0414",
+      ctlTouch2: "\u0423\u0414\u0410\u0420 \u2014 \u0423\u0414\u0410\u0420 \u0420\u0423\u041A\u041E\u0419",
+      ctlTouch3: "\u041D\u041E\u0413\u0410 \u2014 \u041F\u0418\u041D\u041E\u041A \u041D\u041E\u0413\u041E\u0419",
+      ctlTouch4: "\u0411\u041B\u041E\u041A \u2014 \u0417\u0410\u0429\u0418\u0422\u0410, \u0414\u0415\u0420\u0416\u0410\u0422\u042C",
+      ctlTouch5: "\u0411\u0420\u041E\u0421\u041E\u041A \u2014 \u0411\u0420\u041E\u0421\u041E\u041A \u0412\u0411\u041B\u0418\u0417\u0418",
+      ctlTouch6: "\u0417\u0410\u0425\u0412\u0410\u0422 \u2014 \u041A\u041E\u041C\u0410\u041D\u0414\u041D\u042B\u0419 \u0411\u0420\u041E\u0421\u041E\u041A",
+      ctlTouch7: "\u041F\u0420\u0418\u0401\u041C 1 / \u041F\u0420\u0418\u0401\u041C 2 \u2014 \u0421\u041F\u0415\u0426\u041F\u0420\u0418\u0401\u041C\u042B",
+      ctlTouch8: "\u0421\u0423\u041F\u0415\u0420 \u2014 \u041F\u0420\u0418 \u042F\u0420\u041E\u0421\u0422\u0418 100",
+      ctlTouch9: "\u041F\u0410\u0423\u0417\u0410 \u2014 \u041A\u041D\u041E\u041F\u041A\u0410 \u0423 \u041F\u0420\u0410\u0412\u041E\u0413\u041E \u041A\u0420\u0410\u042F",
+      ctlTouch10: "\u0424\u0410\u0422\u0410\u041B\u0418\u0422\u0418 \u2014 \u0412 \u041E\u041A\u041D\u0415 FINISH HIM",
+      ctlTouch11: "\u041A\u041E\u041C\u0411\u0418\u041D\u0410\u0426\u0418\u0418 \u2014 \u0412 \u041A\u0410\u0420\u0422\u041E\u0427\u041A\u0415 \u0411\u041E\u0419\u0426\u0410",
+      controlsHintTouch: "\u041A\u041E\u0421\u041D\u0418\u0421\u042C \u042D\u041A\u0420\u0410\u041D\u0410 \u2014 \u041D\u0410\u0417\u0410\u0414",
       controlsHintKb: "\u0424\u0410\u0422\u0410\u041B\u0418\u0422\u0418 \u2014 \u0412 \u041E\u041A\u041D\u0415 FINISH HIM \xB7 J / ESC \u2014 \u041D\u0410\u0417\u0410\u0414",
       selectTitle: "\u0412\u042B\u0411\u041E\u0420 \u0411\u041E\u0419\u0426\u0410",
       hdrTraining: "\u0412\u042B\u0411\u0415\u0420\u0418 \u0411\u041E\u0419\u0426\u0410 \u0414\u041B\u042F \u0422\u0420\u0415\u041D\u0418\u0420\u041E\u0412\u041A\u0418",
@@ -637,75 +661,77 @@
       statPower: "\u0421\u0418\u041B\u0410",
       statSpeed: "\u0421\u041A\u041E\u0420\u041E\u0421\u0422\u042C",
       statWeight: "\u0412\u0415\u0421",
-      selHintArcTouch: "B \u2014 \u041D\u0410\u0417\u0410\u0414 \xB7 D-PAD \u2014 \u0421\u041B\u041E\u0416\u041D\u041E\u0421\u0422\u042C",
+      selHintArcTouch: "\u041A\u041E\u0421\u041D\u0418\u0421\u042C \u0421\u041B\u041E\u0416\u041D\u041E\u0421\u0422\u0418",
       selHintArcKb: "A/D \u2014 \u0421\u041B\u041E\u0416\u041D\u041E\u0421\u0422\u042C \xB7 ESC \u2014 \u041D\u0410\u0417\u0410\u0414",
-      selHintSetupTouch: "D-PAD \u2014 \u0421\u0422\u0420\u041E\u041A\u0410/\u0417\u041D\u0410\u0427\u0415\u041D\u0418\u0415",
+      selHintSetupTouch: "\u041A\u041E\u0421\u041D\u0418\u0421\u042C \u0421\u0422\u0420\u041E\u041A\u0418 \u2014 \u0418\u0417\u041C\u0415\u041D\u0418\u0422\u042C",
       selHintSetupKb: "W/S \u2014 \u0421\u0422\u0420\u041E\u041A\u0410 \xB7 A/D \u2014 \u0418\u0417\u041C\u0415\u041D\u0418\u0422\u042C",
-      startTouch: "P \u2014 \u0421\u0422\u0410\u0420\u0422",
+      startTouch: "\u0421\u0422\u0410\u0420\u0422",
       startKb: "J \u2014 \u0421\u0422\u0410\u0420\u0422",
-      confirmTouch: "P \u2014 \u041F\u041E\u0414\u0422\u0412\u0415\u0420\u0414\u0418\u0422\u042C \xB7 B \u2014 \u041D\u0410\u0417\u0410\u0414",
+      confirmTouch: "\u041A\u041E\u0421\u041D\u0418\u0421\u042C \u0411\u041E\u0419\u0426\u0410",
       confirmKb: "J \u2014 \u041F\u041E\u0414\u0422\u0412\u0415\u0420\u0414\u0418\u0422\u042C \xB7 ESC \u2014 \u041D\u0410\u0417\u0410\u0414",
       finalBoss: "\u0424\u0418\u041D\u0410\u041B\u042C\u041D\u042B\u0419 \u0411\u041E\u0421\u0421",
       stage: "\u0421\u0422\u0423\u041F\u0415\u041D\u042C {i} \u0418\u0417 {n}",
-      vsQuitTouch: "\u0415\u0429\u0401 \u0420\u0410\u0417 B \u2014 \u041F\u041E\u041A\u0418\u041D\u0423\u0422\u042C \u0422\u0423\u0420\u041D\u0418\u0420",
+      vsQuitTouch: "\u0415\u0429\u0401 \u0420\u0410\u0417 \u2014 \u041F\u041E\u041A\u0418\u041D\u0423\u0422\u042C \u0422\u0423\u0420\u041D\u0418\u0420",
       vsQuitKb: "\u0415\u0429\u0401 \u0420\u0410\u0417 ESC \u2014 \u041F\u041E\u041A\u0418\u041D\u0423\u0422\u042C \u0422\u0423\u0420\u041D\u0418\u0420",
-      vsStartTouch: "P \u2014 \u041D\u0410\u0427\u0410\u0422\u042C \u0411\u041E\u0419",
+      vsStartTouch: "\u041A\u041E\u0421\u041D\u0418\u0421\u042C \u2014 \u041D\u0410\u0427\u0410\u0422\u042C \u0411\u041E\u0419",
       vsStartKb: "J \u2014 \u041D\u0410\u0427\u0410\u0422\u042C \u0411\u041E\u0419",
       endingWinner: "\u041F\u041E\u0411\u0415\u0414\u0418\u0422\u0415\u041B\u042C \u0422\u0423\u0420\u041D\u0418\u0420\u0410",
       endingDefaultTitle: "\u0422\u0423\u0420\u041D\u0418\u0420 \u0417\u0410\u0412\u0415\u0420\u0428\u0401\u041D",
       endingDefault1: "\u0410\u0440\u0435\u043D\u0430 \u043E\u043F\u0443\u0441\u0442\u0435\u043B\u0430.",
       endingDefault2: "\u041F\u043E\u0431\u0435\u0434\u0438\u0442\u0435\u043B\u044C \u0443\u0445\u043E\u0434\u0438\u0442 \u0432 \u0442\u0438\u0448\u0438\u043D\u0443.",
       endingBossDown: "{name} \u041F\u041E\u0412\u0415\u0420\u0416\u0415\u041D",
-      endingToMenuTouch: "P \u2014 \u0412 \u041C\u0415\u041D\u042E",
+      endingToMenuTouch: "\u041A\u041E\u0421\u041D\u0418\u0421\u042C \u042D\u041A\u0420\u0410\u041D\u0410 \u2014 \u0412 \u041C\u0415\u041D\u042E",
       endingToMenuKb: "J \u2014 \u0412 \u041C\u0415\u041D\u042E",
       topEmpty1: "\u0420\u0415\u041A\u041E\u0420\u0414\u041E\u0412 \u041F\u041E\u041A\u0410 \u041D\u0415\u0422",
       topEmpty2: "\u041F\u0420\u041E\u0419\u0414\u0418 \u0410\u0420\u041A\u0410\u0414\u0423 \u2014 \u0418\u041C\u042F \u0417\u0414\u0415\u0421\u042C",
-      topBackTouch: "P / B \u2014 \u041D\u0410\u0417\u0410\u0414",
+      topBackTouch: "\u041A\u041E\u0421\u041D\u0418\u0421\u042C \u042D\u041A\u0420\u0410\u041D\u0410 \u2014 \u041D\u0410\u0417\u0410\u0414",
       topBackKb: "J / ESC \u2014 \u041D\u0410\u0417\u0410\u0414",
       gameOverTitle: "\u0418\u0413\u0420\u0410 \u041E\u041A\u041E\u041D\u0427\u0415\u041D\u0410",
       gameOverLine: "\u0422\u0443\u0440\u043D\u0438\u0440 \u043D\u0435 \u043F\u0440\u043E\u0449\u0430\u0435\u0442 \u0441\u043B\u0430\u0431\u043E\u0441\u0442\u0438.",
       continueTitle: "\u041F\u0420\u041E\u0414\u041E\u041B\u0416\u0418\u0422\u042C?",
-      continueHintTouch: "P \u2014 \u0414\u0410 \xB7 B \u2014 \u0412 \u041C\u0415\u041D\u042E",
+      continueHintTouch: "\u0412\u042B\u0411\u0415\u0420\u0418 \u0414\u0415\u0419\u0421\u0422\u0412\u0418\u0415",
       continueHintKb: "J \u2014 \u0414\u0410 \xB7 ESC \u2014 \u0412 \u041C\u0415\u041D\u042E",
       rematchTitle: "\u0420\u0415\u0412\u0410\u041D\u0428?",
       rematchStats1: "\u0423\u0414\u0410\u0420\u042B: {a} \u2014 {b} \xB7 \u0423\u0420\u041E\u041D: {c} \u2014 {d}",
       rematchStats2: "\u041C\u0410\u041A\u0421. \u041A\u041E\u041C\u0411\u041E: {a} \u2014 {b}",
-      rematchHintTouch: "P \u2014 \u0415\u0429\u0401 \u0411\u041E\u0419 \xB7 B \u2014 \u041C\u0415\u041D\u042E",
+      rematchHintTouch: "\u0412\u042B\u0411\u0415\u0420\u0418 \u0414\u0415\u0419\u0421\u0422\u0412\u0418\u0415",
       rematchHintKb: "J \u2014 \u0415\u0429\u0401 \u0411\u041E\u0419 \xB7 ESC \u2014 \u041C\u0415\u041D\u042E",
       titleRecord: "\u0420\u0415\u041A\u041E\u0420\u0414: {name} \u2014 {step} / {total}",
       titleStats: "{fighters} \u0411\u041E\u0419\u0426\u041E\u0412 \xB7 {arenas} \u0410\u0420\u0415\u041D \xB7 \u041E\u0414\u0418\u041D \u041F\u041E\u0411\u0415\u0414\u0418\u0422\u0415\u041B\u042C",
       titleTapTouch: "\u041A\u041E\u0421\u041D\u0418\u0421\u042C \u042D\u041A\u0420\u0410\u041D\u0410",
       titleTapKb: "\u041D\u0410\u0416\u041C\u0418 \u041B\u042E\u0411\u0423\u042E \u041A\u041B\u0410\u0412\u0418\u0428\u0423",
       menuContender: "\u041F\u0420\u0415\u0422\u0415\u041D\u0414\u0415\u041D\u0422 {i} / {n}",
-      menuHintTouch: "D-PAD \u2014 \u0412\u042B\u0411\u041E\u0420 \xB7 P \u2014 \u041F\u041E\u0414\u0422\u0412\u0415\u0420\u0414\u0418\u0422\u042C",
+      menuHintTouch: "\u041A\u041E\u0421\u041D\u0418\u0421\u042C \u041F\u0423\u041D\u041A\u0422\u0410",
       menuHintKb: "W/S \u2014 \u0412\u042B\u0411\u041E\u0420 \xB7 J \u2014 \u041F\u041E\u0414\u0422\u0412\u0415\u0420\u0414\u0418\u0422\u042C \xB7 M \u2014 \u0417\u0412\u0423\u041A: {v}",
       settingsTitle: "\u041D\u0410\u0421\u0422\u0420\u041E\u0419\u041A\u0418",
-      settingsHintTouch: "D-PAD \u2014 \u0412\u042B\u0411\u041E\u0420/\u0418\u0417\u041C\u0415\u041D\u0418\u0422\u042C \xB7 P \u2014 \u041F\u0415\u0420\u0415\u041A\u041B\u042E\u0427\u0418\u0422\u042C \xB7 B \u2014 \u041D\u0410\u0417\u0410\u0414",
+      settingsHintTouch: "\u041A\u041E\u0421\u041D\u0418\u0421\u042C \u0421\u0422\u0420\u041E\u041A\u0418 \xB7 \u0413\u0420\u041E\u041C\u041A\u041E\u0421\u0422\u042C: \u041B\u0415\u0412\u041E/\u041F\u0420\u0410\u0412\u041E",
       settingsHintKb: "W/S \u2014 \u0412\u042B\u0411\u041E\u0420 \xB7 A/D \u2014 \u0418\u0417\u041C\u0415\u041D\u0418\u0422\u042C \xB7 J \u2014 \u041F\u0415\u0420\u0415\u041A\u041B\u042E\u0427\u0418\u0422\u042C \xB7 ESC \u2014 \u041D\u0410\u0417\u0410\u0414",
       pauseTitle: "\u041F\u0410\u0423\u0417\u0410",
       trainingPassive: "\u041F\u0410\u0421\u0421\u0418\u0412\u041D\u042B\u0419",
       trainingNoAttack: "\u041D\u0415 \u0410\u0422\u0410\u041A\u0423\u0415\u0422",
-      pauseBlockTouch: "B \u2014 \u0411\u041B\u041E\u041A",
+      pauseBlockTouch: "\u0411\u041B\u041E\u041A \u041C\u0410\u041D\u0415\u041A\u0415\u041D\u0410 \u2014 \u0412 \u041F\u0410\u0423\u0417\u0415",
       pauseBlockKb: "T \u2014 \u0411\u041B\u041E\u041A",
-      pauseMovesTouch: "\u2161 \u2014 \u041F\u0420\u0418\u0401\u041C\u042B",
+      pauseMovesTouch: "\u0421\u0411\u0420\u041E\u0421 \u2014 \u0412 \u041F\u0410\u0423\u0417\u0415",
       pauseResetKb: "R \u2014 \u0421\u0411\u0420\u041E\u0421",
+      pauseDummyBlock: "\u0411\u041B\u041E\u041A \u041C\u0410\u041D\u0415\u041A\u0415\u041D\u0410: {v}",
+      pauseReset: "\u0421\u0411\u0420\u041E\u0421 \u0422\u0420\u0415\u041D\u0418\u0420\u041E\u0412\u041A\u0418",
       rage100: "[{seq}] \u043F\u0440\u0438 \u044F\u0440\u043E\u0441\u0442\u0438 100",
       fatalityLine: "\u0424\u0410\u0422\u0410\u041B\u0418\u0422\u0418: {name}",
       throwLine: "\u0411\u0420\u041E\u0421\u041E\u041A [P+K]: {name}",
       grabName: "\u0417\u0410\u0425\u0412\u0410\u0422",
       grabLine: "\u0417\u0410\u0425\u0412\u0410\u0422: {seq}",
       chainLine: "\u0426\u0415\u041F\u042C: {seq}",
-      pauseHintTouch: "P \u2014 \u0412\u042B\u0411\u041E\u0420/\u0413\u0420\u041E\u041C\u041A\u041E\u0421\u0422\u042C \xB7 B \u2014 \u0417\u0410\u041A\u0420\u042B\u0422\u042C",
+      pauseHintTouch: "\u041A\u041E\u0421\u041D\u0418\u0421\u042C \u041F\u0423\u041D\u041A\u0422\u0410",
       pauseHintKb: "J \u2014 \u0412\u042B\u0411\u041E\u0420 \xB7 A/D \u2014 \u0413\u0420\u041E\u041C\u041A\u041E\u0421\u0422\u042C \xB7 ESC \u2014 \u0417\u0410\u041A\u0420\u042B\u0422\u042C",
       combo: "\u041A\u041E\u041C\u0411\u041E x{n}",
-      skipTouch: "P \u2014 \u041F\u0420\u041E\u041F\u0423\u0421\u0422\u0418\u0422\u042C",
+      skipTouch: "\u041A\u041E\u0421\u041D\u0418\u0421\u042C \u2014 \u041F\u0420\u041E\u041F\u0423\u0421\u0422\u0418\u0422\u042C",
       skipKb: "J \u2014 \u041F\u0420\u041E\u041F\u0423\u0421\u0422\u0418\u0422\u042C",
       inputLabel: "\u0412\u0412\u041E\u0414: {seq}",
       dummyLabel: "\u041C\u0410\u041D\u0415\u041A\u0415\u041D: {state}",
       dummyBlock: "\u0411\u041B\u041E\u041A",
       dummyStand: "\u0421\u0422\u041E\u0418\u0422",
-      trainHintTouchClose: "P+K \u2014 \u0411\u0420\u041E\u0421\u041E\u041A \xB7 B \u2014 \u0411\u041B\u041E\u041A \xB7 \u2161 \u2014 \u041F\u0420\u0418\u0401\u041C\u042B",
-      trainHintTouchFar: "B \u2014 \u0411\u041B\u041E\u041A \xB7 \u2161 \u2014 \u041F\u0420\u0418\u0401\u041C\u042B",
+      trainHintTouchClose: "\u0412\u0411\u041B\u0418\u0417\u0418: \u0411\u0420\u041E\u0421\u041E\u041A \u0418\u041B\u0418 \u0417\u0410\u0425\u0412\u0410\u0422",
+      trainHintTouchFar: "\u041F\u041E\u0414\u041E\u0419\u0414\u0418 \u0411\u041B\u0418\u0416\u0415 \u0414\u041B\u042F \u0411\u0420\u041E\u0421\u041A\u0410",
       trainHintKbClose: "P+K \u2014 \u0411\u0420\u041E\u0421\u041E\u041A \xB7 D+P+K \u2014 \u0417\u0410\u0425\u0412\u0410\u0422 \xB7 T \u2014 \u0411\u041B\u041E\u041A",
       trainHintKbFar: "T \u2014 \u0411\u041B\u041E\u041A \xB7 R \u2014 \u0421\u0411\u0420\u041E\u0421 \xB7 ESC \u2014 \u041F\u0420\u0418\u0401\u041C\u042B",
       superReady: "\u0421\u0423\u041F\u0415\u0420 \u0413\u041E\u0422\u041E\u0412",
@@ -724,19 +750,18 @@
       diffEasy: "EASY",
       diffNormal: "NORMAL",
       diffHard: "HARD",
-      touchMore: "MORE",
-      touchMoreShow: "Show command throw",
-      touchMoreHide: "Hide command throw",
-      touchHand: "Punch",
-      touchFoot: "Kick",
+      touchPunch: "PUNCH",
+      touchPunchAria: "Punch",
+      touchKick: "KICK",
+      touchKickAria: "Kick",
       touchBlockAria: "Block",
       touchThrow: "THROW",
-      touchThrowAria: "Throw P+K",
-      touchCmdThrow: "COMMAND",
-      touchCmdThrowAria: "Command throw down P+K",
-      touchSpec1: "SPEC1",
+      touchThrowAria: "Throw",
+      touchCmdThrow: "GRAB",
+      touchCmdThrowAria: "Command grab",
+      touchSpec1: "MOVE 1",
       touchSpec1Aria: "First special",
-      touchSpec2: "SPEC2",
+      touchSpec2: "MOVE 2",
       touchSpec2Aria: "Second special",
       touchSuper: "SUPER",
       touchSuperAria: "Super move",
@@ -747,6 +772,18 @@
       touchFullscreenExitAria: "Exit fullscreen",
       touchRotate: "ROTATE",
       touchRotateAria: "Rotate to fullscreen",
+      touchRotateHint: "ROTATE YOUR PHONE",
+      touchDpadUp: "Up",
+      touchDpadDown: "Down",
+      touchDpadLeft: "Left",
+      touchDpadRight: "Right",
+      touchNext: "NEXT",
+      touchStart: "START",
+      touchBack: "BACK",
+      touchMenu: "MENU",
+      touchFight: "FIGHT",
+      touchContinue: "CONTINUE",
+      touchRematch: "REMATCH",
       noRage: "NO RAGE",
       round: "ROUND {n}",
       wins: "{name} WINS",
@@ -809,7 +846,20 @@
       ctlP2Spec2: "SPEC2 \u2014 second combo",
       ctlThrow: "THROW: P1 \u2014 J + K \xB7 P2 \u2014 I + O \xB7 DOWN + THROW \u2014 COMMAND",
       ctlSpec: "SPEC \u2014 DIRECTIONS + BUTTON \xB7 SUPER \u2014 DOWN, DOWN + ATTACK",
-      controlsHintTouch: "FATALITY \u2014 IN THE FINISH HIM WINDOW \xB7 B \u2014 BACK",
+      ctlTouchPanel1: "FIGHT BUTTONS",
+      ctlTouchPanel2: "TIPS",
+      ctlTouch1: "D-PAD \u2014 WALK, JUMP, CROUCH",
+      ctlTouch2: "PUNCH \u2014 QUICK HAND STRIKE",
+      ctlTouch3: "KICK \u2014 LEG STRIKE",
+      ctlTouch4: "BLOCK \u2014 HOLD TO GUARD",
+      ctlTouch5: "THROW \u2014 THROW AT CLOSE RANGE",
+      ctlTouch6: "GRAB \u2014 COMMAND GRAB",
+      ctlTouch7: "MOVE 1 / MOVE 2 \u2014 SPECIAL MOVES",
+      ctlTouch8: "SUPER \u2014 AT 100 RAGE",
+      ctlTouch9: "PAUSE \u2014 BUTTON AT RIGHT EDGE",
+      ctlTouch10: "FATALITY \u2014 IN THE FINISH HIM WINDOW",
+      ctlTouch11: "COMBOS \u2014 ON THE FIGHTER CARD",
+      controlsHintTouch: "TAP THE SCREEN \u2014 BACK",
       controlsHintKb: "FATALITY \u2014 IN THE FINISH HIM WINDOW \xB7 J / ESC \u2014 BACK",
       selectTitle: "SELECT FIGHTER",
       hdrTraining: "CHOOSE A FIGHTER TO TRAIN",
@@ -835,75 +885,77 @@
       statPower: "POWER",
       statSpeed: "SPEED",
       statWeight: "WEIGHT",
-      selHintArcTouch: "B \u2014 BACK \xB7 D-PAD \u2014 DIFFICULTY",
+      selHintArcTouch: "TAP DIFFICULTY",
       selHintArcKb: "A/D \u2014 DIFFICULTY \xB7 ESC \u2014 BACK",
-      selHintSetupTouch: "D-PAD \u2014 ROW/VALUE",
+      selHintSetupTouch: "TAP A ROW TO CHANGE",
       selHintSetupKb: "W/S \u2014 ROW \xB7 A/D \u2014 CHANGE",
-      startTouch: "P \u2014 START",
+      startTouch: "START",
       startKb: "J \u2014 START",
-      confirmTouch: "P \u2014 CONFIRM \xB7 B \u2014 BACK",
+      confirmTouch: "TAP A FIGHTER",
       confirmKb: "J \u2014 CONFIRM \xB7 ESC \u2014 BACK",
       finalBoss: "FINAL BOSS",
       stage: "STAGE {i} OF {n}",
-      vsQuitTouch: "B AGAIN \u2014 LEAVE TOURNAMENT",
+      vsQuitTouch: "TAP AGAIN \u2014 LEAVE TOURNAMENT",
       vsQuitKb: "ESC AGAIN \u2014 LEAVE TOURNAMENT",
-      vsStartTouch: "P \u2014 START FIGHT",
+      vsStartTouch: "TAP \u2014 START FIGHT",
       vsStartKb: "J \u2014 START FIGHT",
       endingWinner: "TOURNAMENT WINNER",
       endingDefaultTitle: "TOURNAMENT COMPLETE",
       endingDefault1: "The arena is empty.",
       endingDefault2: "The winner walks into silence.",
       endingBossDown: "{name} DEFEATED",
-      endingToMenuTouch: "P \u2014 MENU",
+      endingToMenuTouch: "TAP THE SCREEN \u2014 MENU",
       endingToMenuKb: "J \u2014 MENU",
       topEmpty1: "NO RECORDS YET",
       topEmpty2: "BEAT ARCADE \u2014 YOUR NAME HERE",
-      topBackTouch: "P / B \u2014 BACK",
+      topBackTouch: "TAP THE SCREEN \u2014 BACK",
       topBackKb: "J / ESC \u2014 BACK",
       gameOverTitle: "GAME OVER",
       gameOverLine: "The tournament forgives no weakness.",
       continueTitle: "CONTINUE?",
-      continueHintTouch: "P \u2014 YES \xB7 B \u2014 MENU",
+      continueHintTouch: "CHOOSE AN ACTION",
       continueHintKb: "J \u2014 YES \xB7 ESC \u2014 MENU",
       rematchTitle: "REMATCH?",
       rematchStats1: "HITS: {a} \u2014 {b} \xB7 DAMAGE: {c} \u2014 {d}",
       rematchStats2: "MAX COMBO: {a} \u2014 {b}",
-      rematchHintTouch: "P \u2014 FIGHT AGAIN \xB7 B \u2014 MENU",
+      rematchHintTouch: "CHOOSE AN ACTION",
       rematchHintKb: "J \u2014 FIGHT AGAIN \xB7 ESC \u2014 MENU",
       titleRecord: "RECORD: {name} \u2014 {step} / {total}",
       titleStats: "{fighters} FIGHTERS \xB7 {arenas} ARENAS \xB7 ONE CHAMPION",
       titleTapTouch: "TAP THE SCREEN",
       titleTapKb: "PRESS ANY KEY",
       menuContender: "CHALLENGER {i} / {n}",
-      menuHintTouch: "D-PAD \u2014 SELECT \xB7 P \u2014 CONFIRM",
+      menuHintTouch: "TAP AN ITEM",
       menuHintKb: "W/S \u2014 SELECT \xB7 J \u2014 CONFIRM \xB7 M \u2014 SOUND: {v}",
       settingsTitle: "SETTINGS",
-      settingsHintTouch: "D-PAD \u2014 SELECT/CHANGE \xB7 P \u2014 TOGGLE \xB7 B \u2014 BACK",
+      settingsHintTouch: "TAP A ROW \xB7 VOLUME: LEFT/RIGHT",
       settingsHintKb: "W/S \u2014 SELECT \xB7 A/D \u2014 CHANGE \xB7 J \u2014 TOGGLE \xB7 ESC \u2014 BACK",
       pauseTitle: "PAUSED",
       trainingPassive: "PASSIVE",
       trainingNoAttack: "DOES NOT ATTACK",
-      pauseBlockTouch: "B \u2014 BLOCK",
+      pauseBlockTouch: "DUMMY BLOCK \u2014 IN PAUSE",
       pauseBlockKb: "T \u2014 BLOCK",
-      pauseMovesTouch: "\u2161 \u2014 MOVES",
+      pauseMovesTouch: "RESET \u2014 IN PAUSE",
       pauseResetKb: "R \u2014 RESET",
+      pauseDummyBlock: "DUMMY BLOCK: {v}",
+      pauseReset: "RESET TRAINING",
       rage100: "[{seq}] at 100 rage",
       fatalityLine: "FATALITY: {name}",
       throwLine: "THROW [P+K]: {name}",
       grabName: "GRAB",
       grabLine: "GRAB: {seq}",
       chainLine: "CHAIN: {seq}",
-      pauseHintTouch: "P \u2014 SELECT/VOLUME \xB7 B \u2014 CLOSE",
+      pauseHintTouch: "TAP AN ITEM",
       pauseHintKb: "J \u2014 SELECT \xB7 A/D \u2014 VOLUME \xB7 ESC \u2014 CLOSE",
       combo: "COMBO x{n}",
-      skipTouch: "P \u2014 SKIP",
+      skipTouch: "TAP \u2014 SKIP",
       skipKb: "J \u2014 SKIP",
       inputLabel: "INPUT: {seq}",
       dummyLabel: "DUMMY: {state}",
       dummyBlock: "BLOCK",
       dummyStand: "IDLE",
-      trainHintTouchClose: "P+K \u2014 THROW \xB7 B \u2014 BLOCK \xB7 \u2161 \u2014 MOVES",
-      trainHintTouchFar: "B \u2014 BLOCK \xB7 \u2161 \u2014 MOVES",
+      trainHintTouchClose: "CLOSE: THROW OR GRAB",
+      trainHintTouchFar: "STEP CLOSER TO THROW",
       trainHintKbClose: "P+K \u2014 THROW \xB7 D+P+K \u2014 GRAB \xB7 T \u2014 BLOCK",
       trainHintKbFar: "T \u2014 BLOCK \xB7 R \u2014 RESET \xB7 ESC \u2014 MOVES",
       superReady: "SUPER READY",
@@ -8562,12 +8614,12 @@
       document.body.classList.add("touch");
       const root = document.createElement("div");
       root.id = "touch";
-      root.innerHTML = '<div class="dpad"><button class="up" data-key="u">\u25B2</button><button class="left" data-key="l">\u25C0</button><button class="down" data-key="d">\u25BC</button><button class="right" data-key="r">\u25B6</button><button class="more" data-action="more" aria-label="' + t("touchMoreShow") + '">' + t("touchMore") + '</button></div><div class="actions"><button class="punch" data-key="P" aria-label="' + t("touchHand") + '">P</button><button class="kick" data-key="K" aria-label="' + t("touchFoot") + '">K</button><button class="block" data-key="B" aria-label="' + t("touchBlockAria") + '">' + t("blockState") + '</button><button class="throw" data-keys="P K" aria-label="' + t("touchThrowAria") + '"><span>P+K</span><small>' + t("touchThrow") + '</small></button><button class="cmdthrow" data-keys="d P K" aria-label="' + t("touchCmdThrowAria") + '"><span>\u2193P+K</span><small>' + t("touchCmdThrow") + '</small></button><button class="spec1" data-action="spec1" aria-label="' + t("touchSpec1Aria") + '">' + t("touchSpec1") + '</button><button class="spec2" data-action="spec2" aria-label="' + t("touchSpec2Aria") + '">' + t("touchSpec2") + '</button><button class="super" data-action="super" aria-label="' + t("touchSuperAria") + '">' + t("touchSuper") + '</button></div><button class="pause" data-key="pause" aria-label="' + t("touchPauseAria") + '">\u2161</button><button class="fullscreen" data-action="fullscreen" aria-label="' + t("touchFullscreenAria") + '">' + t("touchFullscreen") + '</button><button class="rotate" data-action="rotate" aria-label="' + t("touchRotateAria") + '">' + t("touchRotate") + "</button>";
+      root.innerHTML = '<div class="dpad"><button class="up" data-key="u" aria-label="' + t("touchDpadUp") + '">\u25B2</button><button class="left" data-key="l" aria-label="' + t("touchDpadLeft") + '">\u25C0</button><button class="down" data-key="d" aria-label="' + t("touchDpadDown") + '">\u25BC</button><button class="right" data-key="r" aria-label="' + t("touchDpadRight") + '">\u25B6</button></div><div class="actions"><button class="spec1" data-action="spec1" aria-label="' + t("touchSpec1Aria") + '">' + t("touchSpec1") + '</button><button class="spec2" data-action="spec2" aria-label="' + t("touchSpec2Aria") + '">' + t("touchSpec2") + '</button><button class="super" data-action="super" aria-label="' + t("touchSuperAria") + '">' + t("touchSuper") + '</button><button class="block" data-key="B" aria-label="' + t("touchBlockAria") + '">' + t("blockState") + '</button><button class="punch" data-key="P" aria-label="' + t("touchPunchAria") + '">' + t("touchPunch") + '</button><button class="kick" data-key="K" aria-label="' + t("touchKickAria") + '">' + t("touchKick") + '</button><button class="throw" data-keys="P K" aria-label="' + t("touchThrowAria") + '">' + t("touchThrow") + '</button><button class="cmdthrow" data-keys="d P K" aria-label="' + t("touchCmdThrowAria") + '">' + t("touchCmdThrow") + '</button></div><button class="pause" data-key="pause" aria-label="' + t("touchPauseAria") + '">\u2161</button><button class="fullscreen" data-action="fullscreen" aria-label="' + t("touchFullscreenAria") + '">' + t("touchFullscreen") + '</button><div class="portrait-msg"><span class="portrait-text">' + t("touchRotateHint") + '</span><button class="rotate" data-action="rotate" aria-label="' + t("touchRotateAria") + '">' + t("touchRotate") + "</button></div>";
       document.body.appendChild(root);
       syncLayoutViewport();
-      const codes = { l: "ArrowLeft", r: "ArrowRight", u: "ArrowUp", d: "ArrowDown", P: "Enter", K: "KeyK", B: "Escape" };
-      const held = /* @__PURE__ */ new Map(), active = /* @__PURE__ */ new Map();
-      const fullscreenButton = root.querySelector(".fullscreen");
+      const fullscreenButton = root.querySelector(".fullscreen"), rotateButton = root.querySelector(".rotate");
+      const canFullscreen = !!(document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen);
+      root.classList.toggle("no-fs", !canFullscreen);
       let wantLandscape = false;
       const lockLandscape = () => {
         try {
@@ -8612,7 +8664,6 @@
         e.stopPropagation();
         toggleFullscreen();
       });
-      const rotateButton = root.querySelector(".rotate");
       rotateButton.addEventListener("click", (e) => {
         e.preventDefault();
         e.stopPropagation();
@@ -8623,57 +8674,64 @@
         }
         toggleFullscreen();
       });
-      const moreBtn = root.querySelector(".more"), ADV_KEY = "KARNAGE_TOUCH_ADV";
-      const setAdvanced = (on) => {
-        document.body.classList.toggle("touch-advanced", on);
-        moreBtn.textContent = on ? "\u2212" : t("touchMore");
-        moreBtn.setAttribute("aria-label", on ? t("touchMoreHide") : t("touchMoreShow"));
+      const syncBtn = (sel, text, aria) => {
+        const el = root.querySelector(sel);
+        if (!el) return;
+        if (text !== null) el.textContent = text;
+        if (aria) el.setAttribute("aria-label", aria);
       };
-      let touchAdvanced = false;
-      try {
-        touchAdvanced = localStorage.getItem(ADV_KEY) === "1";
-      } catch (err) {
-      }
-      setAdvanced(touchAdvanced);
       syncTouchLang = () => {
-        const btn = (sel, text, aria) => {
-          const el = root.querySelector(sel);
-          if (!el) return;
-          if (text !== null) el.textContent = text;
-          if (aria) el.setAttribute("aria-label", aria);
-        };
-        btn(".punch", null, t("touchHand"));
-        btn(".kick", null, t("touchFoot"));
-        btn(".block", t("blockState"), t("touchBlockAria"));
-        btn(".spec1", t("touchSpec1"), t("touchSpec1Aria"));
-        btn(".spec2", t("touchSpec2"), t("touchSpec2Aria"));
-        btn(".super", t("touchSuper"), t("touchSuperAria"));
-        btn(".pause", null, t("touchPauseAria"));
-        btn(".rotate", t("touchRotate"), t("touchRotateAria"));
-        const th = root.querySelector(".throw");
-        if (th) {
-          th.setAttribute("aria-label", t("touchThrowAria"));
-          th.querySelector("small").textContent = t("touchThrow");
-        }
-        const ct = root.querySelector(".cmdthrow");
-        if (ct) {
-          ct.setAttribute("aria-label", t("touchCmdThrowAria"));
-          ct.querySelector("small").textContent = t("touchCmdThrow");
-        }
+        syncBtn(".up", null, t("touchDpadUp"));
+        syncBtn(".left", null, t("touchDpadLeft"));
+        syncBtn(".down", null, t("touchDpadDown"));
+        syncBtn(".right", null, t("touchDpadRight"));
+        syncBtn(".punch", t("touchPunch"), t("touchPunchAria"));
+        syncBtn(".kick", t("touchKick"), t("touchKickAria"));
+        syncBtn(".block", t("blockState"), t("touchBlockAria"));
+        syncBtn(".throw", t("touchThrow"), t("touchThrowAria"));
+        syncBtn(".cmdthrow", t("touchCmdThrow"), t("touchCmdThrowAria"));
+        syncBtn(".spec1", t("touchSpec1"), t("touchSpec1Aria"));
+        syncBtn(".spec2", t("touchSpec2"), t("touchSpec2Aria"));
+        syncBtn(".super", t("touchSuper"), t("touchSuperAria"));
+        syncBtn(".pause", null, t("touchPauseAria"));
+        syncBtn(".portrait-text", t("touchRotateHint"));
+        syncBtn(".rotate", t("touchRotate"), t("touchRotateAria"));
         syncFullscreen();
-        setAdvanced(touchAdvanced);
       };
-      moreBtn.addEventListener("click", (e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        touchAdvanced = !touchAdvanced;
-        try {
-          localStorage.setItem(ADV_KEY, touchAdvanced ? "1" : "0");
-        } catch (err) {
+      syncFullscreen();
+      const active = /* @__PURE__ */ new Map(), held = /* @__PURE__ */ new Map();
+      const dropRec = (rec, id) => {
+        for (const key of rec.keys) {
+          const ids = held.get(key);
+          if (!ids) continue;
+          ids.delete(id);
+          if (ids.size) continue;
+          held.delete(key);
+          if (key !== "pause") TOUCH[key] = 0;
         }
-        setAdvanced(touchAdvanced);
-        SFX.sel();
-      });
+        if (rec.btn) rec.btn.classList.remove("on");
+      };
+      const release = (id) => {
+        const rec = active.get(id);
+        if (!rec) return;
+        active.delete(id);
+        dropRec(rec, id);
+      };
+      const pressKeys = (id, keys2, btn) => {
+        const prev = active.get(id);
+        if (prev && prev.btn === btn && prev.keys.length === keys2.length && keys2.every((k, i) => prev.keys[i] === k)) return;
+        if (prev) dropRec(prev, id);
+        const rec = { btn, keys: [...keys2] };
+        active.set(id, rec);
+        for (const key of keys2) {
+          if (!held.has(key)) held.set(key, /* @__PURE__ */ new Set());
+          held.get(key).add(id);
+          TOUCH[key] = 1;
+          press(key, S.FRAME);
+        }
+        if (btn) btn.classList.add("on");
+      };
+      const isFighting = () => S.GAME === "fight" && !S.paused;
       const touchMove = (kind, e) => {
         e.preventDefault();
         e.stopPropagation();
@@ -8693,7 +8751,6 @@
         } else if (kind === "spec2") p.startSpec2(foe);
         else p.startSpec(foe);
       };
-      for (const [kind, selector] of [["spec1", ".spec1"], ["spec2", ".spec2"], ["super", ".super"]]) root.querySelector(selector).addEventListener("pointerdown", (e) => touchMove(kind, e));
       const spec1Btn = root.querySelector(".spec1"), spec2Btn = root.querySelector(".spec2"), superBtn = root.querySelector(".super");
       touchSync = () => {
         document.body.classList.toggle("is-fighting", S.GAME === "fight" && !S.paused);
@@ -8708,28 +8765,67 @@
         scheduleFit();
         if (document.fullscreenElement && wantLandscape) setTimeout(lockLandscape, 150);
       });
-      syncFullscreen();
-      const release = (id) => {
-        const rec = active.get(id);
-        if (!rec) return;
-        active.delete(id);
-        for (const key of rec.keys) {
-          const ids = held.get(key);
-          if (!ids) continue;
-          ids.delete(id);
-          if (ids.size) continue;
-          held.delete(key);
-          if (key !== "pause") TOUCH[key] = 0;
+      const dpad = root.querySelector(".dpad"), dpadBtns = { u: root.querySelector(".up"), l: root.querySelector(".left"), d: root.querySelector(".down"), r: root.querySelector(".right") }, dpadPointers = /* @__PURE__ */ new Map();
+      const dirFromPoint = (e) => {
+        const r = dpad.getBoundingClientRect();
+        if (!r.width || !r.height) return null;
+        const dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2);
+        if (Math.abs(dx) < 2 && Math.abs(dy) < 2) return null;
+        return Math.abs(dx) >= Math.abs(dy) ? dx < 0 ? "l" : "r" : dy < 0 ? "u" : "d";
+      };
+      const dpadDown = (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        if (!isFighting()) return;
+        initA();
+        if (AU.ctx && AU.ctx.state === "suspended") AU.ctx.resume();
+        const target = e.target && e.target.closest ? e.target.closest("button[data-key]") : null;
+        let key = target && dpadBtns[target.dataset.key] ? target.dataset.key : null;
+        if (!key) {
+          if (!e.clientX && !e.clientY) return;
+          key = dirFromPoint(e);
         }
-        rec.btn.classList.remove("on");
+        if (!key) return;
+        if (dpad.setPointerCapture) try {
+          dpad.setPointerCapture(e.pointerId);
+        } catch (err) {
+        }
+        dpadPointers.set(e.pointerId, key);
+        pressKeys(e.pointerId, [key], dpadBtns[key]);
       };
-      const releasePointer = (id) => release(id);
-      const releaseAll = () => {
-        for (const id of [...active.keys()]) release(id);
+      const dpadUp = (e) => {
+        if (!dpadPointers.has(e.pointerId)) return;
+        dpadPointers.delete(e.pointerId);
+        release(e.pointerId);
       };
-      resetTouch = releaseAll;
-      for (const btn of root.querySelectorAll("button[data-key],button[data-keys]")) {
-        const keys2 = (btn.dataset.keys || btn.dataset.key || "").split(/\s+/).filter(Boolean);
+      const dpadMove = (e) => {
+        if (!dpadPointers.has(e.pointerId)) return;
+        e.preventDefault();
+        if (!isFighting()) {
+          dpadUp(e);
+          return;
+        }
+        const key = dirFromPoint(e), prev = dpadPointers.get(e.pointerId);
+        if (key === prev) return;
+        if (!key) {
+          dpadPointers.set(e.pointerId, null);
+          release(e.pointerId);
+          return;
+        }
+        dpadPointers.set(e.pointerId, key);
+        pressKeys(e.pointerId, [key], dpadBtns[key]);
+      };
+      dpad.addEventListener("pointerdown", dpadDown);
+      dpad.addEventListener("pointermove", dpadMove);
+      dpad.addEventListener("pointerup", dpadUp);
+      dpad.addEventListener("pointercancel", dpadUp);
+      dpad.addEventListener("lostpointercapture", dpadUp);
+      for (const btn of root.querySelectorAll(".actions button")) {
+        if (btn.dataset.action) {
+          btn.addEventListener("pointerdown", (e) => touchMove(btn.dataset.action, e));
+          continue;
+        }
+        const keyList = (btn.dataset.keys || btn.dataset.key || "").split(/\s+/).filter(Boolean);
         const down = (e) => {
           e.preventDefault();
           e.stopPropagation();
@@ -8738,28 +8834,15 @@
           } catch (err) {
           }
           if (active.has(e.pointerId)) return;
-          active.set(e.pointerId, { btn, keys: keys2 });
-          for (const key of keys2) {
-            if (!held.has(key)) held.set(key, /* @__PURE__ */ new Set());
-            held.get(key).add(e.pointerId);
-          }
-          btn.classList.add("on");
           initA();
           if (AU.ctx && AU.ctx.state === "suspended") AU.ctx.resume();
-          if (keys2.includes("pause")) {
+          if (keyList.includes("pause")) {
             onKey("Escape");
             return;
           }
-          const fighting = S.GAME === "fight" && !S.paused;
-          if (fighting) for (const key of keys2) {
-            TOUCH[key] = 1;
-            press(key, S.FRAME);
-          }
-          if (!fighting) {
-            if (keys2.length === 1) onKey(codes[keys2[0]]);
-            return;
-          }
-          if (keys2.includes("P")) onKey("KeyJ");
+          if (!isFighting()) return;
+          pressKeys(e.pointerId, keyList, btn);
+          if (keyList.includes("P")) onKey("KeyJ");
         };
         const up = (e) => {
           e.preventDefault();
@@ -8770,9 +8853,27 @@
         btn.addEventListener("pointercancel", up);
         btn.addEventListener("lostpointercapture", up);
       }
-      addEventListener("pointerup", (e) => releasePointer(e.pointerId), true);
-      addEventListener("pointercancel", (e) => releasePointer(e.pointerId), true);
-      addEventListener("touchcancel", releaseAll, { passive: true });
+      root.querySelector(".pause").addEventListener("pointerdown", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        if (!isFighting()) return;
+        initA();
+        onKey("Escape");
+        touchSync();
+      });
+      resetTouch = () => {
+        dpadPointers.clear();
+        for (const id of [...active.keys()]) release(id);
+      };
+      addEventListener("pointerup", (e) => {
+        dpadPointers.delete(e.pointerId);
+        release(e.pointerId);
+      }, true);
+      addEventListener("pointercancel", (e) => {
+        dpadPointers.delete(e.pointerId);
+        release(e.pointerId);
+      }, true);
+      addEventListener("touchcancel", () => resetTouch(), { passive: true });
     }
     bindTouch();
     addEventListener("keydown", (e) => {
@@ -9900,8 +10001,15 @@
       menuCache = items;
       return items;
     }
+    function pauseList() {
+      const b = S.battle, training = !!(b && b.mode === "training");
+      const items = [{ id: "resume", label: t("pauseResume") }, { id: "sound", label: t("sound", { v: AU.on ? t("on") : t("off") }) }, { id: "voice", label: t("voice", { v: AU.voice ? t("on") : t("off") }) }, { id: "volume", label: t("volume", { v: AU.vol }) }];
+      if (training) items.push({ id: "block", label: t("pauseDummyBlock", { v: b.trainBlock ? t("on") : t("off") }) }, { id: "reset", label: t("pauseReset") });
+      items.push({ id: "toMenu", label: t("toMenu") });
+      return items;
+    }
     function pauseItems() {
-      return [t("pauseResume"), t("sound", { v: AU.on ? t("on") : t("off") }), t("voice", { v: AU.voice ? t("on") : t("off") }), t("volume", { v: AU.vol }), t("toMenu")];
+      return pauseList().map((it) => it.label);
     }
     function settingsItems() {
       return [t("sound", { v: AU.on ? t("on") : t("off") }), t("voice", { v: AU.voice ? t("on") : t("off") }), t("volume", { v: AU.vol }), t("crt", { v: OPT.crt ? t("on") : t("off") }), t("blood", { v: OPT.blood ? t("on") : t("off") }), t("shake", { v: OPT.shake ? t("on") : t("off") }), t("reduce", { v: OPT.reduce ? t("on") : t("off") }), t("language", { v: getLang() === "en" ? t("langEn") : t("langRu") }), t("back")];
@@ -9961,6 +10069,359 @@
         SFX.menu();
       }
     }
+    const inRect = (p, r) => p.x >= r.x && p.x <= r.x + r.w && p.y >= r.y && p.y <= r.y + r.h;
+    function touchButton(x, y, w, h, label, primary) {
+      g.fillStyle = primary ? "rgba(120,22,14,.88)" : "rgba(20,12,8,.9)";
+      g.fillRect(x, y, w, h);
+      frame(x, y, w, h, "button");
+      g.font = '9px "Russo One"';
+      g.textAlign = "center";
+      g.fillStyle = primary ? "#fff5dc" : "#e8c040";
+      g.fillText(label, x + w / 2, y + h / 2 + 3);
+    }
+    function choiceButtons() {
+      const w = 150, h = 26, gap = 12, x0 = Math.round((RW - (w * 2 + gap)) / 2), y = 204;
+      return { left: { x: x0, y, w, h }, right: { x: x0 + w + gap, y, w, h } };
+    }
+    const MENU_SECONDARY = ["settings", "controls", "top"];
+    function menuLayout() {
+      const items = menuItems();
+      const primary = items.filter((it) => !MENU_SECONDARY.includes(it.id)), secondary = items.filter((it) => MENU_SECONDARY.includes(it.id));
+      let y = 76;
+      const rows = [];
+      for (const item of primary) {
+        rows.push({ item, idx: items.indexOf(item), x: 24, y: y - 13, w: 200, h: 18 });
+        y += 18;
+      }
+      const sepY = y - 7;
+      y += 9;
+      for (const item of secondary) {
+        rows.push({ item, idx: items.indexOf(item), x: 24, y: y - 12, w: 200, h: 15 });
+        y += 15;
+      }
+      return { items, rows, sepY };
+    }
+    function menuActivate(item) {
+      SFX.sel();
+      if (!item) return;
+      if (item.id === "resume") {
+        resumeSavedArcade();
+        return;
+      }
+      if (item.id === "arcade") {
+        S.GAME = "select";
+        S.sel = createSelection("arcade");
+        say("Choose your fighter");
+      } else if (item.id === "cpu") {
+        S.GAME = "select";
+        S.sel = createSelection("cpu");
+        say("Choose your fighter");
+      } else if (item.id === "training") {
+        S.GAME = "select";
+        S.sel = createSelection("training");
+        say("Choose your fighter");
+      } else if (item.id === "2p") {
+        S.GAME = "select";
+        S.sel = createSelection("2p");
+        say("Choose your fighters");
+      } else if (item.id === "settings") {
+        S.settingsIdx = 0;
+        S.GAME = "settings";
+      } else if (item.id === "controls") S.GAME = "controls";
+      else S.GAME = "top";
+    }
+    function menuTap(p) {
+      const lay = menuLayout();
+      for (const row of lay.rows) {
+        if (inRect(p, row)) {
+          S.menuIdx = row.idx;
+          menuActivate(row.item);
+          return;
+        }
+      }
+    }
+    function settingsTap(p) {
+      const n = settingsItems().length;
+      for (let i = 0; i < n; i++) {
+        const y = 70 + i * 16;
+        if (inRect(p, { x: 64, y: y - 13, w: RW - 128, h: 16 })) {
+          S.settingsIdx = i;
+          if (i === n - 1) {
+            toLobby("menu");
+            SFX.menu();
+            return;
+          }
+          if (i === 2) {
+            settingsChange(2, p.x < RW / 2 ? -1 : 1);
+            return;
+          }
+          settingsChange(i, 1);
+          return;
+        }
+      }
+    }
+    function selBack() {
+      const s = S.sel;
+      if (s.mode === "arcade" && s.ph === 2) {
+        s.ph = 0;
+        SFX.menu();
+        return;
+      }
+      if (s.mode === "cpu" && s.ph === 2) {
+        s.ph = 1;
+        SFX.menu();
+        return;
+      }
+      if (s.mode === "cpu" && s.ph === 1) {
+        s.ph = 0;
+        SFX.menu();
+        return;
+      }
+      toLobby("menu");
+    }
+    function selAdvance() {
+      const s = S.sel;
+      if (s.ph === 2) {
+        if (s.mode === "arcade") {
+          SFX.sel();
+          startLadder(s.c1, s.diff);
+          return;
+        }
+        SFX.sel();
+        startSel();
+        return;
+      }
+      if (s.mode === "training") {
+        SFX.sel();
+        startSel();
+        return;
+      }
+      if (s.mode === "arcade") {
+        SFX.sel();
+        s.ph = 2;
+        s.row = 0;
+        return;
+      }
+      if (s.mode === "cpu") {
+        SFX.sel();
+        if (s.ph === 0) s.ph = 1;
+        else s.ph = 2;
+        return;
+      }
+      s.l1 = !s.l1;
+      SFX.sel();
+      if (s.l1 && s.l2 && s.ph === 0) {
+        s.ph = 2;
+        s.row = 1;
+        SFX.sel();
+      }
+    }
+    function selectButtons() {
+      const w = 120, h = 26, gap = 16, x0 = Math.round((RW - (w * 2 + gap)) / 2), y = 204;
+      return { back: { x: x0, y, w, h }, next: { x: x0 + w + gap, y, w, h } };
+    }
+    function selNextLabel() {
+      const s = S.sel;
+      if (s.mode === "training") return t("touchStart");
+      if (s.mode === "arcade" || s.mode === "cpu") return s.ph === 2 ? t("touchStart") : t("touchNext");
+      return t("touchNext");
+    }
+    function selTap(p) {
+      const s = S.sel;
+      const btns = selectButtons();
+      if (inRect(p, btns.back)) {
+        selBack();
+        return;
+      }
+      if (inRect(p, btns.next)) {
+        selAdvance();
+        return;
+      }
+      if (s.ph === 2) {
+        if (s.mode === "arcade" || s.mode === "cpu") {
+          if (inRect(p, { x: 264, y: 106, w: 140, h: 18 })) {
+            if (s.mode === "arcade" || s.row === 0) s.row = 0;
+            s.diff = clamp2(s.diff + (p.x < 334 ? -1 : 1), 0, 2);
+            SFX.menu();
+            return;
+          }
+        }
+        if (s.mode !== "arcade") {
+          const arenaY = s.mode === "cpu" ? 125 : 115;
+          if (inRect(p, { x: 264, y: arenaY, w: 140, h: 16 })) {
+            if (s.mode === "cpu") s.row = 1;
+            const dir = p.x < 334 ? -1 : 1;
+            s.ar = dir > 0 ? s.ar >= 9 ? -1 : s.ar + 1 : s.ar <= -1 ? 9 : s.ar - 1;
+            SFX.menu();
+            return;
+          }
+        }
+        return;
+      }
+      for (let i = 0; i < CH.length; i++) {
+        const x = 12 + i % 5 * 37, y = 36 + (i / 5 | 0) * 46;
+        if (inRect(p, { x: x - 1, y: y - 1, w: 36, h: 44 })) {
+          if (s.mode === "2p") {
+            if (!s.l1) {
+              s.c1 = i;
+              s.last = "c1";
+            } else if (!s.l2) {
+              s.c2 = i;
+              s.last = "c2";
+            } else return;
+          } else s.c1 = i;
+          SFX.menu();
+          return;
+        }
+      }
+    }
+    function vsTap(p) {
+      if (inRect(p, { x: 8, y: 6, w: 64, h: 20 })) {
+        onKey("Escape");
+        return;
+      }
+      onKey("Enter");
+    }
+    function choiceTap(p, ok, no) {
+      const b = choiceButtons();
+      if (inRect(p, b.left)) onKey(ok);
+      else if (inRect(p, b.right)) onKey(no);
+      else onKey(ok);
+    }
+    function pauseTap(p) {
+      const items = pauseList();
+      for (let i = 0; i < items.length; i++) {
+        const y = 92 + i * 17;
+        if (inRect(p, { x: 24, y: y - 12, w: 112, h: 16 })) {
+          S.pauseIdx = i;
+          pauseActivate(items[i].id);
+          return;
+        }
+        if (items[i].id === "volume" && inRect(p, { x: 146, y: y - 12, w: 126, h: 16 })) {
+          SFX.menu();
+          AU.vol = clamp2(AU.vol + (p.x < 209 ? -10 : 10), 0, 100);
+          setVol();
+          saveSet();
+          return;
+        }
+      }
+    }
+    function pauseActivate(id) {
+      const b = S.battle;
+      if (id === "resume") {
+        SFX.sel();
+        S.paused = false;
+        if (b) {
+          b.p1.ctrl.clear();
+          b.p2.ctrl.clear();
+        }
+        return;
+      }
+      if (id === "toMenu") {
+        SFX.sel();
+        toLobby("menu");
+        return;
+      }
+      if (id === "block") {
+        toggleTrainingBlock();
+        return;
+      }
+      if (id === "reset") {
+        SFX.sel();
+        resetTraining();
+        return;
+      }
+      if (id === "sound") {
+        SFX.sel();
+        AU.on = !AU.on;
+        setVol();
+        if (!AU.on) {
+          try {
+            speechSynthesis.cancel();
+          } catch (e) {
+          }
+        }
+        saveSet();
+        return;
+      }
+      if (id === "voice") {
+        SFX.sel();
+        AU.voice = !AU.voice;
+        if (!AU.voice) {
+          try {
+            speechSynthesis.cancel();
+          } catch (e) {
+          }
+        }
+        saveSet();
+        return;
+      }
+      if (id === "volume") {
+        SFX.sel();
+        AU.vol = AU.vol >= 100 ? 0 : AU.vol + 25;
+        setVol();
+        saveSet();
+      }
+    }
+    function canvasTap(e) {
+      if (!isTouchUI() || document.body.classList.contains("portrait")) return;
+      const r = cv.getBoundingClientRect();
+      if (!r.width || !r.height) return;
+      const p = { x: (e.clientX - r.left) * RW / r.width, y: (e.clientY - r.top) * RH / r.height };
+      if (S.GAME === "title") return;
+      if (S.GAME === "fight") {
+        if (S.paused) {
+          pauseTap(p);
+          return;
+        }
+        if (S.battle && (S.battle.phase === "fatal" || S.battle.phase === "over") && S.battle.phaseT > 30) onKey("Enter");
+        return;
+      }
+      if (S.GAME === "menu") {
+        menuTap(p);
+        return;
+      }
+      if (S.GAME === "settings") {
+        settingsTap(p);
+        return;
+      }
+      if (S.GAME === "controls") {
+        toLobby("menu");
+        SFX.menu();
+        return;
+      }
+      if (S.GAME === "select") {
+        selTap(p);
+        return;
+      }
+      if (S.GAME === "vs") {
+        vsTap(p);
+        return;
+      }
+      if (S.GAME === "continue" || S.GAME === "rematch") {
+        if (S.GAME === "rematch" && !S.lastSel) {
+          toLobby("menu");
+          return;
+        }
+        choiceTap(p, "Enter", "Escape");
+        return;
+      }
+      if (S.GAME === "ending" || S.GAME === "gameover") {
+        toLobby("menu");
+        SFX.sel();
+        return;
+      }
+      if (S.GAME === "top") {
+        toLobby("menu");
+        SFX.menu();
+        return;
+      }
+    }
+    cv.addEventListener("pointerdown", (e) => {
+      if (!isTouchUI()) return;
+      e.preventDefault();
+      canvasTap(e);
+    });
     function onKey(k) {
       if (S.GAME !== "fight" || S.paused) resetInput();
       if (k === "KeyM") {
@@ -10007,21 +10468,24 @@
         return;
       }
       if (S.GAME === "fight" && S.paused) {
+        const items = pauseList(), n = items.length;
+        S.pauseIdx = clamp2(S.pauseIdx, 0, n - 1);
+        const curId = items[S.pauseIdx].id;
         if (k === "KeyW" || k === "ArrowUp") {
-          S.pauseIdx = (S.pauseIdx + 4) % 5;
+          S.pauseIdx = (S.pauseIdx + n - 1) % n;
           SFX.menu();
         }
         if (k === "KeyS" || k === "ArrowDown") {
-          S.pauseIdx = (S.pauseIdx + 1) % 5;
+          S.pauseIdx = (S.pauseIdx + 1) % n;
           SFX.menu();
         }
-        if ((k === "KeyD" || k === "ArrowRight") && S.pauseIdx === 3) {
+        if ((k === "KeyD" || k === "ArrowRight") && curId === "volume") {
           AU.vol = Math.min(100, AU.vol + 10);
           setVol();
           saveSet();
           SFX.menu();
         }
-        if ((k === "KeyA" || k === "ArrowLeft") && S.pauseIdx === 3) {
+        if ((k === "KeyA" || k === "ArrowLeft") && curId === "volume") {
           AU.vol = Math.max(0, AU.vol - 10);
           setVol();
           saveSet();
@@ -10034,31 +10498,7 @@
           S.battle.p2.ctrl.clear();
           return;
         }
-        if (k === "KeyJ" || k === "Enter" || k === "Space") {
-          SFX.sel();
-          if (S.pauseIdx === 0) {
-            S.paused = false;
-            S.battle.p1.ctrl.clear();
-            S.battle.p2.ctrl.clear();
-          } else if (S.pauseIdx === 1) {
-            AU.on = !AU.on;
-            setVol();
-            saveSet();
-          } else if (S.pauseIdx === 2) {
-            AU.voice = !AU.voice;
-            if (!AU.voice) {
-              try {
-                speechSynthesis.cancel();
-              } catch (e) {
-              }
-            }
-            saveSet();
-          } else if (S.pauseIdx === 3) {
-            AU.vol = AU.vol >= 100 ? 0 : AU.vol + 25;
-            setVol();
-            saveSet();
-          } else toLobby("menu");
-        }
+        if (k === "KeyJ" || k === "Enter" || k === "Space") pauseActivate(curId);
         return;
       }
       if (S.GAME === "menu") {
@@ -10073,33 +10513,7 @@
           SFX.menu();
         }
         if (k === "KeyJ" || k === "Enter" || k === "Space") {
-          SFX.sel();
-          const item = items[S.menuIdx];
-          if (item.id === "resume") {
-            resumeSavedArcade();
-            return;
-          }
-          if (item.id === "arcade") {
-            S.GAME = "select";
-            S.sel = createSelection("arcade");
-            say("Choose your fighter");
-          } else if (item.id === "cpu") {
-            S.GAME = "select";
-            S.sel = createSelection("cpu");
-            say("Choose your fighter");
-          } else if (item.id === "training") {
-            S.GAME = "select";
-            S.sel = createSelection("training");
-            say("Choose your fighter");
-          } else if (item.id === "2p") {
-            S.GAME = "select";
-            S.sel = createSelection("2p");
-            say("Choose your fighters");
-          } else if (item.id === "settings") {
-            S.settingsIdx = 0;
-            S.GAME = "settings";
-          } else if (item.id === "controls") S.GAME = "controls";
-          else S.GAME = "top";
+          menuActivate(items[S.menuIdx]);
         }
         return;
       }
@@ -10301,27 +10715,16 @@
         g.fillText(t("rematchStats1", { a: S.bstat.h1, b: S.bstat.h2, c: Math.round(S.bstat.d1), d: Math.round(S.bstat.d2) }), RW / 2, 162);
         g.fillText(t("rematchStats2", { a: S.bstat.c1, b: S.bstat.c2 }), RW / 2, 174);
       }
-      uiHint(isTouchUI() ? t("rematchHintTouch") : t("rematchHintKb"), 228, 8);
+      if (isTouchUI()) {
+        const b = choiceButtons();
+        touchButton(b.left.x, b.left.y, b.left.w, b.left.h, t("touchRematch"), true);
+        touchButton(b.right.x, b.right.y, b.right.w, b.right.h, t("touchMenu"), false);
+      } else uiHint(t("rematchHintKb"), 228, 8);
     }
     function selKey(k) {
       const s = S.sel;
       if (k === "Escape") {
-        if (s.mode === "arcade" && s.ph === 2) {
-          s.ph = 0;
-          SFX.menu();
-          return;
-        }
-        if (s.mode === "cpu" && s.ph === 2) {
-          s.ph = 1;
-          SFX.menu();
-          return;
-        }
-        if (s.mode === "cpu" && s.ph === 1) {
-          s.ph = 0;
-          SFX.menu();
-          return;
-        }
-        toLobby("menu");
+        selBack();
         return;
       }
       if (s.ph === 2) {
@@ -10421,6 +10824,25 @@
       g.fillStyle = UI_GOLD;
       g.textAlign = "center";
       g.fillText(t("controlsTitle"), RW / 2, 20);
+      if (isTouchUI()) {
+        const x0 = Math.round((RW - 400) / 2);
+        panel(x0, 30, 196, 176);
+        panel(x0 + 204, 30, 196, 176);
+        g.fillStyle = "rgba(200,160,64,.22)";
+        g.fillRect(x0 + 200, 42, 1, 158);
+        g.font = '10px "Russo One"';
+        g.fillStyle = "#e8c040";
+        g.textAlign = "center";
+        g.fillText(t("ctlTouchPanel1"), x0 + 98, 46);
+        g.fillText(t("ctlTouchPanel2"), x0 + 302, 46);
+        g.font = '7px "Russo One"';
+        g.fillStyle = "#e8e0c0";
+        g.textAlign = "left";
+        for (let i = 1; i <= 8; i++) g.fillText(t("ctlTouch" + i), x0 + 12, 62 + (i - 1) * 15);
+        for (let i = 9; i <= 11; i++) g.fillText(t("ctlTouch" + i), x0 + 216, 62 + (i - 9) * 15);
+        touchButton(Math.round(RW / 2 - 60), 208, 120, 26, t("touchBack"), false);
+        return;
+      }
       panel(12, 30, 196, 176);
       panel(216, 30, 196, 176);
       g.fillStyle = "rgba(200,160,64,.22)";
@@ -10442,7 +10864,7 @@
       g.textAlign = "center";
       g.fillText(t("ctlThrow"), RW / 2, 212);
       g.fillText(t("ctlSpec"), RW / 2, 220);
-      uiHint(isTouchUI() ? t("controlsHintTouch") : t("controlsHintKb"), 228);
+      uiHint(t("controlsHintKb"), 228);
     }
     function drawSelect() {
       const s = S.sel;
@@ -10567,9 +10989,13 @@
         g.font = '7px "Russo One"';
         g.fillStyle = "#807850";
         g.fillText(s.mode === "arcade" ? isTouchUI() ? t("selHintArcTouch") : t("selHintArcKb") : isTouchUI() ? t("selHintSetupTouch") : t("selHintSetupKb"), 333, 156);
-        g.fillText(isTouchUI() ? t("startTouch") : t("startKb"), 333, 166);
+        if (!isTouchUI()) g.fillText(t("startKb"), 333, 166);
       }
-      uiHint(isTouchUI() ? t("confirmTouch") : t("confirmKb"), 228);
+      if (isTouchUI()) {
+        const b = selectButtons();
+        touchButton(b.back.x, b.back.y, b.back.w, b.back.h, t("touchBack"), false);
+        touchButton(b.next.x, b.next.y, b.next.w, b.next.h, selNextLabel(), true);
+      } else uiHint(t("confirmKb"), 228);
     }
     function drawVS() {
       bgFill();
@@ -10634,10 +11060,14 @@
       g.fillStyle = "#e8c040";
       g.textAlign = "center";
       g.fillText(t("arenaLine", { name: pickArena(AR[S.battle.arena]) }), RW / 2, 170);
-      if (S.vsEscT > 0) {
-        uiHint(isTouchUI() ? t("vsQuitTouch") : t("vsQuitKb"), 202, 8, UI_RED);
+      if (isTouchUI()) {
+        if (S.vsEscT > 0) uiHint(t("vsQuitTouch"), 200, 8, UI_RED);
+        touchButton(8, 6, 64, 20, t("touchBack"), false);
+        touchButton(Math.round(RW / 2 - 70), 206, 140, 24, t("touchFight"), true);
+      } else if (S.vsEscT > 0) {
+        uiHint(t("vsQuitKb"), 202, 8, UI_RED);
       } else if (S.vsT > 50) {
-        uiHint(isTouchUI() ? t("vsStartTouch") : t("vsStartKb"), 228, 9, UI_TEXT);
+        uiHint(t("vsStartKb"), 228, 9, UI_TEXT);
       }
     }
     function arcEnding() {
@@ -10676,8 +11106,9 @@
       for (let i = 0; i < lines.length; i++) g.fillText(lines[i], RW / 2, 182 + i * 12);
       g.font = '7px "Russo One"';
       g.fillStyle = "#807850";
-      g.fillText(t("endingBossDown", { name: pickName(BOSS) }), RW / 2, 212);
-      uiHint(isTouchUI() ? t("endingToMenuTouch") : t("endingToMenuKb"), 228, 8);
+      g.fillText(t("endingBossDown", { name: pickName(BOSS) }), RW / 2, isTouchUI() ? 200 : 212);
+      if (isTouchUI()) touchButton(Math.round(RW / 2 - 70), 208, 140, 26, t("touchMenu"), false);
+      else uiHint(t("endingToMenuKb"), 228, 8);
     }
     function drawTop() {
       bgFill();
@@ -10709,7 +11140,8 @@
           g.fillText(e.date.slice(8, 10) + "." + e.date.slice(5, 7) + "." + e.date.slice(2, 4), 300, y + 9);
         }
       });
-      uiHint(isTouchUI() ? t("topBackTouch") : t("topBackKb"), 228, 8);
+      if (isTouchUI()) touchButton(Math.round(RW / 2 - 60), 210, 120, 24, t("touchBack"), false);
+      else uiHint(t("topBackKb"), 228, 8);
     }
     function drawOver() {
       bgFill();
@@ -10722,7 +11154,8 @@
       g.font = '9px "Russo One"';
       g.fillStyle = "#e8e0c0";
       g.fillText(t("gameOverLine"), RW / 2, 140);
-      uiHint(isTouchUI() ? t("endingToMenuTouch") : t("endingToMenuKb"), 228, 8);
+      if (isTouchUI()) touchButton(Math.round(RW / 2 - 70), 206, 140, 26, t("touchMenu"), false);
+      else uiHint(t("endingToMenuKb"), 228, 8);
     }
     function drawCont() {
       bgFill();
@@ -10739,7 +11172,11 @@
       g.fillStyle = "#e02020";
       g.fillText("" + n, 0, 0);
       g.restore();
-      uiHint(isTouchUI() ? t("continueHintTouch") : t("continueHintKb"), 228, 10, UI_TEXT);
+      if (isTouchUI()) {
+        const b = choiceButtons();
+        touchButton(b.left.x, b.left.y, b.left.w, b.left.h, t("touchContinue"), true);
+        touchButton(b.right.x, b.right.y, b.right.w, b.right.h, t("touchMenu"), false);
+      } else uiHint(t("continueHintKb"), 228, 10, UI_TEXT);
     }
     const SK = ["....SSSSSSSS....", "..SSSSSSSSSSSS..", ".SSSSSSSSSSSSSS.", ".SSSSSSSSSSSSSS.", "SSSSSSSSSSSSSSS", "SSSSSSSSSSSSSSSS", "SSSSSSSSSSSSSSSS", "SSEESSSSSSEESSSS", "SSEESSSSSSEESSSS", "SSSSSSSSSSSSSSSS", ".SSSSSDDDSSSSSS.", "..SSDDDDDDDSS...", "...TDTDTDTDT....", "....SSSSSSSS...."];
     function _drawSkull(cx, cy, px) {
@@ -10781,13 +11218,10 @@
       uiArt.drawCompact(g);
       panel(20, 54, 208, 160);
       panel(244, 54, 160, 160);
-      const items = menuItems();
+      const lay = menuLayout(), items = lay.items;
       S.menuIdx = clamp2(S.menuIdx, 0, items.length - 1);
-      const secondaryIds = ["settings", "controls", "top"];
-      const primary = items.filter((it) => !secondaryIds.includes(it.id)), secondary = items.filter((it) => secondaryIds.includes(it.id));
-      let y = 76;
-      const row = (item, step2) => {
-        const i = items.indexOf(item), on = i === S.menuIdx, font = on ? 12 : 10;
+      const row = (r, primaryRow) => {
+        const item = r.item, on = r.idx === S.menuIdx, font = on ? 12 : 10, y = r.y + (primaryRow ? 13 : 12);
         if (on) {
           g.fillStyle = "rgba(224,32,32,.12)";
           g.fillRect(30, y - 12, 188, 17);
@@ -10822,13 +11256,10 @@
           g.closePath();
           g.fill();
         }
-        y += step2;
       };
-      primary.forEach((item) => row(item, 18));
+      lay.rows.forEach((r) => row(r, !MENU_SECONDARY.includes(r.item.id)));
       g.fillStyle = "rgba(200,160,64,.22)";
-      g.fillRect(38, y - 7, 172, 1);
-      y += 9;
-      secondary.forEach((item) => row(item, 15));
+      g.fillRect(38, lay.sepY, 172, 1);
       const si = S.FRAME / 300 % CH.length | 0, d = CH[si];
       g.save();
       g.globalCompositeOperation = "lighter";
@@ -10979,7 +11410,13 @@
           g.fillStyle = "rgba(224,32,32,.10)";
           g.fillRect(24, y - 11, 112, 15);
         }
-        g.font = on ? '8px "Russo One"' : '7px "Russo One"';
+        let size = on ? 8 : 7;
+        g.font = size + 'px "Russo One"';
+        const tw = g.measureText(it).width;
+        if (tw > 108) {
+          size = Math.max(5, Math.floor(size * 108 / tw * 10) / 10);
+          g.font = size + 'px "Russo One"';
+        }
         g.fillStyle = on ? "#fff" : "#c8a040";
         g.textAlign = "center";
         g.fillText(it, 80, y);
