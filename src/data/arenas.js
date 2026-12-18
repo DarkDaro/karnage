@@ -1,4 +1,5 @@
 // Arena data and generated decor.
+import { DATA_EN } from './i18n.js';
 export const AR = [
 
 {n:'ДОК',sky:['#0a0e18','#0e1626','#16243a','#1e3448'],far:'#0c141e',mid:'bldg',mc:'#141d2a',gr:'#25282c',gr2:'#33383c',moon:'#c8d0d8'},
@@ -12,6 +13,7 @@ export const AR = [
 {n:'КИБЕР-ЗАВОД',sky:['#0c0e12','#101418','#141a20','#1a222a'],far:'#10141a',mid:'pipe',mc:'#1a222c',gr:'#2e3238',gr2:'#3a3e44',moon:'#e04030'},
 {n:'КЛАДБИЩЕ',sky:['#0a0c14','#10121e','#161828','#20223a'],far:'#0e1018',mid:'tomb',mc:'#181a28',gr:'#2c2e2a',gr2:'#383a34',moon:'#c8ccd8'}
 ];
+for (let i = 0; i < AR.length; i += 1) if (DATA_EN.arenas[i]) AR[i].nEn = DATA_EN.arenas[i];
 
 export function initArenas({ mul, RW, RH, FL, GR }) {
   AR.forEach((A,i)=>{const r=mul(i*991+7);A.fs=[];let x=-40;while(x<1020){const w=26+r()*54,h=30+r()*80;A.fs.push({x,w,h});x+=w+8+r()*40;}A.ms=[];x=-70;while(x<1150){A.ms.push({x,v:r()});x+=95+r()*70;}A.rb=[];for(let i2=0;i2<46;i2++)A.rb.push({x:r()*860,y:FL+4+((r()*26)|0),w:2+(r()*4|0),a:.08+r()*.16});A.stars=[];for(let i2=0;i2<42;i2++)A.stars.push({x:(r()*RW)|0,y:(4+r()*105)|0,p:r()*6.28,z:r()<.3?2:1});});// 30.09: звёзды с мерцанием

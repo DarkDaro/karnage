@@ -1,3 +1,4 @@
+import { DATA_EN } from './i18n.js';
 export const ENDINGS = [
   { id: 0, title: 'ПЕПЕЛ НА ВЕТРУ', lines: ['Арена остыла, но угли ещё дышат.', 'Эмбер уходит первой.'], col: '#f0a032' },
   { id: 1, title: 'ТЕНЬ БЕЗ ХОЗЯИНА', lines: ['Он вернул долг и забрал имя.', 'Теперь тишина говорит его голосом.'], col: '#9fb4bd' },
@@ -13,3 +14,10 @@ export const ENDINGS = [
   { id: 11, title: 'ДО РАССВЕТА', lines: ['Луна проводила клинок.', 'Аямэ исчезла раньше, чем стихло эхо.'], col: '#7ac8d8' },
   { id: 12, title: 'ЗВЁЗДЫ СОШЛИСЬ', lines: ['Метка погасла на последнем ударе.', 'Вега выбрала дорогу домой.'], col: '#b89aff' }
 ];
+for (const ending of ENDINGS) {
+  const en = DATA_EN.endings[ending.id];
+  if (en) {
+    ending.titleEn = en.title;
+    ending.linesEn = en.lines;
+  }
+}

@@ -1,4 +1,5 @@
 // Ростер: базовые бойцы и добавленные через push.
+import { DATA_EN, t } from './i18n.js';
 export const CH = [
 
 {id:0,name:'ЭМБЕР',en:'EMBER',skin:'#c8845a',suit:'#8a2418',acc:'#f0a032',hair:'#3a1408',gear:'hair',h:60,bulk:1,spd:2.05,jmp:8.4,dmg:1,specN:'Огненный шар',spec:'DRP',sup:'Метеоритный дождь',fat:'RRLP',arena:6},
@@ -243,6 +244,21 @@ export const DUMMY = {
   throwCmdN: 'ЗАХВАТ МАНЕКЕНА'
 };
 
+// Английские варианты имён приёмов и командных нормалов из словаря.
+function applyEn(fighter, en) {
+  if (!fighter || !en) return;
+  for (const field of ['specN', 'spec2N', 'sup', 'throwN', 'throwCmdN', 'fatN']) {
+    if (en[field] !== undefined) fighter[field + 'En'] = en[field];
+  }
+  if (en.target && fighter.target) fighter.target.nEn = en.target;
+  if (en.cmd && fighter.cmd) {
+    for (const key of Object.keys(en.cmd)) if (fighter.cmd[key]) fighter.cmd[key].nEn = en.cmd[key];
+  }
+}
+for (const c of CH) applyEn(c, DATA_EN.fighters[c.id]);
+applyEn(BOSS, DATA_EN.boss);
+applyEn(DUMMY, DATA_EN.dummy);
+
 // 25.10: масса связывает ширину тела и рост; полоски в выборе бойца считаются от неё.
 export const WEIGHT_POWER = 2.4;
 for (const c of [...CH, BOSS, DUMMY]) c.weight = +(c.bulk * Math.pow(c.h / 60, WEIGHT_POWER)).toFixed(2);
@@ -250,8 +266,8 @@ export const WEIGHT_MAX = Math.max(...CH.map((c) => c.weight));
 export function statBars(fighter) {
   const bar = (value) => Math.min(9, Math.max(0, Math.round(value)));
   return [
-    [bar(9 * fighter.dmg / 1.25), 9, 'СИЛА'],
-    [bar(9 * fighter.spd / 2.8), 9, 'СКОРОСТЬ'],
-    [bar(9 * Math.pow(fighter.weight / WEIGHT_MAX, 0.6)), 9, 'ВЕС']
+    [bar(9 * fighter.dmg / 1.25), 9, t('statPower')],
+    [bar(9 * fighter.spd / 2.8), 9, t('statSpeed')],
+    [bar(9 * Math.pow(fighter.weight / WEIGHT_MAX, 0.6)), 9, t('statWeight')]
   ];
 }
