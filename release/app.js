@@ -516,6 +516,461 @@
     return Object.fromEntries(entries);
   }
 
+  // src/data/i18n.js
+  var LANGS = ["ru", "en"];
+  var STORE_KEY = "karnageLang";
+  var DICT = {
+    ru: {
+      on: "\u0412\u041A\u041B",
+      off: "\u0412\u042B\u041A\u041B",
+      diffEasy: "\u041B\u0401\u0413\u041A\u0410\u042F",
+      diffNormal: "\u041D\u041E\u0420\u041C\u0410\u041B\u042C\u041D\u0410\u042F",
+      diffHard: "\u0422\u042F\u0416\u0401\u041B\u0410\u042F",
+      touchMore: "\u0415\u0429\u0401",
+      touchMoreShow: "\u041F\u043E\u043A\u0430\u0437\u0430\u0442\u044C \u043A\u043E\u043C\u0430\u043D\u0434\u043D\u044B\u0439 \u0431\u0440\u043E\u0441\u043E\u043A",
+      touchMoreHide: "\u0421\u043A\u0440\u044B\u0442\u044C \u043A\u043E\u043C\u0430\u043D\u0434\u043D\u044B\u0439 \u0431\u0440\u043E\u0441\u043E\u043A",
+      touchHand: "\u0420\u0443\u043A\u0430",
+      touchFoot: "\u041D\u043E\u0433\u0430",
+      touchBlockAria: "\u0411\u043B\u043E\u043A",
+      touchThrow: "\u0411\u0420\u041E\u0421\u041E\u041A",
+      touchThrowAria: "\u0411\u0440\u043E\u0441\u043E\u043A P+K",
+      touchCmdThrow: "\u041A\u041E\u041C\u0410\u041D\u0414\u041D\u042B\u0419",
+      touchCmdThrowAria: "\u041A\u043E\u043C\u0430\u043D\u0434\u043D\u044B\u0439 \u0431\u0440\u043E\u0441\u043E\u043A \u0432\u043D\u0438\u0437 P+K",
+      touchSpec1: "\u0421\u041F\u0415\u04261",
+      touchSpec1Aria: "\u041F\u0435\u0440\u0432\u044B\u0439 \u0441\u043F\u0435\u0446\u043F\u0440\u0438\u0451\u043C",
+      touchSpec2: "\u0421\u041F\u0415\u04262",
+      touchSpec2Aria: "\u0412\u0442\u043E\u0440\u043E\u0439 \u0441\u043F\u0435\u0446\u043F\u0440\u0438\u0451\u043C",
+      touchSuper: "\u0421\u0423\u041F\u0415\u0420",
+      touchSuperAria: "\u0421\u0443\u043F\u0435\u0440\u043F\u0440\u0438\u0451\u043C",
+      touchPauseAria: "\u041F\u0430\u0443\u0437\u0430",
+      touchFullscreen: "\u042D\u041A\u0420\u0410\u041D",
+      touchFullscreenExit: "\u0412\u042B\u0419\u0422\u0418",
+      touchFullscreenAria: "\u041F\u043E\u043B\u043D\u044B\u0439 \u044D\u043A\u0440\u0430\u043D",
+      touchFullscreenExitAria: "\u0412\u044B\u0439\u0442\u0438 \u0438\u0437 \u043F\u043E\u043B\u043D\u043E\u0433\u043E \u044D\u043A\u0440\u0430\u043D\u0430",
+      touchRotate: "\u0420\u0410\u0417\u0412\u0415\u0420\u041D\u0423\u0422\u042C",
+      touchRotateAria: "\u0420\u0430\u0437\u0432\u0435\u0440\u043D\u0443\u0442\u044C \u043D\u0430 \u0432\u0435\u0441\u044C \u044D\u043A\u0440\u0430\u043D",
+      noRage: "\u041D\u0415\u0422 \u042F\u0420\u041E\u0421\u0422\u0418",
+      round: "\u0420\u0410\u0423\u041D\u0414 {n}",
+      wins: "{name} \u041F\u041E\u0411\u0415\u0416\u0414\u0410\u0415\u0422",
+      draw: "\u041D\u0418\u0427\u042C\u042F",
+      fight: "FIGHT!",
+      finishHim: "FINISH HIM!",
+      fatality: "FATALITY",
+      flawless: "FLAWLESS VICTORY",
+      ko: "K.O.",
+      trainingTitle: "\u0422\u0420\u0415\u041D\u0418\u0420\u041E\u0412\u041A\u0410",
+      resetAnnounce: "\u0421\u0411\u0420\u041E\u0421",
+      blockState: "\u0411\u041B\u041E\u041A",
+      standState: "\u0421\u0422\u041E\u0418\u0422",
+      menuResume: "\u041F\u0420\u041E\u0414\u041E\u041B\u0416\u0418\u0422\u042C \u0410\u0420\u041A\u0410\u0414\u0423",
+      menuArcadeNew: "\u041D\u041E\u0412\u0410\u042F \u0410\u0420\u041A\u0410\u0414\u0410",
+      menuArcade: "\u0410\u0420\u041A\u0410\u0414\u0410",
+      menuCpu: "\u0411\u041E\u0419 \u041F\u0420\u041E\u0422\u0418\u0412 CPU",
+      menuTraining: "\u0422\u0420\u0415\u041D\u0418\u0420\u041E\u0412\u041A\u0410",
+      menu2p: "\u0411\u041E\u0419 \u041D\u0410 \u0414\u0412\u041E\u0418\u0425",
+      menuSettings: "\u041D\u0410\u0421\u0422\u0420\u041E\u0419\u041A\u0418",
+      menuControls: "\u0423\u041F\u0420\u0410\u0412\u041B\u0415\u041D\u0418\u0415",
+      menuTop: "\u0417\u0410\u041B \u0421\u041B\u0410\u0412\u042B",
+      sound: "\u0417\u0412\u0423\u041A: {v}",
+      voice: "\u0413\u041E\u041B\u041E\u0421 \u0414\u0418\u041A\u0422\u041E\u0420\u0410: {v}",
+      volume: "\u0413\u0420\u041E\u041C\u041A\u041E\u0421\u0422\u042C: {v}%",
+      crt: "CRT-\u0424\u0418\u041B\u042C\u0422\u0420: {v}",
+      blood: "\u041A\u0420\u041E\u0412\u042C: {v}",
+      shake: "\u0422\u0420\u042F\u0421\u041A\u0410: {v}",
+      reduce: "\u041C\u0415\u041D\u042C\u0428\u0415 \u0414\u0412\u0418\u0416\u0415\u041D\u0418\u042F: {v}",
+      language: "\u042F\u0417\u042B\u041A: {v}",
+      langRu: "\u0420\u0423\u0421",
+      langEn: "ENG",
+      back: "\u041D\u0410\u0417\u0410\u0414",
+      pauseResume: "\u041F\u0420\u041E\u0414\u041E\u041B\u0416\u0418\u0422\u042C",
+      toMenu: "\u0412 \u041C\u0415\u041D\u042E",
+      controlsTitle: "\u0423\u041F\u0420\u0410\u0412\u041B\u0415\u041D\u0418\u0415",
+      player1: "\u0418\u0413\u0420\u041E\u041A 1",
+      player2: "\u0418\u0413\u0420\u041E\u041A 2",
+      ctlP1Walk: "A / D \u2014 \u0445\u043E\u0434\u044C\u0431\u0430",
+      ctlP1Jump: "W \u2014 \u043F\u0440\u044B\u0436\u043E\u043A",
+      ctlP1Crouch: "S \u2014 \u043F\u0440\u0438\u0441\u0435\u0434",
+      ctlP1Punch: "J \u2014 \u0443\u0434\u0430\u0440 \u0440\u0443\u043A\u043E\u0439",
+      ctlP1Kick: "K \u2014 \u0443\u0434\u0430\u0440 \u043D\u043E\u0433\u043E\u0439",
+      ctlP1Block: "L \u2014 \u0431\u043B\u043E\u043A (\u0443\u0434\u0435\u0440\u0436\u0438\u0432\u0430\u0442\u044C)",
+      ctlP1Upper: "S + J \u2014 \u0430\u043F\u043F\u0435\u0440\u043A\u043E\u0442",
+      ctlP1Sweep: "S + K \u2014 \u043F\u043E\u0434\u0441\u0435\u0447\u043A\u0430",
+      ctlP1Round: "\u043D\u0430\u0437\u0430\u0434 + K \u2014 \u0443\u0434\u0430\u0440 \u0441 \u0440\u0430\u0437\u0432\u043E\u0440\u043E\u0442\u0430",
+      ctlP1Dash: "\u0431\u0435\u0433 + L \u2014 \u0440\u044B\u0432\u043E\u043A-\u0443\u043A\u043B\u043E\u043D",
+      ctlP1Spec2: "\u0421\u041F\u0415\u04262 \u2014 \u0432\u0442\u043E\u0440\u0430\u044F \u043A\u043E\u043C\u0431\u0438\u043D\u0430\u0446\u0438\u044F",
+      ctlP2Move: "\u0421\u0422\u0420\u0415\u041B\u041A\u0418 \u2014 \u0434\u0432\u0438\u0436\u0435\u043D\u0438\u0435",
+      ctlP2Jump: "\u0421\u0422\u0420\u0415\u041B\u041A\u0410 \u0412\u0412\u0415\u0420\u0425 \u2014 \u043F\u0440\u044B\u0436\u043E\u043A",
+      ctlP2Crouch: "\u0421\u0422\u0420\u0415\u041B\u041A\u0410 \u0412\u041D\u0418\u0417 \u2014 \u043F\u0440\u0438\u0441\u0435\u0434",
+      ctlP2Punch: "I \u2014 \u0443\u0434\u0430\u0440 \u0440\u0443\u043A\u043E\u0439",
+      ctlP2Kick: "O \u2014 \u0443\u0434\u0430\u0440 \u043D\u043E\u0433\u043E\u0439",
+      ctlP2Block: "P \u2014 \u0431\u043B\u043E\u043A (\u0443\u0434\u0435\u0440\u0436\u0438\u0432\u0430\u0442\u044C)",
+      ctlP2Upper: "\u0412\u041D\u0418\u0417 + I \u2014 \u0430\u043F\u043F\u0435\u0440\u043A\u043E\u0442",
+      ctlP2Sweep: "\u0412\u041D\u0418\u0417 + O \u2014 \u043F\u043E\u0434\u0441\u0435\u0447\u043A\u0430",
+      ctlP2Round: "\u043D\u0430\u0437\u0430\u0434 + O \u2014 \u0443\u0434\u0430\u0440 \u0441 \u0440\u0430\u0437\u0432\u043E\u0440\u043E\u0442\u0430",
+      ctlP2Dash: "\u0431\u0435\u0433 + P \u2014 \u0440\u044B\u0432\u043E\u043A-\u0443\u043A\u043B\u043E\u043D",
+      ctlP2Spec2: "\u0421\u041F\u0415\u04262 \u2014 \u0432\u0442\u043E\u0440\u0430\u044F \u043A\u043E\u043C\u0431\u0438\u043D\u0430\u0446\u0438\u044F",
+      ctlThrow: "\u0411\u0420\u041E\u0421\u041E\u041A: P1 \u2014 J + K \xB7 P2 \u2014 I + O \xB7 \u0412\u041D\u0418\u0417 + \u0411\u0420\u041E\u0421\u041E\u041A \u2014 \u041A\u041E\u041C\u0410\u041D\u0414\u041D\u042B\u0419",
+      ctlSpec: "\u0421\u041F\u0415\u0426 \u2014 \u041D\u0410\u041F\u0420\u0410\u0412\u041B\u0415\u041D\u0418\u042F + \u041A\u041D\u041E\u041F\u041A\u0410 \xB7 \u0421\u0423\u041F\u0415\u0420 \u2014 \u0412\u041D\u0418\u0417, \u0412\u041D\u0418\u0417 + \u0423\u0414\u0410\u0420",
+      controlsHintTouch: "\u0424\u0410\u0422\u0410\u041B\u0418\u0422\u0418 \u2014 \u0412 \u041E\u041A\u041D\u0415 FINISH HIM \xB7 B \u2014 \u041D\u0410\u0417\u0410\u0414",
+      controlsHintKb: "\u0424\u0410\u0422\u0410\u041B\u0418\u0422\u0418 \u2014 \u0412 \u041E\u041A\u041D\u0415 FINISH HIM \xB7 J / ESC \u2014 \u041D\u0410\u0417\u0410\u0414",
+      selectTitle: "\u0412\u042B\u0411\u041E\u0420 \u0411\u041E\u0419\u0426\u0410",
+      hdrTraining: "\u0412\u042B\u0411\u0415\u0420\u0418 \u0411\u041E\u0419\u0426\u0410 \u0414\u041B\u042F \u0422\u0420\u0415\u041D\u0418\u0420\u041E\u0412\u041A\u0418",
+      hdrArcDiff: "\u0421\u041B\u041E\u0416\u041D\u041E\u0421\u0422\u042C \u0410\u0420\u041A\u0410\u0414\u042B",
+      hdrArcNew: "\u041D\u041E\u0412\u0410\u042F \u0410\u0420\u041A\u0410\u0414\u0410 \u0417\u0410\u041C\u0415\u041D\u0418\u0422 \u0421\u041E\u0425\u0420\u0410\u041D\u0401\u041D\u041D\u0423\u042E",
+      hdrArc: "\u0412\u042B\u0411\u0415\u0420\u0418 \u0411\u041E\u0419\u0426\u0410 \u2014 {n} \u0411\u041E\u0401\u0412 \xB7 \u0411\u041E\u0421\u0421 \u0412 \u0424\u0418\u041D\u0410\u041B\u0415",
+      hdrPrep: "\u041F\u041E\u0414\u0413\u041E\u0422\u041E\u0412\u041A\u0410 \u041A \u0411\u041E\u042E",
+      hdrOwn: "\u0412\u042B\u0411\u0415\u0420\u0418 \u0421\u0412\u041E\u0415\u0413\u041E \u0411\u041E\u0419\u0426\u0410",
+      hdrOpponent: "\u0412\u042B\u0411\u0415\u0420\u0418 \u0421\u041E\u041F\u0415\u0420\u041D\u0418\u041A\u0410",
+      hdr2p: "P1: WASD + J \xB7 P2: \u0421\u0422\u0420\u0415\u041B\u041A\u0418 + I",
+      dummyPassive: "\u041C\u0410\u041D\u0415\u041A\u0415\u041D: \u041F\u0410\u0421\u0421\u0418\u0412\u041D\u042B\u0419",
+      ranged: "\u0414\u0410\u041B\u042C\u041D\u0418\u0419 \u0411\u041E\u0419",
+      melee: "\u0411\u041B\u0418\u0416\u041D\u0418\u0419 \u0411\u041E\u0419",
+      specLine: "\u0421\u041F\u0415\u0426: {name}",
+      spec2Line: "\u0421\u041F\u0415\u04262: {name}",
+      superLine: "\u0421\u0423\u041F\u0415\u0420: {name}",
+      fatalitySecret: "\u0424\u0410\u0422\u0410\u041B\u0418\u0422\u0418: \u0421\u0415\u041A\u0420\u0415\u0422",
+      fightSetup: "\u041D\u0410\u0421\u0422\u0420\u041E\u0419\u041A\u0410 \u0411\u041E\u042F",
+      difficulty: "\u0421\u041B\u041E\u0416\u041D\u041E\u0421\u0422\u042C: {name}",
+      series: "\u0421\u0415\u0420\u0418\u042F: {n} \u0411\u041E\u0419\u0426\u041E\u0412 + \u0424\u0418\u041D\u0410\u041B\u042C\u041D\u042B\u0419 \u0411\u041E\u0421\u0421",
+      arenaLine: "\u0410\u0420\u0415\u041D\u0410: {name}",
+      arenaFighter: "\u0410\u0420\u0415\u041D\u0410 \u0411\u041E\u0419\u0426\u0410",
+      statPower: "\u0421\u0418\u041B\u0410",
+      statSpeed: "\u0421\u041A\u041E\u0420\u041E\u0421\u0422\u042C",
+      statWeight: "\u0412\u0415\u0421",
+      selHintArcTouch: "B \u2014 \u041D\u0410\u0417\u0410\u0414 \xB7 D-PAD \u2014 \u0421\u041B\u041E\u0416\u041D\u041E\u0421\u0422\u042C",
+      selHintArcKb: "A/D \u2014 \u0421\u041B\u041E\u0416\u041D\u041E\u0421\u0422\u042C \xB7 ESC \u2014 \u041D\u0410\u0417\u0410\u0414",
+      selHintSetupTouch: "D-PAD \u2014 \u0421\u0422\u0420\u041E\u041A\u0410/\u0417\u041D\u0410\u0427\u0415\u041D\u0418\u0415",
+      selHintSetupKb: "W/S \u2014 \u0421\u0422\u0420\u041E\u041A\u0410 \xB7 A/D \u2014 \u0418\u0417\u041C\u0415\u041D\u0418\u0422\u042C",
+      startTouch: "P \u2014 \u0421\u0422\u0410\u0420\u0422",
+      startKb: "J \u2014 \u0421\u0422\u0410\u0420\u0422",
+      confirmTouch: "P \u2014 \u041F\u041E\u0414\u0422\u0412\u0415\u0420\u0414\u0418\u0422\u042C \xB7 B \u2014 \u041D\u0410\u0417\u0410\u0414",
+      confirmKb: "J \u2014 \u041F\u041E\u0414\u0422\u0412\u0415\u0420\u0414\u0418\u0422\u042C \xB7 ESC \u2014 \u041D\u0410\u0417\u0410\u0414",
+      finalBoss: "\u0424\u0418\u041D\u0410\u041B\u042C\u041D\u042B\u0419 \u0411\u041E\u0421\u0421",
+      stage: "\u0421\u0422\u0423\u041F\u0415\u041D\u042C {i} \u0418\u0417 {n}",
+      vsQuitTouch: "\u0415\u0429\u0401 \u0420\u0410\u0417 B \u2014 \u041F\u041E\u041A\u0418\u041D\u0423\u0422\u042C \u0422\u0423\u0420\u041D\u0418\u0420",
+      vsQuitKb: "\u0415\u0429\u0401 \u0420\u0410\u0417 ESC \u2014 \u041F\u041E\u041A\u0418\u041D\u0423\u0422\u042C \u0422\u0423\u0420\u041D\u0418\u0420",
+      vsStartTouch: "P \u2014 \u041D\u0410\u0427\u0410\u0422\u042C \u0411\u041E\u0419",
+      vsStartKb: "J \u2014 \u041D\u0410\u0427\u0410\u0422\u042C \u0411\u041E\u0419",
+      endingWinner: "\u041F\u041E\u0411\u0415\u0414\u0418\u0422\u0415\u041B\u042C \u0422\u0423\u0420\u041D\u0418\u0420\u0410",
+      endingDefaultTitle: "\u0422\u0423\u0420\u041D\u0418\u0420 \u0417\u0410\u0412\u0415\u0420\u0428\u0401\u041D",
+      endingDefault1: "\u0410\u0440\u0435\u043D\u0430 \u043E\u043F\u0443\u0441\u0442\u0435\u043B\u0430.",
+      endingDefault2: "\u041F\u043E\u0431\u0435\u0434\u0438\u0442\u0435\u043B\u044C \u0443\u0445\u043E\u0434\u0438\u0442 \u0432 \u0442\u0438\u0448\u0438\u043D\u0443.",
+      endingBossDown: "{name} \u041F\u041E\u0412\u0415\u0420\u0416\u0415\u041D",
+      endingToMenuTouch: "P \u2014 \u0412 \u041C\u0415\u041D\u042E",
+      endingToMenuKb: "J \u2014 \u0412 \u041C\u0415\u041D\u042E",
+      topEmpty1: "\u0420\u0415\u041A\u041E\u0420\u0414\u041E\u0412 \u041F\u041E\u041A\u0410 \u041D\u0415\u0422",
+      topEmpty2: "\u041F\u0420\u041E\u0419\u0414\u0418 \u0410\u0420\u041A\u0410\u0414\u0423 \u2014 \u0418\u041C\u042F \u0417\u0414\u0415\u0421\u042C",
+      topBackTouch: "P / B \u2014 \u041D\u0410\u0417\u0410\u0414",
+      topBackKb: "J / ESC \u2014 \u041D\u0410\u0417\u0410\u0414",
+      gameOverTitle: "\u0418\u0413\u0420\u0410 \u041E\u041A\u041E\u041D\u0427\u0415\u041D\u0410",
+      gameOverLine: "\u0422\u0443\u0440\u043D\u0438\u0440 \u043D\u0435 \u043F\u0440\u043E\u0449\u0430\u0435\u0442 \u0441\u043B\u0430\u0431\u043E\u0441\u0442\u0438.",
+      continueTitle: "\u041F\u0420\u041E\u0414\u041E\u041B\u0416\u0418\u0422\u042C?",
+      continueHintTouch: "P \u2014 \u0414\u0410 \xB7 B \u2014 \u0412 \u041C\u0415\u041D\u042E",
+      continueHintKb: "J \u2014 \u0414\u0410 \xB7 ESC \u2014 \u0412 \u041C\u0415\u041D\u042E",
+      rematchTitle: "\u0420\u0415\u0412\u0410\u041D\u0428?",
+      rematchStats1: "\u0423\u0414\u0410\u0420\u042B: {a} \u2014 {b} \xB7 \u0423\u0420\u041E\u041D: {c} \u2014 {d}",
+      rematchStats2: "\u041C\u0410\u041A\u0421. \u041A\u041E\u041C\u0411\u041E: {a} \u2014 {b}",
+      rematchHintTouch: "P \u2014 \u0415\u0429\u0401 \u0411\u041E\u0419 \xB7 B \u2014 \u041C\u0415\u041D\u042E",
+      rematchHintKb: "J \u2014 \u0415\u0429\u0401 \u0411\u041E\u0419 \xB7 ESC \u2014 \u041C\u0415\u041D\u042E",
+      titleRecord: "\u0420\u0415\u041A\u041E\u0420\u0414: {name} \u2014 {step} / {total}",
+      titleStats: "{fighters} \u0411\u041E\u0419\u0426\u041E\u0412 \xB7 {arenas} \u0410\u0420\u0415\u041D \xB7 \u041E\u0414\u0418\u041D \u041F\u041E\u0411\u0415\u0414\u0418\u0422\u0415\u041B\u042C",
+      titleTapTouch: "\u041A\u041E\u0421\u041D\u0418\u0421\u042C \u042D\u041A\u0420\u0410\u041D\u0410",
+      titleTapKb: "\u041D\u0410\u0416\u041C\u0418 \u041B\u042E\u0411\u0423\u042E \u041A\u041B\u0410\u0412\u0418\u0428\u0423",
+      menuContender: "\u041F\u0420\u0415\u0422\u0415\u041D\u0414\u0415\u041D\u0422 {i} / {n}",
+      menuHintTouch: "D-PAD \u2014 \u0412\u042B\u0411\u041E\u0420 \xB7 P \u2014 \u041F\u041E\u0414\u0422\u0412\u0415\u0420\u0414\u0418\u0422\u042C",
+      menuHintKb: "W/S \u2014 \u0412\u042B\u0411\u041E\u0420 \xB7 J \u2014 \u041F\u041E\u0414\u0422\u0412\u0415\u0420\u0414\u0418\u0422\u042C \xB7 M \u2014 \u0417\u0412\u0423\u041A: {v}",
+      settingsTitle: "\u041D\u0410\u0421\u0422\u0420\u041E\u0419\u041A\u0418",
+      settingsHintTouch: "D-PAD \u2014 \u0412\u042B\u0411\u041E\u0420/\u0418\u0417\u041C\u0415\u041D\u0418\u0422\u042C \xB7 P \u2014 \u041F\u0415\u0420\u0415\u041A\u041B\u042E\u0427\u0418\u0422\u042C \xB7 B \u2014 \u041D\u0410\u0417\u0410\u0414",
+      settingsHintKb: "W/S \u2014 \u0412\u042B\u0411\u041E\u0420 \xB7 A/D \u2014 \u0418\u0417\u041C\u0415\u041D\u0418\u0422\u042C \xB7 J \u2014 \u041F\u0415\u0420\u0415\u041A\u041B\u042E\u0427\u0418\u0422\u042C \xB7 ESC \u2014 \u041D\u0410\u0417\u0410\u0414",
+      pauseTitle: "\u041F\u0410\u0423\u0417\u0410",
+      trainingPassive: "\u041F\u0410\u0421\u0421\u0418\u0412\u041D\u042B\u0419",
+      trainingNoAttack: "\u041D\u0415 \u0410\u0422\u0410\u041A\u0423\u0415\u0422",
+      pauseBlockTouch: "B \u2014 \u0411\u041B\u041E\u041A",
+      pauseBlockKb: "T \u2014 \u0411\u041B\u041E\u041A",
+      pauseMovesTouch: "\u2161 \u2014 \u041F\u0420\u0418\u0401\u041C\u042B",
+      pauseResetKb: "R \u2014 \u0421\u0411\u0420\u041E\u0421",
+      rage100: "[{seq}] \u043F\u0440\u0438 \u044F\u0440\u043E\u0441\u0442\u0438 100",
+      fatalityLine: "\u0424\u0410\u0422\u0410\u041B\u0418\u0422\u0418: {name}",
+      throwLine: "\u0411\u0420\u041E\u0421\u041E\u041A [P+K]: {name}",
+      grabName: "\u0417\u0410\u0425\u0412\u0410\u0422",
+      grabLine: "\u0417\u0410\u0425\u0412\u0410\u0422: {seq}",
+      chainLine: "\u0426\u0415\u041F\u042C: {seq}",
+      pauseHintTouch: "P \u2014 \u0412\u042B\u0411\u041E\u0420/\u0413\u0420\u041E\u041C\u041A\u041E\u0421\u0422\u042C \xB7 B \u2014 \u0417\u0410\u041A\u0420\u042B\u0422\u042C",
+      pauseHintKb: "J \u2014 \u0412\u042B\u0411\u041E\u0420 \xB7 A/D \u2014 \u0413\u0420\u041E\u041C\u041A\u041E\u0421\u0422\u042C \xB7 ESC \u2014 \u0417\u0410\u041A\u0420\u042B\u0422\u042C",
+      combo: "\u041A\u041E\u041C\u0411\u041E x{n}",
+      skipTouch: "P \u2014 \u041F\u0420\u041E\u041F\u0423\u0421\u0422\u0418\u0422\u042C",
+      skipKb: "J \u2014 \u041F\u0420\u041E\u041F\u0423\u0421\u0422\u0418\u0422\u042C",
+      inputLabel: "\u0412\u0412\u041E\u0414: {seq}",
+      dummyLabel: "\u041C\u0410\u041D\u0415\u041A\u0415\u041D: {state}",
+      dummyBlock: "\u0411\u041B\u041E\u041A",
+      dummyStand: "\u0421\u0422\u041E\u0418\u0422",
+      trainHintTouchClose: "P+K \u2014 \u0411\u0420\u041E\u0421\u041E\u041A \xB7 B \u2014 \u0411\u041B\u041E\u041A \xB7 \u2161 \u2014 \u041F\u0420\u0418\u0401\u041C\u042B",
+      trainHintTouchFar: "B \u2014 \u0411\u041B\u041E\u041A \xB7 \u2161 \u2014 \u041F\u0420\u0418\u0401\u041C\u042B",
+      trainHintKbClose: "P+K \u2014 \u0411\u0420\u041E\u0421\u041E\u041A \xB7 D+P+K \u2014 \u0417\u0410\u0425\u0412\u0410\u0422 \xB7 T \u2014 \u0411\u041B\u041E\u041A",
+      trainHintKbFar: "T \u2014 \u0411\u041B\u041E\u041A \xB7 R \u2014 \u0421\u0411\u0420\u041E\u0421 \xB7 ESC \u2014 \u041F\u0420\u0418\u0401\u041C\u042B",
+      superReady: "\u0421\u0423\u041F\u0415\u0420 \u0413\u041E\u0422\u041E\u0412",
+      fatalLabel: "\u0424\u0410\u0422\u0410\u041B\u0418\u0422\u0418 \xB7 {name}",
+      fatalSeconds: "{n} \u0421",
+      fatalGrab: " \u2014 \u0437\u0430\u0445\u0432\u0430\u0442",
+      grabFx: "\u0417\u0410\u0425\u0412\u0410\u0422!",
+      whiffFx: "\u041F\u0420\u041E\u041C\u0410\u0425",
+      crouchThrowFx: "\u041F\u0420\u0418\u0421\u0415\u0412 \xB7 D+\u0411\u0420\u041E\u0421\u041E\u041A",
+      cooldownFx: "\u041F\u0415\u0420\u0415\u0417\u0410\u0420\u042F\u0414\u041A\u0410",
+      tagline: "\u0421 \u041C \u0415 \u0420 \u0422 \u0415 \u041B \u042C \u041D \u042B \u0419   \u0422 \u0423 \u0420 \u041D \u0418 \u0420"
+    },
+    en: {
+      on: "ON",
+      off: "OFF",
+      diffEasy: "EASY",
+      diffNormal: "NORMAL",
+      diffHard: "HARD",
+      touchMore: "MORE",
+      touchMoreShow: "Show command throw",
+      touchMoreHide: "Hide command throw",
+      touchHand: "Punch",
+      touchFoot: "Kick",
+      touchBlockAria: "Block",
+      touchThrow: "THROW",
+      touchThrowAria: "Throw P+K",
+      touchCmdThrow: "COMMAND",
+      touchCmdThrowAria: "Command throw down P+K",
+      touchSpec1: "SPEC1",
+      touchSpec1Aria: "First special",
+      touchSpec2: "SPEC2",
+      touchSpec2Aria: "Second special",
+      touchSuper: "SUPER",
+      touchSuperAria: "Super move",
+      touchPauseAria: "Pause",
+      touchFullscreen: "FULL",
+      touchFullscreenExit: "EXIT",
+      touchFullscreenAria: "Fullscreen",
+      touchFullscreenExitAria: "Exit fullscreen",
+      touchRotate: "ROTATE",
+      touchRotateAria: "Rotate to fullscreen",
+      noRage: "NO RAGE",
+      round: "ROUND {n}",
+      wins: "{name} WINS",
+      draw: "DRAW",
+      fight: "FIGHT!",
+      finishHim: "FINISH HIM!",
+      fatality: "FATALITY",
+      flawless: "FLAWLESS VICTORY",
+      ko: "K.O.",
+      trainingTitle: "TRAINING",
+      resetAnnounce: "RESET",
+      blockState: "BLOCK",
+      standState: "IDLE",
+      menuResume: "CONTINUE ARCADE",
+      menuArcadeNew: "NEW ARCADE",
+      menuArcade: "ARCADE",
+      menuCpu: "FIGHT CPU",
+      menuTraining: "TRAINING",
+      menu2p: "2P FIGHT",
+      menuSettings: "SETTINGS",
+      menuControls: "CONTROLS",
+      menuTop: "HALL OF FAME",
+      sound: "SOUND: {v}",
+      voice: "ANNOUNCER: {v}",
+      volume: "VOLUME: {v}%",
+      crt: "CRT FILTER: {v}",
+      blood: "BLOOD: {v}",
+      shake: "SHAKE: {v}",
+      reduce: "REDUCE MOTION: {v}",
+      language: "LANGUAGE: {v}",
+      langRu: "RUS",
+      langEn: "ENG",
+      back: "BACK",
+      pauseResume: "RESUME",
+      toMenu: "MENU",
+      controlsTitle: "CONTROLS",
+      player1: "PLAYER 1",
+      player2: "PLAYER 2",
+      ctlP1Walk: "A / D \u2014 walk",
+      ctlP1Jump: "W \u2014 jump",
+      ctlP1Crouch: "S \u2014 crouch",
+      ctlP1Punch: "J \u2014 punch",
+      ctlP1Kick: "K \u2014 kick",
+      ctlP1Block: "L \u2014 block (hold)",
+      ctlP1Upper: "S + J \u2014 uppercut",
+      ctlP1Sweep: "S + K \u2014 sweep",
+      ctlP1Round: "back + K \u2014 roundhouse",
+      ctlP1Dash: "run + L \u2014 dash dodge",
+      ctlP1Spec2: "SPEC2 \u2014 second combo",
+      ctlP2Move: "ARROWS \u2014 move",
+      ctlP2Jump: "UP \u2014 jump",
+      ctlP2Crouch: "DOWN \u2014 crouch",
+      ctlP2Punch: "I \u2014 punch",
+      ctlP2Kick: "O \u2014 kick",
+      ctlP2Block: "P \u2014 block (hold)",
+      ctlP2Upper: "DOWN + I \u2014 uppercut",
+      ctlP2Sweep: "DOWN + O \u2014 sweep",
+      ctlP2Round: "back + O \u2014 roundhouse",
+      ctlP2Dash: "run + P \u2014 dash dodge",
+      ctlP2Spec2: "SPEC2 \u2014 second combo",
+      ctlThrow: "THROW: P1 \u2014 J + K \xB7 P2 \u2014 I + O \xB7 DOWN + THROW \u2014 COMMAND",
+      ctlSpec: "SPEC \u2014 DIRECTIONS + BUTTON \xB7 SUPER \u2014 DOWN, DOWN + ATTACK",
+      controlsHintTouch: "FATALITY \u2014 IN THE FINISH HIM WINDOW \xB7 B \u2014 BACK",
+      controlsHintKb: "FATALITY \u2014 IN THE FINISH HIM WINDOW \xB7 J / ESC \u2014 BACK",
+      selectTitle: "SELECT FIGHTER",
+      hdrTraining: "CHOOSE A FIGHTER TO TRAIN",
+      hdrArcDiff: "ARCADE DIFFICULTY",
+      hdrArcNew: "NEW ARCADE WILL REPLACE SAVED RUN",
+      hdrArc: "CHOOSE A FIGHTER \u2014 {n} FIGHTS \xB7 BOSS AT THE END",
+      hdrPrep: "FIGHT SETUP",
+      hdrOwn: "CHOOSE YOUR FIGHTER",
+      hdrOpponent: "CHOOSE YOUR OPPONENT",
+      hdr2p: "P1: WASD + J \xB7 P2: ARROWS + I",
+      dummyPassive: "DUMMY: PASSIVE",
+      ranged: "RANGED",
+      melee: "MELEE",
+      specLine: "SPEC: {name}",
+      spec2Line: "SPEC2: {name}",
+      superLine: "SUPER: {name}",
+      fatalitySecret: "FATALITY: SECRET",
+      fightSetup: "FIGHT SETUP",
+      difficulty: "DIFFICULTY: {name}",
+      series: "SERIES: {n} FIGHTERS + FINAL BOSS",
+      arenaLine: "ARENA: {name}",
+      arenaFighter: "FIGHTER ARENA",
+      statPower: "POWER",
+      statSpeed: "SPEED",
+      statWeight: "WEIGHT",
+      selHintArcTouch: "B \u2014 BACK \xB7 D-PAD \u2014 DIFFICULTY",
+      selHintArcKb: "A/D \u2014 DIFFICULTY \xB7 ESC \u2014 BACK",
+      selHintSetupTouch: "D-PAD \u2014 ROW/VALUE",
+      selHintSetupKb: "W/S \u2014 ROW \xB7 A/D \u2014 CHANGE",
+      startTouch: "P \u2014 START",
+      startKb: "J \u2014 START",
+      confirmTouch: "P \u2014 CONFIRM \xB7 B \u2014 BACK",
+      confirmKb: "J \u2014 CONFIRM \xB7 ESC \u2014 BACK",
+      finalBoss: "FINAL BOSS",
+      stage: "STAGE {i} OF {n}",
+      vsQuitTouch: "B AGAIN \u2014 LEAVE TOURNAMENT",
+      vsQuitKb: "ESC AGAIN \u2014 LEAVE TOURNAMENT",
+      vsStartTouch: "P \u2014 START FIGHT",
+      vsStartKb: "J \u2014 START FIGHT",
+      endingWinner: "TOURNAMENT WINNER",
+      endingDefaultTitle: "TOURNAMENT COMPLETE",
+      endingDefault1: "The arena is empty.",
+      endingDefault2: "The winner walks into silence.",
+      endingBossDown: "{name} DEFEATED",
+      endingToMenuTouch: "P \u2014 MENU",
+      endingToMenuKb: "J \u2014 MENU",
+      topEmpty1: "NO RECORDS YET",
+      topEmpty2: "BEAT ARCADE \u2014 YOUR NAME HERE",
+      topBackTouch: "P / B \u2014 BACK",
+      topBackKb: "J / ESC \u2014 BACK",
+      gameOverTitle: "GAME OVER",
+      gameOverLine: "The tournament forgives no weakness.",
+      continueTitle: "CONTINUE?",
+      continueHintTouch: "P \u2014 YES \xB7 B \u2014 MENU",
+      continueHintKb: "J \u2014 YES \xB7 ESC \u2014 MENU",
+      rematchTitle: "REMATCH?",
+      rematchStats1: "HITS: {a} \u2014 {b} \xB7 DAMAGE: {c} \u2014 {d}",
+      rematchStats2: "MAX COMBO: {a} \u2014 {b}",
+      rematchHintTouch: "P \u2014 FIGHT AGAIN \xB7 B \u2014 MENU",
+      rematchHintKb: "J \u2014 FIGHT AGAIN \xB7 ESC \u2014 MENU",
+      titleRecord: "RECORD: {name} \u2014 {step} / {total}",
+      titleStats: "{fighters} FIGHTERS \xB7 {arenas} ARENAS \xB7 ONE CHAMPION",
+      titleTapTouch: "TAP THE SCREEN",
+      titleTapKb: "PRESS ANY KEY",
+      menuContender: "CHALLENGER {i} / {n}",
+      menuHintTouch: "D-PAD \u2014 SELECT \xB7 P \u2014 CONFIRM",
+      menuHintKb: "W/S \u2014 SELECT \xB7 J \u2014 CONFIRM \xB7 M \u2014 SOUND: {v}",
+      settingsTitle: "SETTINGS",
+      settingsHintTouch: "D-PAD \u2014 SELECT/CHANGE \xB7 P \u2014 TOGGLE \xB7 B \u2014 BACK",
+      settingsHintKb: "W/S \u2014 SELECT \xB7 A/D \u2014 CHANGE \xB7 J \u2014 TOGGLE \xB7 ESC \u2014 BACK",
+      pauseTitle: "PAUSED",
+      trainingPassive: "PASSIVE",
+      trainingNoAttack: "DOES NOT ATTACK",
+      pauseBlockTouch: "B \u2014 BLOCK",
+      pauseBlockKb: "T \u2014 BLOCK",
+      pauseMovesTouch: "\u2161 \u2014 MOVES",
+      pauseResetKb: "R \u2014 RESET",
+      rage100: "[{seq}] at 100 rage",
+      fatalityLine: "FATALITY: {name}",
+      throwLine: "THROW [P+K]: {name}",
+      grabName: "GRAB",
+      grabLine: "GRAB: {seq}",
+      chainLine: "CHAIN: {seq}",
+      pauseHintTouch: "P \u2014 SELECT/VOLUME \xB7 B \u2014 CLOSE",
+      pauseHintKb: "J \u2014 SELECT \xB7 A/D \u2014 VOLUME \xB7 ESC \u2014 CLOSE",
+      combo: "COMBO x{n}",
+      skipTouch: "P \u2014 SKIP",
+      skipKb: "J \u2014 SKIP",
+      inputLabel: "INPUT: {seq}",
+      dummyLabel: "DUMMY: {state}",
+      dummyBlock: "BLOCK",
+      dummyStand: "IDLE",
+      trainHintTouchClose: "P+K \u2014 THROW \xB7 B \u2014 BLOCK \xB7 \u2161 \u2014 MOVES",
+      trainHintTouchFar: "B \u2014 BLOCK \xB7 \u2161 \u2014 MOVES",
+      trainHintKbClose: "P+K \u2014 THROW \xB7 D+P+K \u2014 GRAB \xB7 T \u2014 BLOCK",
+      trainHintKbFar: "T \u2014 BLOCK \xB7 R \u2014 RESET \xB7 ESC \u2014 MOVES",
+      superReady: "SUPER READY",
+      fatalLabel: "FATALITY \xB7 {name}",
+      fatalSeconds: "{n} S",
+      fatalGrab: " \u2014 grab",
+      grabFx: "GRAB!",
+      whiffFx: "MISS",
+      crouchThrowFx: "CROUCH \xB7 D+THROW",
+      cooldownFx: "COOLDOWN",
+      tagline: "D E A D L Y   T O U R N A M E N T"
+    }
+  };
+  var DATA_EN = {
+    fighters: {
+      0: { specN: "Fireball", spec2N: "Flame Fan", sup: "Meteor Rain", throwN: "ASH BURST", throwCmdN: "ASHEN GRIP", fatN: "ASHEN PYRE", target: "ASHEN SERIES", cmd: { fP: "BLAZING STRAIGHT", fK: "FIRE KICK", bP: "ASH COUNTER" } },
+      1: { specN: "Shadow Leap", spec2N: "Shadow Grip", sup: "Kunai Chain", throwN: "SHADOW DROP", throwCmdN: "SHADOW BREAK", fatN: "SHADOW BURIAL", target: "SHADOW SLASH", cmd: { fP: "SHADOW STRAIGHT", fK: "SLIDING KICK", bP: "REVERSE COUNTER" } },
+      2: { specN: "Lightning Pillar", spec2N: "Storm Pillar", sup: "Thunderstorm", throwN: "POINT-BLANK SHOCK", throwCmdN: "SHORT CIRCUIT", fatN: "KINETIC DISCHARGE", target: "STORM CHAIN", cmd: { fP: "DISCHARGE STRAIGHT", fK: "STORM KICK", bP: "ELECTRO COUNTER" } },
+      3: { specN: "Seismic Wave", spec2N: "Rockfall", sup: "Fists of the Deep", throwN: "STONE SLAM", throwCmdN: "MOUNTAIN BREAK", fatN: "MOUNTAIN PRESS", target: "MOUNTAIN COLLAPSE", cmd: { fP: "STONE STRAIGHT", fK: "HEAVY KICK", bP: "MOUNTAIN COUNTER" } },
+      4: { specN: "Poison Claw", spec2N: "Blade Swarm", sup: "Hundred Cuts", throwN: "VENOM BITE", throwCmdN: "VENOM GRIP", fatN: "CLAW SALUTE", target: "CLAW SERIES", cmd: { fP: "CLAW STRAIGHT", fK: "VENOM KICK", bP: "AMBUSH COUNTER" } },
+      5: { specN: "Sand Veil", spec2N: "Sand Millstone", sup: "Desert Mirrors", throwN: "MIRROR WHIRL", throwCmdN: "SAND TRAP", fatN: "SAND SARCOPHAGUS", target: "SAND CAROUSEL", cmd: { fP: "SAND STRAIGHT", fK: "WHIRL KICK", bP: "MIRAGE COUNTER" } },
+      6: { specN: "Ice Orb", spec2N: "Ice Needles", sup: "Absolute Zero", throwN: "ICE TOMB", throwCmdN: "ICE TRAP", fatN: "SHARDS OF ETERNITY", target: "ICE CHAIN", cmd: { fP: "ICE STRAIGHT", fK: "CHILL KICK", bP: "FROST COUNTER" } },
+      7: { specN: "Trap Net", spec2N: "Twin Grenade", sup: "Carpet Bombing", throwN: "RUST OVERLOAD", throwCmdN: "RUST CLAMP", fatN: "SCRAPYARD", target: "RUST SERIES", cmd: { fP: "IRON STRAIGHT", fK: "SLAG KICK", bP: "RUST COUNTER" } },
+      8: { specN: "Dark Bolt", spec2N: "Curse", sup: "Soul Vortex", throwN: "DREAM THEFT", throwCmdN: "SLEEP BIND", fatN: "DREAM EATER", target: "GLOOM CHAIN", cmd: { fP: "GLOOM STRAIGHT", fK: "SHADOW KICK", bP: "NIGHTMARE COUNTER" } },
+      9: { specN: "Energy Wave", spec2N: "Heavy Shell", sup: "Orbital Barrage", throwN: "ROYAL SENTENCE", throwCmdN: "ROYAL GRIP", fatN: "ROYAL BARRAGE", target: "ROYAL SERIES", cmd: { fP: "ROYAL STRAIGHT", fK: "STEEL KICK", bP: "SOVEREIGN COUNTER" } },
+      10: { specN: "Blood Needles", spec2N: "Blood Spikes", sup: "Scarlet Peony", throwN: "CRIMSON HARVEST", throwCmdN: "CRIMSON BIND", fatN: "CRIMSON VERDICT", target: "CRIMSON SERIES", cmd: { fP: "BLOOD STRAIGHT", fK: "SCARLET KICK", bP: "CRIMSON COUNTER" } },
+      11: { specN: "Crescent Moon", spec2N: "Through Shadow", sup: "Hundred Shadows", throwN: "MOON SWEEP", throwCmdN: "MOON GRIP", fatN: "MOON SCYTHE", target: "MOON SLASH", cmd: { fP: "MOON STRAIGHT", fK: "CRESCENT KICK", bP: "SHADOW COUNTER" } },
+      12: { specN: "Star Mark", spec2N: "Star Leap", sup: "Sky Hunter", throwN: "STAR FLING", throwCmdN: "STAR GRIP", fatN: "STARDUST", target: "STAR CHAIN", cmd: { fP: "STAR STRAIGHT", fK: "COMET KICK", bP: "CELESTIAL COUNTER" } }
+    },
+    boss: { specN: "Crown Barrage", spec2N: "Meteor Verdict", sup: "Orbital Crown", throwN: "CROWN VERDICT", throwCmdN: "CROWN GRIP", fatN: "GOLDEN VERDICT", target: "ROYAL SERIES", cmd: { fP: "ROYAL STRAIGHT", fK: "STEEL KICK", bP: "SOVEREIGN COUNTER" } },
+    dummy: { throwN: "DUMMY GRAB", throwCmdN: "DUMMY GRAB" },
+    arenas: ["DOCK", "GHOST TEMPLE", "STORM CITY", "QUARRY", "BLADE DOJO", "DESERT", "VOLCANO", "GLACIER", "CYBER FACTORY", "GRAVEYARD"],
+    endings: {
+      0: { title: "ASHES ON THE WIND", lines: ["The arena cools, but the embers still breathe.", "Ember leaves first."] },
+      1: { title: "SHADOW WITHOUT A MASTER", lines: ["He settled the debt and took a name.", "Now silence speaks with his voice."] },
+      2: { title: "LAST DISCHARGE", lines: ["The storm has gone into the wires.", "Volt left light only in his eyes."] },
+      3: { title: "STONE DOES NOT BEND", lines: ["The crown cracked on his shoulders.", "Basalt returned to the deep earth."] },
+      4: { title: "VENOM AGAINST GOLD", lines: ["The arena gold turned green.", "Fang left no bodies, only rumors."] },
+      5: { title: "DESERT TOOK THE ARENA", lines: ["Sand buried the stands.", "Sahra went where no maps exist."] },
+      6: { title: "SILENCE UNDER ICE", lines: ["The last shot froze in midair.", "Kryo hears no echo for the first time."] },
+      7: { title: "METAL REMEMBERS", lines: ["Every blow remained a dent.", "Rust goes to scrap, but never yields."] },
+      8: { title: "ALIEN VOICES", lines: ["The vortex closed from within.", "Nocturne took every name but his own."] },
+      9: { title: "CROWN OF SHADOW", lines: ["Prime fell to his own copy.", "Kaiser did not put on the crown."] },
+      10: { title: "BLOOD ON WHITE", lines: ["The arena became her canvas.", "Carmine signed the verdict."] },
+      11: { title: "BEFORE DAWN", lines: ["The moon escorted the blade.", "Ayame vanished before the echo died."] },
+      12: { title: "STARS ALIGNED", lines: ["The mark faded on the final hit.", "Vega chose the road home."] }
+    }
+  };
+  var lang = "ru";
+  try {
+    const saved = localStorage.getItem(STORE_KEY);
+    if (saved && LANGS.includes(saved)) lang = saved;
+  } catch (e) {
+  }
+  try {
+    if (typeof document !== "undefined") document.documentElement.lang = lang === "en" ? "en" : "ru";
+  } catch (e) {
+  }
+  function t(key, vars) {
+    const table = DICT[lang] || DICT.ru;
+    let value = table[key] ?? DICT.ru[key] ?? key;
+    if (vars) {
+      value = value.replace(/\{(\w+)\}/g, (match, name) => name in vars ? String(vars[name]) : match);
+    }
+    return value;
+  }
+
   // src/data/characters.js
   var CH = [
     { id: 0, name: "\u042D\u041C\u0411\u0415\u0420", en: "EMBER", skin: "#c8845a", suit: "#8a2418", acc: "#f0a032", hair: "#3a1408", gear: "hair", h: 60, bulk: 1, spd: 2.05, jmp: 8.4, dmg: 1, specN: "\u041E\u0433\u043D\u0435\u043D\u043D\u044B\u0439 \u0448\u0430\u0440", spec: "DRP", sup: "\u041C\u0435\u0442\u0435\u043E\u0440\u0438\u0442\u043D\u044B\u0439 \u0434\u043E\u0436\u0434\u044C", fat: "RRLP", arena: 6 },
@@ -767,15 +1222,28 @@
     throwN: "\u0417\u0410\u0425\u0412\u0410\u0422 \u041C\u0410\u041D\u0415\u041A\u0415\u041D\u0410",
     throwCmdN: "\u0417\u0410\u0425\u0412\u0410\u0422 \u041C\u0410\u041D\u0415\u041A\u0415\u041D\u0410"
   };
+  function applyEn(fighter, en) {
+    if (!fighter || !en) return;
+    for (const field of ["specN", "spec2N", "sup", "throwN", "throwCmdN", "fatN"]) {
+      if (en[field] !== void 0) fighter[field + "En"] = en[field];
+    }
+    if (en.target && fighter.target) fighter.target.nEn = en.target;
+    if (en.cmd && fighter.cmd) {
+      for (const key of Object.keys(en.cmd)) if (fighter.cmd[key]) fighter.cmd[key].nEn = en.cmd[key];
+    }
+  }
+  for (const c of CH) applyEn(c, DATA_EN.fighters[c.id]);
+  applyEn(BOSS, DATA_EN.boss);
+  applyEn(DUMMY, DATA_EN.dummy);
   var WEIGHT_POWER = 2.4;
   for (const c of [...CH, BOSS, DUMMY]) c.weight = +(c.bulk * Math.pow(c.h / 60, WEIGHT_POWER)).toFixed(2);
   var WEIGHT_MAX = Math.max(...CH.map((c) => c.weight));
   function statBars(fighter) {
     const bar = (value) => Math.min(9, Math.max(0, Math.round(value)));
     return [
-      [bar(9 * fighter.dmg / 1.25), 9, "\u0421\u0418\u041B\u0410"],
-      [bar(9 * fighter.spd / 2.8), 9, "\u0421\u041A\u041E\u0420\u041E\u0421\u0422\u042C"],
-      [bar(9 * Math.pow(fighter.weight / WEIGHT_MAX, 0.6)), 9, "\u0412\u0415\u0421"]
+      [bar(9 * fighter.dmg / 1.25), 9, t("statPower")],
+      [bar(9 * fighter.spd / 2.8), 9, t("statSpeed")],
+      [bar(9 * Math.pow(fighter.weight / WEIGHT_MAX, 0.6)), 9, t("statWeight")]
     ];
   }
 
@@ -795,6 +1263,13 @@
     { id: 11, title: "\u0414\u041E \u0420\u0410\u0421\u0421\u0412\u0415\u0422\u0410", lines: ["\u041B\u0443\u043D\u0430 \u043F\u0440\u043E\u0432\u043E\u0434\u0438\u043B\u0430 \u043A\u043B\u0438\u043D\u043E\u043A.", "\u0410\u044F\u043C\u044D \u0438\u0441\u0447\u0435\u0437\u043B\u0430 \u0440\u0430\u043D\u044C\u0448\u0435, \u0447\u0435\u043C \u0441\u0442\u0438\u0445\u043B\u043E \u044D\u0445\u043E."], col: "#7ac8d8" },
     { id: 12, title: "\u0417\u0412\u0401\u0417\u0414\u042B \u0421\u041E\u0428\u041B\u0418\u0421\u042C", lines: ["\u041C\u0435\u0442\u043A\u0430 \u043F\u043E\u0433\u0430\u0441\u043B\u0430 \u043D\u0430 \u043F\u043E\u0441\u043B\u0435\u0434\u043D\u0435\u043C \u0443\u0434\u0430\u0440\u0435.", "\u0412\u0435\u0433\u0430 \u0432\u044B\u0431\u0440\u0430\u043B\u0430 \u0434\u043E\u0440\u043E\u0433\u0443 \u0434\u043E\u043C\u043E\u0439."], col: "#b89aff" }
   ];
+  for (const ending of ENDINGS) {
+    const en = DATA_EN.endings[ending.id];
+    if (en) {
+      ending.titleEn = en.title;
+      ending.linesEn = en.lines;
+    }
+  }
 
   // src/data/arenas.js
   var AR = [
@@ -809,6 +1284,7 @@
     { n: "\u041A\u0418\u0411\u0415\u0420-\u0417\u0410\u0412\u041E\u0414", sky: ["#0c0e12", "#101418", "#141a20", "#1a222a"], far: "#10141a", mid: "pipe", mc: "#1a222c", gr: "#2e3238", gr2: "#3a3e44", moon: "#e04030" },
     { n: "\u041A\u041B\u0410\u0414\u0411\u0418\u0429\u0415", sky: ["#0a0c14", "#10121e", "#161828", "#20223a"], far: "#0e1018", mid: "tomb", mc: "#181a28", gr: "#2c2e2a", gr2: "#383a34", moon: "#c8ccd8" }
   ];
+  for (let i = 0; i < AR.length; i += 1) if (DATA_EN.arenas[i]) AR[i].nEn = DATA_EN.arenas[i];
   function initArenas({ mul, RW, RH, FL, GR }) {
     AR.forEach((A, i) => {
       const r = mul(i * 991 + 7);
@@ -1361,8 +1837,8 @@
         const d = this.def, bh = this.state === "crouch" ? d.h * 0.55 : d.h;
         return { x: this.x - 9 * d.bulk, y: this.y - bh, w: 18 * d.bulk, h: bh };
       }
-      startAtk(t, key) {
-        const d = this.def, c = key && d.cmd ? d.cmd[key] : null, stats = c ? { ...c } : null, type = stats ? stats.t || t : t;
+      startAtk(t2, key) {
+        const d = this.def, c = key && d.cmd ? d.cmd[key] : null, stats = c ? { ...c } : null, type = stats ? stats.t || t2 : t2;
         let A = { ...ATK[type], ...d.norm?.[type] || {} };
         let name = null;
         if (stats) {
@@ -1841,7 +2317,7 @@
           P(this.x + Math.cos(a) * 7, sy + Math.sin(a) * 7, Math.cos(a) * rnd(1.2, 3), Math.sin(a) * rnd(1.2, 3), i % 2 ? this.def.acc : "#f8e8b0", 26, 2, -0.02);
         }
         const me = this;
-        const E = (t, fn) => this.supEv.push({ t, fn, done: 0 });
+        const E = (t2, fn) => this.supEv.push({ t: t2, fn, done: 0 });
         const st = this.def.supT || "";
         if (this.def.boss) {
           SFX.fire();
@@ -2829,8 +3305,8 @@
       const segs = opts.segs || 7;
       const pts = [[x1, y1]];
       for (let i = 1; i < segs; i++) {
-        const t = i / segs;
-        pts.push([lerp(x1, x2, t) + rnd(-amp, amp), lerp(y1, y2, t) + rnd(-amp * 0.35, amp * 0.35)]);
+        const t2 = i / segs;
+        pts.push([lerp(x1, x2, t2) + rnd(-amp, amp), lerp(y1, y2, t2) + rnd(-amp * 0.35, amp * 0.35)]);
       }
       pts.push([x2, y2]);
       g.save();
@@ -3426,8 +3902,8 @@
   // src/render/fighter-art.js
   function createFighterArt({ g, S, OUT, mix, shade, lerp }) {
     const TAU2 = Math.PI * 2;
-    const lite = (c, t) => mix(c, "#ffffff", t);
-    const dark = (c, t) => shade(c, 1 - t);
+    const lite = (c, t2) => mix(c, "#ffffff", t2);
+    const dark = (c, t2) => shade(c, 1 - t2);
     const LOOKS = {
       0: { sleeve: "skin", glove: "wrap", shoulder: 0, chest: "wrap", legs: "pants", belt: "dark", wraps: 1 },
       1: { sleeve: "suit", glove: "dark", shoulder: 1, chest: "plate", legs: "pants", belt: "acc" },
@@ -3580,7 +4056,7 @@
       return [a1, Math.atan2(tx - kx, ty - ky) - a1];
     }
     function leg2(x, y, target, l1, l2, w1, w2, fill, opts = {}, dir = 1) {
-      const t = target || [x, 0], a = legIK(x, y, t[0], t[1], l1, l2, dir);
+      const t2 = target || [x, 0], a = legIK(x, y, t2[0], t2[1], l1, l2, dir);
       return limb2(x, y, a[0], a[1], l1, l2, w1, w2, fill, opts);
     }
     function boot(x, y, w, h, fill) {
@@ -3883,7 +4359,7 @@
       const dx = leg.mx - leg.sx, dy = leg.my - leg.sy, l = Math.hypot(dx, dy) || 1, px = -dy / l, py = dx / l;
       g.strokeStyle = back ? shade(fill, 0.42) : shade(fill, 0.6);
       g.lineWidth = 0.7;
-      const t = 0.34, cx = leg.sx + dx * t, cy = leg.sy + dy * t;
+      const t2 = 0.34, cx = leg.sx + dx * t2, cy = leg.sy + dy * t2;
       g.beginPath();
       g.moveTo(cx - px * w * 0.56, cy - py * w * 0.56);
       g.lineTo(cx + px * w * 0.56, cy + py * w * 0.56);
@@ -5227,7 +5703,7 @@
       g.stroke();
       return [ex, ey];
     }
-    const lite = (c, t) => mix(c, "#ffffff", t);
+    const lite = (c, t2) => mix(c, "#ffffff", t2);
     function limb(x, y, a1, a2, l1, l2, w, c) {
       g.lineCap = "round";
       g.strokeStyle = OUT;
@@ -5277,13 +5753,13 @@
       g.fillRect(e[0] + 1, e[1], 3, 3);
     }
     function pose(f) {
-      const d = f.def, t = f.animT, s = f.state;
+      const d = f.def, t2 = f.animT, s = f.state;
       const F0 = d.h * 0.13, B0 = -d.h * 0.15;
       let p = { hip: d.h * 0.45, lean: 0, armF: [0.7, 1.9], armB: [-0.5, 2.1], legF: [0.45, -0.15], legB: [-0.45, -0.2], footF: [F0, 0], footB: [B0, 0], head: 0 };
-      const bob = Math.sin(t * 0.09) * 1.4;
+      const bob = Math.sin(t2 * 0.09) * 1.4;
       if (s === "idle") {
         p.hip += bob * 0.4;
-        p.armF[0] += Math.sin(t * 0.09) * 0.08;
+        p.armF[0] += Math.sin(t2 * 0.09) * 0.08;
         if (S.battle && S.battle.phase === "intro") {
           const q = d.id;
           if (q === 0) {
@@ -5298,7 +5774,7 @@
           } else if (q === 2) {
             p.armF = [1.9, 0.3];
             p.armB = [-1.9, 0.3];
-            p.hip += Math.sin(t * 0.6) * 0.8;
+            p.hip += Math.sin(t2 * 0.6) * 0.8;
           } else if (q === 3) {
             p.armF = [0.7, 1.3];
             p.armB = [-0.7, 1.3];
@@ -5347,7 +5823,7 @@
         }
       } else if (s === "walk") {
         const W = WM2[d.id] || [0.22, 1, 1, 1.4, 0];
-        const c = Math.sin(t * W[0]), la = W[1], aa = W[2];
+        const c = Math.sin(t2 * W[0]), la = W[1], aa = W[2];
         p.legF = [0.45 + c * 0.6 * la, -0.3];
         p.legB = [-0.45 - c * 0.6 * la, -0.3];
         p.armF = [0.5 - c * 0.4 * aa, 1.8];
@@ -5468,7 +5944,7 @@
         if (w0 === 0) {
           p.armF = [2.8, 0.1];
           p.armB = [2.6, 0.1];
-          p.hip += Math.sin(t * 0.1) * 1.2;
+          p.hip += Math.sin(t2 * 0.1) * 1.2;
         } else if (w0 === 1) {
           p.armF = [0.9, 1.4];
           p.armB = [-0.9, 1.3];
@@ -5477,7 +5953,7 @@
         } else if (w0 === 2) {
           p.armF = [2.3, 0.2];
           p.armB = [-2.3, 0.2];
-          p.hip += Math.abs(Math.sin(t * 0.5)) * 1.5;
+          p.hip += Math.abs(Math.sin(t2 * 0.5)) * 1.5;
         } else if (w0 === 3) {
           p.armF = [0.7, 1.5];
           p.armB = [-0.7, 1.5];
@@ -5490,7 +5966,7 @@
           p.armF = [1.6, 0.3];
           p.armB = [-1.6, 0.3];
           p.lean = -0.05;
-          p.hip += Math.sin(t * 0.08) * 0.8;
+          p.hip += Math.sin(t2 * 0.08) * 0.8;
         } else if (w0 === 6) {
           p.armF = [1.2, 0.6];
           p.armB = [1.05, 0.55];
@@ -5498,7 +5974,7 @@
         } else if (w0 === 7) {
           p.armF = [2.9, 0.1];
           p.armB = [-0.5, 1.8];
-          p.hip += Math.abs(Math.sin(t * 0.22)) * 1.6;
+          p.hip += Math.abs(Math.sin(t2 * 0.22)) * 1.6;
         } else if (w0 === 8) {
           p.armF = [0.35, 0.3];
           p.armB = [-0.35, 0.3];
@@ -5509,7 +5985,7 @@
           p.armB = [-2.2, 0.15];
           p.lean = -0.07;
           p.head = -0.06;
-          p.hip += Math.sin(t * 0.07) * 0.7;
+          p.hip += Math.sin(t2 * 0.07) * 0.7;
         } else if (w0 === 11) {
           p.armF = [0.6, 1.5];
           p.armB = [-0.7, 2];
@@ -5519,7 +5995,7 @@
           p.armF = [1.9, -0.3];
           p.armB = [-1.6, -0.3];
           p.head = -0.15;
-          p.hip += Math.sin(t * 0.06) * 0.9;
+          p.hip += Math.sin(t2 * 0.06) * 0.9;
         } else {
           p.armF = [0.9, 1.2];
           p.armB = [-0.6, 1.2];
@@ -5537,10 +6013,10 @@
         p.armB = [-0.15, 0.25];
         p.head = 0.15;
       } else if (s === "dizzy") {
-        p.lean = Math.sin(t * 0.12) * 0.2;
+        p.lean = Math.sin(t2 * 0.12) * 0.2;
         p.armF = [0.2, 1.2];
         p.armB = [-0.2, 1.1];
-        p.head = Math.sin(t * 0.12) * 0.3;
+        p.head = Math.sin(t2 * 0.12) * 0.3;
       }
       return p;
     }
@@ -6594,16 +7070,16 @@
         pip(view.RW / 2 + 39 + i * 9, 10, i < p2.wins);
       }
     }
-    function bigText(t, y, col, sc) {
+    function bigText(t2, y, col, sc) {
       g.save();
       g.translate(view.RW / 2, y);
       g.scale(sc, sc);
       g.font = '20px "Rubik Mono One","Russo One",sans-serif';
       g.textAlign = "center";
       g.fillStyle = "#000";
-      for (let dx = -2; dx <= 2; dx += 2) for (let dy = -2; dy <= 2; dy += 2) g.fillText(t, dx, dy);
+      for (let dx = -2; dx <= 2; dx += 2) for (let dy = -2; dy <= 2; dy += 2) g.fillText(t2, dx, dy);
       g.fillStyle = col;
-      g.fillText(t, 0, 0);
+      g.fillText(t2, 0, 0);
       g.restore();
     }
     function frame(x, y, w, h, key = "panel") {
@@ -7290,37 +7766,37 @@
     }
     function tone(o) {
       if (!AU.ctx || !AU.on) return;
-      const c = AU.ctx, t = c.currentTime + (o.w || 0);
+      const c = AU.ctx, t2 = c.currentTime + (o.w || 0);
       const os = c.createOscillator(), gn = c.createGain();
       os.type = o.t || "square";
-      os.frequency.setValueAtTime(o.f, t);
-      if (o.f2) os.frequency.exponentialRampToValueAtTime(Math.max(1, o.f2), t + (o.d || 0.1));
-      gn.gain.setValueAtTime(o.v || 0.3, t);
-      gn.gain.exponentialRampToValueAtTime(1e-3, t + (o.d || 0.1));
+      os.frequency.setValueAtTime(o.f, t2);
+      if (o.f2) os.frequency.exponentialRampToValueAtTime(Math.max(1, o.f2), t2 + (o.d || 0.1));
+      gn.gain.setValueAtTime(o.v || 0.3, t2);
+      gn.gain.exponentialRampToValueAtTime(1e-3, t2 + (o.d || 0.1));
       os.connect(gn);
       gn.connect(o.m ? AU.mg : AU.master);
-      os.start(t);
-      os.stop(t + (o.d || 0.1) + 0.02);
+      os.start(t2);
+      os.stop(t2 + (o.d || 0.1) + 0.02);
     }
     function nz(o) {
       if (!AU.ctx || !AU.on) return;
-      const c = AU.ctx, t = c.currentTime + (o.w || 0), d = o.d || 0.1;
+      const c = AU.ctx, t2 = c.currentTime + (o.w || 0), d = o.d || 0.1;
       const n = c.sampleRate * d | 0, b = c.createBuffer(1, Math.max(1, n), c.sampleRate), ch = b.getChannelData(0);
       for (let i = 0; i < n; i++) ch[i] = Math.random() * 2 - 1;
       const s = c.createBufferSource();
       s.buffer = b;
       const f = c.createBiquadFilter();
       f.type = o.ft || "lowpass";
-      f.frequency.setValueAtTime(o.fl || 800, t);
-      if (o.fl2) f.frequency.exponentialRampToValueAtTime(o.fl2, t + d);
+      f.frequency.setValueAtTime(o.fl || 800, t2);
+      if (o.fl2) f.frequency.exponentialRampToValueAtTime(o.fl2, t2 + d);
       const gn = c.createGain();
-      gn.gain.setValueAtTime(o.v || 0.3, t);
-      gn.gain.exponentialRampToValueAtTime(1e-3, t + d);
+      gn.gain.setValueAtTime(o.v || 0.3, t2);
+      gn.gain.exponentialRampToValueAtTime(1e-3, t2 + d);
       s.connect(f);
       f.connect(gn);
       gn.connect(o.m ? AU.mg : AU.master);
-      s.start(t);
-      s.stop(t + d + 0.02);
+      s.start(t2);
+      s.stop(t2 + d + 0.02);
     }
     const SFX = {
       swing: () => nz({ d: 0.06, v: 0.09, ft: "highpass", fl: 1500 }),
@@ -7548,14 +8024,14 @@
       src.buffer = AU.samples[path];
       const rate = 1 + (pitch ? (Math.random() * 2 - 1) * pitch : 0);
       src.playbackRate.value = rate;
-      const dur = Math.max(0.04, src.buffer.duration / rate), t = c.currentTime;
-      gain.gain.setValueAtTime(volume, t);
-      gain.gain.setValueAtTime(volume, Math.max(t, t + dur - 0.03));
-      gain.gain.linearRampToValueAtTime(1e-4, t + dur);
+      const dur = Math.max(0.04, src.buffer.duration / rate), t2 = c.currentTime;
+      gain.gain.setValueAtTime(volume, t2);
+      gain.gain.setValueAtTime(volume, Math.max(t2, t2 + dur - 0.03));
+      gain.gain.linearRampToValueAtTime(1e-4, t2 + dur);
       src.connect(gain);
       gain.connect(AU.master);
-      src.start(t);
-      src.stop(t + dur + 0.02);
+      src.start(t2);
+      src.stop(t2 + dur + 0.02);
       AU.lastSample = key;
       return true;
     }
@@ -7652,11 +8128,11 @@
       } catch (e) {
       }
     }
-    function say(t) {
+    function say(t2) {
       if (!AU.on || !AU.voice || AU.vol <= 0 || !window.speechSynthesis) return;
       try {
         speechSynthesis.cancel();
-        const u = new SpeechSynthesisUtterance(t);
+        const u = new SpeechSynthesisUtterance(t2);
         const v = VOICES.find((v2) => /david|daniel|fred|male|george/i.test(v2.name));
         if (v) u.voice = v;
         u.pitch = 0.3;
@@ -7840,14 +8316,14 @@
     addEventListener("scroll", syncLayoutViewport, { passive: true });
     fit();
     if (document.fonts) document.fonts.load('20px "Russo One"');
-    const clamp2 = (v, a, b) => v < a ? a : v > b ? b : v, lerp = (a, b, t) => a + (b - a) * t, rnd = (a, b) => a + Math.random() * (b - a), pick = (a) => a[Math.random() * a.length | 0], blink = () => (S.FRAME >> 4) % 2 === 0;
+    const clamp2 = (v, a, b) => v < a ? a : v > b ? b : v, lerp = (a, b, t2) => a + (b - a) * t2, rnd = (a, b) => a + Math.random() * (b - a), pick = (a) => a[Math.random() * a.length | 0], blink = () => (S.FRAME >> 4) % 2 === 0;
     function mul(s) {
       return function() {
         s |= 0;
         s = s + 1831565813 | 0;
-        let t = Math.imul(s ^ s >>> 15, 1 | s);
-        t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
-        return ((t ^ t >>> 14) >>> 0) / 4294967296;
+        let t2 = Math.imul(s ^ s >>> 15, 1 | s);
+        t2 = t2 + Math.imul(t2 ^ t2 >>> 7, 61 | t2) ^ t2;
+        return ((t2 ^ t2 >>> 14) >>> 0) / 4294967296;
       };
     }
     initArenas({ mul, RW, RH, FL, GR });
@@ -7857,9 +8333,9 @@
       const m = /^rgba?\((\d+),\s*(\d+),\s*(\d+)/.exec(c);
       return m ? [+m[1], +m[2], +m[3]] : [0, 0, 0];
     }
-    function mix(a, b, t) {
+    function mix(a, b, t2) {
       const A = colorParts(a), B = colorParts(b);
-      return "rgb(" + (lerp(A[0], B[0], t) | 0) + "," + (lerp(A[1], B[1], t) | 0) + "," + (lerp(A[2], B[2], t) | 0) + ")";
+      return "rgb(" + (lerp(A[0], B[0], t2) | 0) + "," + (lerp(A[1], B[1], t2) | 0) + "," + (lerp(A[2], B[2], t2) | 0) + ")";
     }
     const shade = (h, k) => mix(h, "#000000", 1 - k);
     const {
@@ -8262,8 +8738,8 @@
     addEventListener("pagehide", resetInput);
     ;
     ;
-    function drawArena(ai, cam, t) {
-      if (arenaView.draw(ai, cam, t)) return;
+    function drawArena(ai, cam, t2) {
+      if (arenaView.draw(ai, cam, t2)) return;
       const A = AR[ai], AS = ARENA_IMG[ai];
       if (AS && AS.ready) {
         g.drawImage(AS.image, 0, 0, RW, RH);
@@ -8293,7 +8769,7 @@
       g.fillRect(0, 0, RW, FL + 1);
       g.fillStyle = "#c8d0d8";
       for (const st of A.stars) {
-        g.globalAlpha = 0.25 + 0.3 * Math.sin(t * 0.03 + st.p);
+        g.globalAlpha = 0.25 + 0.3 * Math.sin(t2 * 0.03 + st.p);
         g.fillRect(st.x, st.y, st.z, st.z);
       }
       g.globalAlpha = 1;
@@ -8334,7 +8810,7 @@
             g.fillRect(bx, 110, 30, 96);
             g.fillRect(bx + 12, 70, 3, 44);
             g.fillStyle = "#d84030";
-            if ((sp.x + (t / 20 | 0)) % 4 < 2) g.fillRect(bx + 11, 68, 5, 4);
+            if ((sp.x + (t2 / 20 | 0)) % 4 < 2) g.fillRect(bx + 11, 68, 5, 4);
             g.fillStyle = A.mc;
           } else if (m === "mtn") {
             g.beginPath();
@@ -8355,7 +8831,7 @@
           } else if (m === "lav") {
             g.fillRect(bx, 120, 50, 86);
             g.fillStyle = "#f06020";
-            if ((sp.x + (t / 14 | 0)) % 5 < 2) g.fillRect(bx + 8, 190, 34, 4);
+            if ((sp.x + (t2 / 14 | 0)) % 5 < 2) g.fillRect(bx + 8, 190, 34, 4);
             g.fillStyle = A.mc;
           } else if (m === "ice") {
             g.beginPath();
@@ -8384,7 +8860,7 @@
       for (const chx of [120, 420, 700]) {
         const x = Math.round(chx - cam * 0.7);
         if (x < -10 || x > RW + 10) continue;
-        const sw = Math.sin(t * 0.05 + chx) * 3, cl = 40 + chx % 50;
+        const sw = Math.sin(t2 * 0.05 + chx) * 3, cl = 40 + chx % 50;
         g.beginPath();
         g.moveTo(x, 0);
         g.lineTo(x + sw, cl);
@@ -8401,7 +8877,7 @@
         g.fillRect(px - 9, FL - 68, 18, 6);
         g.fillStyle = "#2a221c";
         g.fillRect(px - 5, FL - 76, 10, 10);
-        const ff = Math.sin(t * 0.21 + px) * 1.5;
+        const ff = Math.sin(t2 * 0.21 + px) * 1.5;
         g.fillStyle = "#f06020";
         g.fillRect(px - 3, FL - 84 + ff * 0.4, 6, 9);
         g.fillStyle = "#f8d060";
@@ -8897,8 +9373,8 @@
       say("Fatality");
     }
     function fatalStep(w, l) {
-      const t = S.battle.phaseT, fx = w.def.fatT || "laser", fc = w.def.fatC || w.def.acc || "#f8f860";
-      if (t === 50) {
+      const t2 = S.battle.phaseT, fx = w.def.fatT || "laser", fc = w.def.fatC || w.def.acc || "#f8f860";
+      if (t2 === 50) {
         S.flashS = 8;
         S.shake = 10;
         if (fx === "burn") {
@@ -8948,31 +9424,31 @@
           l.laserT = 1;
         }
       }
-      if (t > 50 && t < 160) {
-        if (t % 6 === 0) P(w.x + w.face * 22, w.y - w.def.h * 0.72, rnd(-0.4, 0.4) + w.face * 0.5, rnd(-1, -0.2), fc, 14, 2, -0.01);
+      if (t2 > 50 && t2 < 160) {
+        if (t2 % 6 === 0) P(w.x + w.face * 22, w.y - w.def.h * 0.72, rnd(-0.4, 0.4) + w.face * 0.5, rnd(-1, -0.2), fc, 14, 2, -0.01);
         if (l.burnT) {
           for (let i = 0; i < 3; i++) P(l.x + rnd(-8, 8), l.y - rnd(5, 60), rnd(-0.4, 0.4), rnd(-2, -0.6), "#f06020", 22, 3, -0.02);
-          if (t > 110) l.charred = 1;
+          if (t2 > 110) l.charred = 1;
         }
         if (l.clawT) {
           for (let i = 0; i < 2; i++) P(l.x + rnd(-10, 10), l.y - rnd(5, 65), rnd(-0.8, 0.8), rnd(-1.6, -0.2), "#7ac83a", 22, 2, -0.01);
         }
-        if (l.shockT && t % 4 === 0) {
+        if (l.shockT && t2 % 4 === 0) {
           SFX.zap();
           for (let i = 0; i < 3; i++) P(l.x + rnd(-10, 10), l.y - rnd(20, 70), rnd(-1, 1), rnd(-1, 1), "#f8f860", 8, 2, 0);
         }
-        if (l.crushT && t % 12 === 0) {
+        if (l.crushT && t2 % 12 === 0) {
           SFX.bone();
           S.shake = 8;
           blood(l.x, l.y - 30, 10, 2);
           l.squash = Math.max(0.25, l.squash - 0.12);
         }
-        if (l.sliceT && t % 6 === 0) {
+        if (l.sliceT && t2 % 6 === 0) {
           SFX.slash();
           blood(l.x + rnd(-6, 6), l.y - rnd(10, 60), 6, 1.5);
           S.fx.push({ ty: "slash", x: l.x + rnd(-10, 10), y: l.y - rnd(10, 60), t: 0 });
         }
-        if (l.cutT && (t === 55 || t === 80 || t === 105 || t === 130)) {
+        if (l.cutT && (t2 === 55 || t2 === 80 || t2 === 105 || t2 === 130)) {
           w.face = l.x > w.x ? 1 : -1;
           const nx = clamp2(l.x + w.face * rnd(20, 28), 20, AW - 20);
           for (let i = 0; i < 8; i++) P(w.x + (nx - w.x) * (i / 8), w.y - rnd(6, 50), (nx - w.x) / 10, rnd(-0.5, 0.5), "#9adcee", 18, 2, 0);
@@ -8983,7 +9459,7 @@
           blood(l.x + rnd(-6, 6), l.y - rnd(10, 55), 5, 1.4);
           S.shake = Math.max(S.shake, 3);
         }
-        if (l.cutT && t === 150) {
+        if (l.cutT && t2 === 150) {
           SFX.slash();
           S.shake = 8;
           S.fx.push({ ty: "slash", x: l.x, y: l.y - 34, t: 0 });
@@ -8992,14 +9468,14 @@
         }
         if (l.floatT) {
           if (l.y > l.float0 - 58) l.y -= 0.55;
-          if (t % 3 === 0) {
-            const a = t * 0.14;
+          if (t2 % 3 === 0) {
+            const a = t2 * 0.14;
             for (let i = 0; i < 3; i++) {
               const aa = a + i * 2.09;
               P(l.x + Math.cos(aa) * 16, l.float0 - 30 + Math.sin(aa) * 11, 0, 0, "#b89aff", 16, 2, 0);
             }
           }
-          if (t === 145) {
+          if (t2 === 145) {
             SFX.cast2();
             S.shake = 6;
             for (let i = 0; i < 16; i++) P(l.x + rnd(-14, 14), l.y - rnd(5, 60), rnd(-2, 2), rnd(-2, 2), "#b89aff", 30, 2, 0);
@@ -9007,20 +9483,20 @@
         }
         if (l.sandT) {
           for (let i = 0; i < 4; i++) P(l.x + rnd(-14, 14), l.y - rnd(0, 70), rnd(-1.4, 1.4), rnd(-2, -0.4), "#c8a060", 24, 2, -0.01);
-          if (t > 110) l.charred = 1;
+          if (t2 > 110) l.charred = 1;
         }
-        if (l.shatterT === 1 && t > 120) {
+        if (l.shatterT === 1 && t2 > 120) {
           l.shatterT = 2;
           SFX.ice();
           l.hidden = 1;
           gibs(l, "#a8d8f0");
         }
-        if (l.bombT && t % 16 === 0) {
+        if (l.bombT && t2 % 16 === 0) {
           S.fx.push({ ty: "boom", x: l.x + rnd(-16, 16), y: l.y - 30, t: 0 });
           SFX.boom();
           S.shake = 8;
         }
-        if (l.bombT && t === 141) {
+        if (l.bombT && t2 === 141) {
           l.hidden = 1;
           gibs(l, "#b01818");
           SFX.boom();
@@ -9033,19 +9509,19 @@
         if (l.drainB) {
           l.scale = Math.max(0.82, l.scale - 4e-3);
           for (let i = 0; i < 3; i++) P(l.x + rnd(-10, 10), l.y - rnd(10, 60), rnd(-0.2, 0.2), -rnd(2, 3.6), "#d82040", 34, 2, -0.01);
-          if (t % 10 === 0) SFX.hit();
-          if (t > 120) l.pale = 1;
+          if (t2 % 10 === 0) SFX.hit();
+          if (t2 > 120) l.pale = 1;
         }
-        if (l.laserT && t > 60) {
+        if (l.laserT && t2 > 60) {
           for (let i = 0; i < 3; i++) P(l.x + rnd(-6, 6), l.y - rnd(10, 70), rnd(-0.5, 0.5), rnd(-2, -0.5), "#f8f860", 16, 3, -0.02);
-          if (t > 100) l.charred = 1;
+          if (t2 > 100) l.charred = 1;
         }
-        if (l.soulT && t > 90) {
+        if (l.soulT && t2 > 90) {
           l.tilt = lerp(l.tilt, -1.4, 0.08);
           P(l.x, l.y - 70, rnd(-0.3, 0.3), rnd(-1.2, -0.6), "#e8f0f8", 40, 2, -0.01);
         }
       }
-      if (t === 170) {
+      if (t2 === 170) {
         if (fx === "burn" || fx === "laser") {
           l.hidden = 1;
           gibs(l, "#181818");
@@ -9082,7 +9558,7 @@
         S.announce = { txt: "FATALITY", t: 0, col: "#e02020" };
         SFX.fatal();
       }
-      if (t === 300) endBattle(w);
+      if (t2 === 300) endBattle(w);
     }
     function gibs(l, col) {
       for (let i = 0; i < 22; i++) P(l.x + rnd(-8, 8), l.y - rnd(5, 60), rnd(-3.5, 3.5), rnd(-6, -1), col, rnd(40, 90), rnd(2, 5));
@@ -10778,10 +11254,10 @@
         g.fillText(isTouchUI() ? close ? "P+K \u2014 \u0411\u0420\u041E\u0421\u041E\u041A \xB7 B \u2014 \u0411\u041B\u041E\u041A \xB7 \u2161 \u2014 \u041F\u0420\u0418\u0401\u041C\u042B" : "B \u2014 \u0411\u041B\u041E\u041A \xB7 \u2161 \u2014 \u041F\u0420\u0418\u0401\u041C\u042B" : close ? "P+K \u2014 \u0411\u0420\u041E\u0421\u041E\u041A \xB7 D+P+K \u2014 \u0417\u0410\u0425\u0412\u0410\u0422 \xB7 T \u2014 \u0411\u041B\u041E\u041A" : "T \u2014 \u0411\u041B\u041E\u041A \xB7 R \u2014 \u0421\u0411\u0420\u041E\u0421 \xB7 ESC \u2014 \u041F\u0420\u0418\u0401\u041C\u042B", RW / 2, 238);
       }
       if (S.announce && S.announce.t < 110) {
-        const t = S.announce.t;
-        const sc = t < 10 ? 3 - t * 0.2 : 1;
+        const t2 = S.announce.t;
+        const sc = t2 < 10 ? 3 - t2 * 0.2 : 1;
         let a = 1;
-        if (t > 90) a = 1 - (t - 90) / 20;
+        if (t2 > 90) a = 1 - (t2 - 90) / 20;
         g.save();
         g.globalAlpha = clamp2(a, 0, 1);
         let col = S.announce.col;
