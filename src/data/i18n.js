@@ -2,7 +2,7 @@
 export const LANGS = ['ru', 'en'];
 const STORE_KEY = 'karnageLang';
 
-const DICT = {
+export const DICT = {
   ru: {
     on: 'ВКЛ',
     off: 'ВЫКЛ',

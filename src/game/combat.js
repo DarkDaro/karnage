@@ -1,3 +1,4 @@
+import { t, pick as locPick } from '../data/i18n.js';
 export function createCombat({ S, SFX, P, blood, spriteFx, rnd, pick, AW = 760, clamp = v => v }) {
   function comboScale(f){const chain=(f.comboT!==undefined&&f.comboT<60)?(f.combo||0):0;return Math.max(.55,1-chain*.07);}// 24.10: спад урона в длинной серии
   function hitStunFor(att,opts){const combo=(att.comboT!==undefined&&att.comboT<60)?(att.combo||0):0;return opts&&opts.launch?18:Math.max(8,18-combo*3);}// 30.11: длинная серия быстро отпускает жертву — стан падает на 3 за хит, минимум 8, иначе мэш одного приёма затыкивает навсегда
@@ -33,7 +34,7 @@ export function createCombat({ S, SFX, P, blood, spriteFx, rnd, pick, AW = 760, 
   if(phase==='finish'){
   if(!opts.grab)return'miss';
   def.defeated=0;def.hp=0;def.state='grabbed';def.st=0;def.vx=0;def.vy=0;def.grabbedBy=att;def.atk=null;def.spec2go=0;def.invis=0;def.netT=0;def.chain='';def.chainT=0;def.blockStun=0;def.frozen=0;def.face=-att.face;att.throwTarget=def;
-  SFX.hitV();S.freeze=Math.max(S.freeze,2);S.fx.push({ty:'ring',x:def.x,y:def.y-def.def.h*.5,t:0,col:att.def.acc||'#f8d060'});S.fx.push({ty:'name',x:att.x+att.face*12,y:att.y-att.def.h-12,txt:'ЗАХВАТ!',col:'#f8d060',life:30,t:0,big:1});return'grab';}
+  SFX.hitV();S.freeze=Math.max(S.freeze,2);S.fx.push({ty:'ring',x:def.x,y:def.y-def.def.h*.5,t:0,col:att.def.acc||'#f8d060'});S.fx.push({ty:'name',x:att.x+att.face*12,y:att.y-att.def.h-12,txt:t('grabFx'),col:'#f8d060',life:30,t:0,big:1});return'grab';}
   if(def.defeated)return'miss';
   if(def.abufQ)def.abufQ.length=0;
   if(def.armor>0&&!opts.grab){def.armor--;def.armorHit=1;def.flash=4;SFX.block();return'miss';}
@@ -45,11 +46,11 @@ export function createCombat({ S, SFX, P, blood, spriteFx, rnd, pick, AW = 760, 
   if(S.bstat){const k=att===S.battle.p1?'1':'2';S.bstat['h'+k]++;S.bstat['d'+k]+=d;S.bstat['c'+k]=Math.max(S.bstat['c'+k],att.combo||0);}
   SFX.hitV();S.freeze=Math.max(S.freeze,2);if(def.hp<=0)S.freeze=Math.max(S.freeze,12);for(let i=0;i<4;i++)P(def.x+rnd(-8,8),def.y-rnd(10,48),rnd(-1,1),rnd(-1.5,0),'#fff',12,2,.03);
   S.fx.push({ty:'ring',x:def.x,y:def.y-def.def.h*.5,t:0,col:att.def.acc||'#f8d060'});
-  S.fx.push({ty:'name',x:att.x+att.face*12,y:att.y-att.def.h-12,txt:'ЗАХВАТ!',col:'#f8d060',life:30,t:0,big:1});return'grab';}
+  S.fx.push({ty:'name',x:att.x+att.face*12,y:att.y-att.def.h-12,txt:t('grabFx'),col:'#f8d060',life:30,t:0,big:1});return'grab';}
   if(opts.throw)def.blockStun=0;
   if(def.state==='block'&&!opts.throw&&!((opts.low&&!def.blockLow)||(opts.overhead&&def.blockLow))){def.hp=Math.max(1,def.hp-1);def.blockStun=6;def.damageTaken=(def.damageTaken||0)+1;SFX.block();att.rage=Math.min(100,att.rage+1);def.rage=Math.min(100,def.rage+1);def.vx=att.face*2;def.hvx=0;att.chain='';att.chainT=0;spriteFx('block',def.x+def.face*8,def.y-def.def.h*.55,{scale:.9,alpha:.9});for(let i=0;i<4;i++)P(def.x+def.face*8,def.y-def.def.h*.55,rnd(-1.5,1.5),rnd(-2,0),'#fff',10,2,0);
   return'block';}
-  let d=dmg*(opts.flat?1:att.def.dmg)*comboScale(att);if(opts.target){d*=1.2;S.fx.push({ty:'name',x:att.x+att.face*10,y:att.y-att.def.h-20,txt:opts.target.n,col:att.def.acc,life:45,t:0});S.shake=Math.max(S.shake,3);}if(def.frozen>0){d*=1.4;def.frozen=0;for(let i=0;i<6;i++)P(def.x+rnd(-8,8),def.y-rnd(10,50),rnd(-2,2),rnd(-3,0),'#c8ecff',18,2,.04);}
+  let d=dmg*(opts.flat?1:att.def.dmg)*comboScale(att);if(opts.target){d*=1.2;S.fx.push({ty:'name',x:att.x+att.face*10,y:att.y-att.def.h-20,txt:locPick(opts.target,'n'),col:att.def.acc,life:45,t:0});S.shake=Math.max(S.shake,3);}if(def.frozen>0){d*=1.4;def.frozen=0;for(let i=0;i<6;i++)P(def.x+rnd(-8,8),def.y-rnd(10,50),rnd(-2,2),rnd(-3,0),'#c8ecff',18,2,.04);}
   // 08.09: баланс Крио — урон по льду 1.6→1.4// 08.09: осколки льда при разбивании
   def.hp=Math.max(0,def.hp-d);if(def.hp<=0)S.freeze=Math.max(S.freeze,12);def.hitStun=hitStunFor(att,opts);def.blockStun=0;def.damageTaken=(def.damageTaken||0)+d;def.netT=0;def.spec2go=0;def.atk=null;def.invis=0;def.chain='';def.chainT=0;
   att.combo=(att.comboT!==undefined&&att.comboT<60?att.combo:0)+1;att.comboT=0;if(def.combo>=3)SFX.cbreak();// 30.09: разрыв длинной серии звучит

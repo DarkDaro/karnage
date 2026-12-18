@@ -1,3 +1,5 @@
+import { t } from '../data/i18n.js';
+
 const CACHE_SCALE = 3;
 
 function layer(width, height, scale) {
@@ -379,7 +381,7 @@ function buildLogoLayer(context, RW) {
   context.font = '9px "Russo One", sans-serif';
   context.textAlign = 'center';
   context.fillStyle = '#e8c040';
-  context.fillText('С М Е Р Т Е Л Ь Н Ы Й   Т У Р Н И Р', cx, 154);
+  context.fillText(t('tagline'), cx, 154);
 }
 
 function buildCompactLogo(context, RW) {

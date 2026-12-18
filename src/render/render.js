@@ -2,6 +2,7 @@
 // Модуль ничего не обновляет: только читает состояние и рисует.
 import { createAbilityFx } from './ability-fx.js';
 import { createFighterArt } from './fighter-art.js';
+import { t, pick as pickField, pickName } from '../data/i18n.js';
 export function createRender({
   g, S, UI, CH, WM, view, FL, GR, OUT,
   lerp, rnd, mix, shade, blink, fatalMapped, fatalFrames,
@@ -279,16 +280,16 @@ g.fillStyle='rgba(255,255,255,.45)';g.fillRect(dir>0?x:x+w-hw,13,hw,1);g.fillSty
 if(f.flash>0){g.fillStyle='#fff';g.fillRect(dir>0?x:x+w-hw,13,hw,3);}
 g.fillStyle='rgba(0,0,0,.3)';for(let i=1;i<10;i++)g.fillRect(x+i*15,13,1,8);
 g.fillStyle=d.acc;g.fillRect(dir>0?x-1:x+w-1,12,2,10);// акцент стихии на внешнем краю
-g.font='8px "Russo One"';g.textAlign=dir>0?'left':'right';const nw=g.measureText(f.def.name).width;
+g.font='8px "Russo One"';g.textAlign=dir>0?'left':'right';const hudName=pickName(f.def),nw=g.measureText(hudName).width;
 g.fillStyle='rgba(0,0,0,.6)';g.fillRect(dir>0?x-2:x+w-nw-6,25,nw+8,10);
 g.fillStyle=d.acc;g.fillRect(dir>0?x-2:x+w-nw-6,25,2,10);// элементный штрих плашки имени
-g.fillStyle='#f0e8d0';g.fillText(f.def.name,dir>0?x+2:x+w-2,33);
+g.fillStyle='#f0e8d0';g.fillText(hudName,dir>0?x+2:x+w-2,33);
 g.fillStyle='#2a0a0a';g.fillRect(x,40,w,3);
 g.fillStyle=f.rage>=100?(blink()?'#ff7050':'#c02010'):'#8a2018';g.fillRect(dir>0?x:x+w-w*f.rage/100,40,w*f.rage/100,3);
 if(f.rage>=100){g.fillStyle='rgba(255,96,64,.35)';g.fillRect(dir>0?x:x+w-w,40,w,3);}// свечение полной ярости
 g.fillStyle='#3a3418';g.fillRect(x,44,w,2);g.fillStyle='#c8b040';g.fillRect(dir>0?x:x+w-w*f.run/100,44,w*f.run/100,2);
 const scd=f.specCdMax||90,sr=Math.max(0,Math.min(1,1-(f.specCd||0)/scd));g.fillStyle='#162028';g.fillRect(x,47,w,2);g.fillStyle=(f.specCd||0)>0?'#3888a0':'#58c8e8';g.fillRect(dir>0?x:x+w-w*sr,47,w*sr,2);
-if(f.rage>=100){g.fillStyle='#ff5030';g.font='7px "Russo One"';g.globalAlpha=.72+.28*(.5+.5*Math.sin(S.FRAME*.08));g.fillText('СУПЕР ГОТОВ',dir>0?x+2:x+w-2,52);g.globalAlpha=1;}};
+if(f.rage>=100){g.fillStyle='#ff5030';g.font='7px "Russo One"';g.globalAlpha=.72+.28*(.5+.5*Math.sin(S.FRAME*.08));g.fillText(t('superReady'),dir>0?x+2:x+w-2,52);g.globalAlpha=1;}};
 bar(p1,40,1);bar(p2,view.RW-190,-1);
 drawPort(p1.def,24,26.5,.8);drawPort(p2.def,view.RW-24,26.5,.8);
 const pt1=portraitTop(p1.def),pt2=portraitTop(p2.def);// рамки портретов в цвете стихии, с запасом под рога/нимб/корону
@@ -306,10 +307,10 @@ function drawFatalPanel(b){
 const left=Math.max(0,1-b.phaseT/fatalFrames);g.fillStyle='rgba(0,0,0,.6)';g.fillRect(view.RW/2-80,220,160,5);g.fillStyle=left>.35?'#c8a040':'#e04020';g.fillRect(view.RW/2-80,220,160*left,5);g.strokeStyle='#c8a040';g.lineWidth=1;g.strokeRect(view.RW/2-80.5,219.5,161,6);
 if(!b.winner.ctrl.ai){const w=b.winner,p2=w===b.p2,fdir=b.fatalFace||w.face,prog=b.fatalProg||0,seq=fatalMapped(w.def.fat,fdir),n=seq.length,secs=Math.max(0,Math.ceil((fatalFrames-b.phaseT)/60));
 g.fillStyle='rgba(8,5,4,.86)';g.fillRect(116,52,192,36);frame(116,52,192,36);
-g.font='7px "Russo One"';g.fillStyle='#c8a040';g.textAlign='left';g.fillText('ФАТАЛИТИ · '+(w.def.fatN||''),124,63);
-g.textAlign='right';g.fillStyle=secs>3?'#c8a040':'#e04020';g.fillText(secs+' С',300,63);
+g.font='7px "Russo One"';g.fillStyle='#c8a040';g.textAlign='left';g.fillText(t('fatalLabel',{name:pickField(w.def,'fatN')||''}),124,63);
+g.textAlign='right';g.fillStyle=secs>3?'#c8a040':'#e04020';g.fillText(t('fatalSeconds',{n:secs}),300,63);
 g.font='12px "Russo One"';g.fillStyle=blink()?'#e02020':'#f0e8d0';g.textAlign='center';g.fillText(seqTxt(w.def.fat,p2,fdir),212,76);
-g.font='6px "Russo One"';g.fillStyle='#807850';g.fillText((p2?'I+O':'J+K')+' \u2014 \u0437\u0430\u0445\u0432\u0430\u0442',212,96);
+g.font='6px "Russo One"';g.fillStyle='#807850';g.fillText((p2?'I+O':'J+K')+t('fatalGrab'),212,96);
 const bw=12,gap=5,tw=n*bw+(n-1)*gap,sx=212-tw/2;
 for(let i=0;i<n;i++){const x=sx+i*(bw+gap),on=i<prog;g.fillStyle=on?'#e04020':'#2a2522';g.fillRect(x,81,bw,3);if(on){g.fillStyle='rgba(255,140,110,.55)';g.fillRect(x,81,bw,1);}}}}
 

@@ -10,13 +10,15 @@ import { createInput } from './input.js';
 import { createRender } from '../render/render.js';
 import { createUiArt } from '../render/ui-art.js';
 import { createAudio } from '../audio/audio.js';
+import { t, pick as pickField, pickName, pickArena, pickEnding, getLang, setLang } from '../data/i18n.js';
 
 export function startKarnage(fxAssets = {}, arenaAssets = {}, uiAssets = {}) {
 const BASE_RW=424,RH=240,FL=206,AW=760,GR=8,OUT='#0e0b08';
 const VIEW={RW:BASE_RW,RH};let RW=VIEW.RW;
 let resizeUi=()=>{},resizeArenas=()=>{};
 const UI_GOLD='#e8c040',UI_RED='#e02020',UI_BLUE='#3868c8',UI_TEXT='#e8e0c0',UI_MUTED='#807850',UI_ACCENT='#c8a040';
-const AI_DIFF_NAMES=['ЛЁГКАЯ','НОРМАЛЬНАЯ','ТЯЖЁЛАЯ'];
+const AI_DIFF_KEYS=['diffEasy','diffNormal','diffHard'];
+const aiDiffName=(i)=>t(AI_DIFF_KEYS[i]||'diffNormal');
 const isTouchUI=()=>document.body.classList.contains('touch');
 const FATAL_FRAMES=600,FATAL_INPUT=240;// 25.10: 10 секунд на добивание и 4 секунды на ввод — запас для спокойного набора
 const FX=fxAssets||{},ARENA_IMG=arenaAssets||{},UI=uiAssets||{};
@@ -98,15 +100,15 @@ function clearArcRun(){try{localStorage.removeItem(ARC_KEY);}catch(e){}menuCache
 function arcTotal(){return S.ladder.length?S.ladder.length+1:ARC_TOTAL;}
 /* ВВОД */
 const {keys,TOUCH,KM1,KM2,Ctrl,press,clearPress}=createInput();
-let resetTouch=()=>{},touchSync=()=>{};
+let resetTouch=()=>{},touchSync=()=>{},syncTouchLang=()=>{};
 function resetInput(){for(const k in keys)keys[k]=false;for(const k in TOUCH)TOUCH[k]=0;clearPress();resetTouch();if(S.battle)for(const w of [S.battle.p1,S.battle.p2])if(w&&w.ctrl&&w.ctrl.cancel)w.ctrl.cancel();}// 25.10: после переходов, паузы и потери фокуса старый ввод не должен протекать в бой
 addEventListener('pointerdown',()=>{initA();if(AU.ctx&&AU.ctx.state==='suspended')AU.ctx.resume();if(S.GAME==='title'){toLobby('menu');SFX.sel();}});// 08.09: клик мыши на титуле тоже открывает меню
-function bindTouch(){const isTouch=('ontouchstart' in window)||navigator.maxTouchPoints>0;if(!isTouch)return;document.body.classList.add('touch');const root=document.createElement('div');root.id='touch';root.innerHTML='<div class="dpad"><button class="up" data-key="u">▲</button><button class="left" data-key="l">◀</button><button class="down" data-key="d">▼</button><button class="right" data-key="r">▶</button><button class="more" data-action="more" aria-label="Показать командный бросок">ЕЩЁ</button></div><div class="actions"><button class="punch" data-key="P" aria-label="Рука">P</button><button class="kick" data-key="K" aria-label="Нога">K</button><button class="block" data-key="B" aria-label="Блок">БЛОК</button><button class="throw" data-keys="P K" aria-label="Бросок P+K"><span>P+K</span><small>БРОСОК</small></button><button class="cmdthrow" data-keys="d P K" aria-label="Командный бросок вниз P+K"><span>↓P+K</span><small>КОМАНДНЫЙ</small></button><button class="spec1" data-action="spec1" aria-label="Первый спецприём">СПЕЦ1</button><button class="spec2" data-action="spec2" aria-label="Второй спецприём">СПЕЦ2</button><button class="super" data-action="super" aria-label="Суперприём">СУПЕР</button></div><button class="pause" data-key="pause" aria-label="Пауза">Ⅱ</button><button class="fullscreen" data-action="fullscreen" aria-label="Полный экран">ЭКРАН</button><button class="rotate" data-action="rotate" aria-label="Развернуть на весь экран">РАЗВЕРНУТЬ</button>';document.body.appendChild(root);syncLayoutViewport();const codes={l:'ArrowLeft',r:'ArrowRight',u:'ArrowUp',d:'ArrowDown',P:'Enter',K:'KeyK',B:'Escape'};const held=new Map(),active=new Map();
+function bindTouch(){const isTouch=('ontouchstart' in window)||navigator.maxTouchPoints>0;if(!isTouch)return;document.body.classList.add('touch');const root=document.createElement('div');root.id='touch';root.innerHTML='<div class="dpad"><button class="up" data-key="u">▲</button><button class="left" data-key="l">◀</button><button class="down" data-key="d">▼</button><button class="right" data-key="r">▶</button><button class="more" data-action="more" aria-label="'+t('touchMoreShow')+'">'+t('touchMore')+'</button></div><div class="actions"><button class="punch" data-key="P" aria-label="'+t('touchHand')+'">P</button><button class="kick" data-key="K" aria-label="'+t('touchFoot')+'">K</button><button class="block" data-key="B" aria-label="'+t('touchBlockAria')+'">'+t('blockState')+'</button><button class="throw" data-keys="P K" aria-label="'+t('touchThrowAria')+'"><span>P+K</span><small>'+t('touchThrow')+'</small></button><button class="cmdthrow" data-keys="d P K" aria-label="'+t('touchCmdThrowAria')+'"><span>↓P+K</span><small>'+t('touchCmdThrow')+'</small></button><button class="spec1" data-action="spec1" aria-label="'+t('touchSpec1Aria')+'">'+t('touchSpec1')+'</button><button class="spec2" data-action="spec2" aria-label="'+t('touchSpec2Aria')+'">'+t('touchSpec2')+'</button><button class="super" data-action="super" aria-label="'+t('touchSuperAria')+'">'+t('touchSuper')+'</button></div><button class="pause" data-key="pause" aria-label="'+t('touchPauseAria')+'">Ⅱ</button><button class="fullscreen" data-action="fullscreen" aria-label="'+t('touchFullscreenAria')+'">'+t('touchFullscreen')+'</button><button class="rotate" data-action="rotate" aria-label="'+t('touchRotateAria')+'">'+t('touchRotate')+'</button>';document.body.appendChild(root);syncLayoutViewport();const codes={l:'ArrowLeft',r:'ArrowRight',u:'ArrowUp',d:'ArrowDown',P:'Enter',K:'KeyK',B:'Escape'};const held=new Map(),active=new Map();
 const fullscreenButton=root.querySelector('.fullscreen');let wantLandscape=false;
 const lockLandscape=()=>{try{if(window.screen.orientation&&window.screen.orientation.lock)window.screen.orientation.lock('landscape').catch(()=>{});}catch(e){}};
-const syncFullscreen=()=>{const on=!!document.fullscreenElement;fullscreenButton.classList.toggle('on',on);fullscreenButton.textContent=on?'ВЫЙТИ':'ЭКРАН';fullscreenButton.setAttribute('aria-label',on?'Выйти из полного экрана':'Полный экран');};
+const syncFullscreen=()=>{const on=!!document.fullscreenElement;fullscreenButton.classList.toggle('on',on);fullscreenButton.textContent=on?t('touchFullscreenExit'):t('touchFullscreen');fullscreenButton.setAttribute('aria-label',on?t('touchFullscreenExitAria'):t('touchFullscreenAria'));};
 async function toggleFullscreen(){const el=document.documentElement;try{if(document.fullscreenElement){wantLandscape=false;try{if(window.screen.orientation&&window.screen.orientation.unlock)window.screen.orientation.unlock();}catch(e){}await document.exitFullscreen();return;}const request=el.requestFullscreen||el.webkitRequestFullscreen;if(!request)return;wantLandscape=true;try{await request.call(el,{navigationUI:'hide'});}catch(e){await request.call(el);}lockLandscape();}catch(e){wantLandscape=false;}}
-fullscreenButton.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();toggleFullscreen();});const rotateButton=root.querySelector('.rotate');rotateButton.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();if(document.fullscreenElement){wantLandscape=true;lockLandscape();return;}toggleFullscreen();});const moreBtn=root.querySelector('.more'),ADV_KEY='KARNAGE_TOUCH_ADV';const setAdvanced=on=>{document.body.classList.toggle('touch-advanced',on);moreBtn.textContent=on?'−':'ЕЩЁ';moreBtn.setAttribute('aria-label',on?'Скрыть командный бросок':'Показать командный бросок');};let touchAdvanced=false;try{touchAdvanced=localStorage.getItem(ADV_KEY)==='1';}catch(err){}setAdvanced(touchAdvanced);moreBtn.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();touchAdvanced=!touchAdvanced;try{localStorage.setItem(ADV_KEY,touchAdvanced?'1':'0');}catch(err){}setAdvanced(touchAdvanced);SFX.sel();});/* 05.12: командный бросок сворачивается чипом «ЕЩЁ», выбор сохраняется */const touchMove=(kind,e)=>{e.preventDefault();e.stopPropagation();if(S.GAME!=='fight'||S.paused||!S.battle||S.battle.phase!=='fight')return;const p=S.battle.p1,foe=S.battle.p2;if(!p||!foe||p.defeated||!['idle','walk','crouch','block','jump'].includes(p.state))return;initA();if(AU.ctx&&AU.ctx.state==='suspended')AU.ctx.resume();if(kind==='super'){if(p.rage<100){S.fx.push({ty:'name',x:p.x+p.face*10,y:p.y-p.def.h-10,txt:'НЕТ ЯРОСТИ',col:'#c8a040',life:28,t:0});SFX.whiff();return;}if(!p.onGround)return;p.startSuper();}else if(kind==='spec2')p.startSpec2(foe);else p.startSpec(foe);};for(const [kind,selector] of [['spec1','.spec1'],['spec2','.spec2'],['super','.super']])root.querySelector(selector).addEventListener('pointerdown',e=>touchMove(kind,e));
+fullscreenButton.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();toggleFullscreen();});const rotateButton=root.querySelector('.rotate');rotateButton.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();if(document.fullscreenElement){wantLandscape=true;lockLandscape();return;}toggleFullscreen();});const moreBtn=root.querySelector('.more'),ADV_KEY='KARNAGE_TOUCH_ADV';const setAdvanced=on=>{document.body.classList.toggle('touch-advanced',on);moreBtn.textContent=on?'−':t('touchMore');moreBtn.setAttribute('aria-label',on?t('touchMoreHide'):t('touchMoreShow'));};let touchAdvanced=false;try{touchAdvanced=localStorage.getItem(ADV_KEY)==='1';}catch(err){}setAdvanced(touchAdvanced);syncTouchLang=()=>{const btn=(sel,text,aria)=>{const el=root.querySelector(sel);if(!el)return;if(text!==null)el.textContent=text;if(aria)el.setAttribute('aria-label',aria);};btn('.punch',null,t('touchHand'));btn('.kick',null,t('touchFoot'));btn('.block',t('blockState'),t('touchBlockAria'));btn('.spec1',t('touchSpec1'),t('touchSpec1Aria'));btn('.spec2',t('touchSpec2'),t('touchSpec2Aria'));btn('.super',t('touchSuper'),t('touchSuperAria'));btn('.pause',null,t('touchPauseAria'));btn('.rotate',t('touchRotate'),t('touchRotateAria'));const th=root.querySelector('.throw');if(th){th.setAttribute('aria-label',t('touchThrowAria'));th.querySelector('small').textContent=t('touchThrow');}const ct=root.querySelector('.cmdthrow');if(ct){ct.setAttribute('aria-label',t('touchCmdThrowAria'));ct.querySelector('small').textContent=t('touchCmdThrow');}syncFullscreen();setAdvanced(touchAdvanced);};moreBtn.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();touchAdvanced=!touchAdvanced;try{localStorage.setItem(ADV_KEY,touchAdvanced?'1':'0');}catch(err){}setAdvanced(touchAdvanced);SFX.sel();});/* 05.12: командный бросок сворачивается чипом «ЕЩЁ», выбор сохраняется */const touchMove=(kind,e)=>{e.preventDefault();e.stopPropagation();if(S.GAME!=='fight'||S.paused||!S.battle||S.battle.phase!=='fight')return;const p=S.battle.p1,foe=S.battle.p2;if(!p||!foe||p.defeated||!['idle','walk','crouch','block','jump'].includes(p.state))return;initA();if(AU.ctx&&AU.ctx.state==='suspended')AU.ctx.resume();if(kind==='super'){if(p.rage<100){S.fx.push({ty:'name',x:p.x+p.face*10,y:p.y-p.def.h-10,txt:t('noRage'),col:'#c8a040',life:28,t:0});SFX.whiff();return;}if(!p.onGround)return;p.startSuper();}else if(kind==='spec2')p.startSpec2(foe);else p.startSpec(foe);};for(const [kind,selector] of [['spec1','.spec1'],['spec2','.spec2'],['super','.super']])root.querySelector(selector).addEventListener('pointerdown',e=>touchMove(kind,e));
 const spec1Btn=root.querySelector('.spec1'),spec2Btn=root.querySelector('.spec2'),superBtn=root.querySelector('.super');touchSync=()=>{document.body.classList.toggle('is-fighting',S.GAME==='fight'&&!S.paused);const p=S.battle&&S.GAME==='fight'&&!S.paused&&S.battle.phase==='fight'?S.battle.p1:null;const can=!!p&&!p.defeated&&['idle','walk','crouch','block','jump'].includes(p.state);for(const btn of [spec1Btn,spec2Btn])btn.classList.toggle('locked',!can||p.specCd>0);superBtn.classList.toggle('locked',!can||!p.onGround||p.rage<100);superBtn.classList.toggle('ready',!!p&&can&&p.onGround&&p.rage>=100);};
 document.addEventListener('fullscreenchange',()=>{syncFullscreen();scheduleFit();if(document.fullscreenElement&&wantLandscape)setTimeout(lockLandscape,150);});syncFullscreen();const release=id=>{const rec=active.get(id);if(!rec)return;active.delete(id);for(const key of rec.keys){const ids=held.get(key);if(!ids)continue;ids.delete(id);if(ids.size)continue;held.delete(key);if(key!=='pause')TOUCH[key]=0;}rec.btn.classList.remove('on');};const releasePointer=id=>release(id);const releaseAll=()=>{for(const id of [...active.keys()])release(id);};
 resetTouch=releaseAll;
@@ -275,12 +277,12 @@ function arcOpponent(step){if(step<S.ladder.length){const id=S.ladder[step];retu
 function arcFight(){if(!S.ladder.length)return;const o=arcOpponent(S.lStep);newBattleDefs(CH[S.arcP1],new Ctrl(KM1),o.def,new Ctrl(KM2),o.arena);S.battle.mode='arcade';S.battle.p2.ctrl.ai=true;S.battle.aiLvl=arcAiLevel();S.GAME='vs';S.vsT=0;S.vsEscT=0;saveArcRun();if(S.lStep>=S.ladder.length)say('Final boss');}// 25.10: единый запуск боя аркады + автосохранение
 function startRound(){const b=S.battle;resetRound(S,OPT.reduce?0:24);b.p1.reset(180,1);b.p2.reset(AW-180,-1);b.phase='intro';b.phaseT=0;b.timer=60;// 08.09: бойцы по краям видимой области (180/580, дистанция 400) — раньше кучковались у центра
 b.p1.rage=Math.floor(b.p1.rage*.5);b.p2.rage=Math.floor(b.p2.rage*.5);// 08.09: ярость переносится наполовину — без мгновенного супера
-S.announce={txt:'РАУНД '+b.round,t:0,col:'#e8c040'};say('Round '+['one','two','three'][Math.min(2,b.round-1)]);}
+S.announce={txt:t('round',{n:b.round}),t:0,col:'#e8c040'};say('Round '+['one','two','three'][Math.min(2,b.round-1)]);}
 function endBattle(w){S.battle.phase='over';S.battle.phaseT=0;S.battle.winner=w;w.state='win';w.st=0;w.atk=null;if(S.battle.loser)S.battle.loser.defeated=1;S.projs.length=0;
-S.announce={txt:w.def.name+' ПОБЕЖДАЕТ',t:0,col:'#e8c040'};say(w.def.en+' wins');SFX.win();}
+S.announce={txt:t('wins',{name:pickName(w.def)}),t:0,col:'#e8c040'};say(w.def.en+' wins');SFX.win();}
 function startFatal(w,l){S.projs.length=0;S.battle.phase='fatal';S.battle.phaseT=0;w.state='fatal';w.st=0;w.face=l.x<w.x?-1:1;l.state='victim';l.st=0;l.vx=0;l.vy=0;l.defeated=1;SFX.sting();say('Fatality');}
-function fatalStep(w,l){const t=S.battle.phaseT,fx=w.def.fatT||'laser',fc=w.def.fatC||w.def.acc||'#f8f860';
-if(t===50){S.flashS=8;S.shake=10;
+function fatalStep(w,l){const pt=S.battle.phaseT,fx=w.def.fatT||'laser',fc=w.def.fatC||w.def.acc||'#f8f860';
+if(pt===50){S.flashS=8;S.shake=10;
 if(fx==='burn'){SFX.fire();l.burnT=1;}
 else if(fx==='soul'){SFX.tele();S.fx.push({ty:'drain',x:l.x,t:0});l.soulT=1;}
 else if(fx==='shock'){SFX.zap();l.shockT=1;for(let i=0;i<14;i++)S.fx.push({ty:'boltfx',x:l.x+rnd(-16,16),t:-(i%3)});}
@@ -294,25 +296,25 @@ else if(fx==='blood'){SFX.sting();l.drainB=1;}
 else if(fx==='blade'){SFX.slash();l.sliceT=1;l.cutT=1;}
 else if(fx==='star'){SFX.cast2();l.floatT=1;l.float0=l.y;}
 else{SFX.shoot();l.laserT=1;}}
-if(t>50&&t<160){
-if(t%6===0)P(w.x+w.face*22,w.y-w.def.h*.72,rnd(-.4,.4)+w.face*.5,rnd(-1,-.2),fc,14,2,-.01);// энергия стихии с рук победителя
-if(l.burnT){for(let i=0;i<3;i++)P(l.x+rnd(-8,8),l.y-rnd(5,60),rnd(-.4,.4),rnd(-2,-.6),'#f06020',22,3,-.02);if(t>110)l.charred=1;}
+if(pt>50&&pt<160){
+if(pt%6===0)P(w.x+w.face*22,w.y-w.def.h*.72,rnd(-.4,.4)+w.face*.5,rnd(-1,-.2),fc,14,2,-.01);// энергия стихии с рук победителя
+if(l.burnT){for(let i=0;i<3;i++)P(l.x+rnd(-8,8),l.y-rnd(5,60),rnd(-.4,.4),rnd(-2,-.6),'#f06020',22,3,-.02);if(pt>110)l.charred=1;}
 if(l.clawT){for(let i=0;i<2;i++)P(l.x+rnd(-10,10),l.y-rnd(5,65),rnd(-.8,.8),rnd(-1.6,-.2),'#7ac83a',22,2,-.01);}
-if(l.shockT&&t%4===0){SFX.zap();for(let i=0;i<3;i++)P(l.x+rnd(-10,10),l.y-rnd(20,70),rnd(-1,1),rnd(-1,1),'#f8f860',8,2,0);}
-if(l.crushT&&t%12===0){SFX.bone();S.shake=8;blood(l.x,l.y-30,10,2);l.squash=Math.max(.25,l.squash-.12);}
-if(l.sliceT&&t%6===0){SFX.slash();blood(l.x+rnd(-6,6),l.y-rnd(10,60),6,1.5);S.fx.push({ty:'slash',x:l.x+rnd(-10,10),y:l.y-rnd(10,60),t:0});}
-if(l.cutT&&(t===55||t===80||t===105||t===130)){w.face=l.x>w.x?1:-1;const nx=clamp(l.x+w.face*rnd(20,28),20,AW-20);for(let i=0;i<8;i++)P(w.x+(nx-w.x)*(i/8),w.y-rnd(6,50),(nx-w.x)/10,rnd(-.5,.5),'#9adcee',18,2,0);w.x=nx;smoke(nx,w.y-30);SFX.slash();S.fx.push({ty:'slash',x:l.x+rnd(-12,12),y:l.y-rnd(8,60),t:0});blood(l.x+rnd(-6,6),l.y-rnd(10,55),5,1.4);S.shake=Math.max(S.shake,3);}// 30.09: Аямэ сама прошивает жертву — перенос с шлейфом и ударом
-if(l.cutT&&t===150){SFX.slash();S.shake=8;S.fx.push({ty:'slash',x:l.x,y:l.y-34,t:0});blood(l.x,l.y-34,10,2);SFX.tele();}// 30.09: финальный проход наотмашь
-if(l.floatT){if(l.y>l.float0-58)l.y-=.55;if(t%3===0){const a=t*.14;for(let i=0;i<3;i++){const aa=a+i*2.09;P(l.x+Math.cos(aa)*16,l.float0-30+Math.sin(aa)*11,0,0,'#b89aff',16,2,0);}}if(t===145){SFX.cast2();S.shake=6;for(let i=0;i<16;i++)P(l.x+rnd(-14,14),l.y-rnd(5,60),rnd(-2,2),rnd(-2,2),'#b89aff',30,2,0);}}// 30.09: жертва поднимается, созвездие схлопывается
-if(l.sandT){for(let i=0;i<4;i++)P(l.x+rnd(-14,14),l.y-rnd(0,70),rnd(-1.4,1.4),rnd(-2,-.4),'#c8a060',24,2,-.01);if(t>110)l.charred=1;}
-if(l.shatterT===1&&t>120){l.shatterT=2;SFX.ice();l.hidden=1;gibs(l,'#a8d8f0');}
-if(l.bombT&&t%16===0){S.fx.push({ty:'boom',x:l.x+rnd(-16,16),y:l.y-30,t:0});SFX.boom();S.shake=8;}
-if(l.bombT&&t===141){l.hidden=1;gibs(l,'#b01818');SFX.boom();}// 08.09: было t>140 — gibs и boom спамили каждый кадр
+if(l.shockT&&pt%4===0){SFX.zap();for(let i=0;i<3;i++)P(l.x+rnd(-10,10),l.y-rnd(20,70),rnd(-1,1),rnd(-1,1),'#f8f860',8,2,0);}
+if(l.crushT&&pt%12===0){SFX.bone();S.shake=8;blood(l.x,l.y-30,10,2);l.squash=Math.max(.25,l.squash-.12);}
+if(l.sliceT&&pt%6===0){SFX.slash();blood(l.x+rnd(-6,6),l.y-rnd(10,60),6,1.5);S.fx.push({ty:'slash',x:l.x+rnd(-10,10),y:l.y-rnd(10,60),t:0});}
+if(l.cutT&&(pt===55||pt===80||pt===105||pt===130)){w.face=l.x>w.x?1:-1;const nx=clamp(l.x+w.face*rnd(20,28),20,AW-20);for(let i=0;i<8;i++)P(w.x+(nx-w.x)*(i/8),w.y-rnd(6,50),(nx-w.x)/10,rnd(-.5,.5),'#9adcee',18,2,0);w.x=nx;smoke(nx,w.y-30);SFX.slash();S.fx.push({ty:'slash',x:l.x+rnd(-12,12),y:l.y-rnd(8,60),t:0});blood(l.x+rnd(-6,6),l.y-rnd(10,55),5,1.4);S.shake=Math.max(S.shake,3);}// 30.09: Аямэ сама прошивает жертву — перенос с шлейфом и ударом
+if(l.cutT&&pt===150){SFX.slash();S.shake=8;S.fx.push({ty:'slash',x:l.x,y:l.y-34,t:0});blood(l.x,l.y-34,10,2);SFX.tele();}// 30.09: финальный проход наотмашь
+if(l.floatT){if(l.y>l.float0-58)l.y-=.55;if(pt%3===0){const a=pt*.14;for(let i=0;i<3;i++){const aa=a+i*2.09;P(l.x+Math.cos(aa)*16,l.float0-30+Math.sin(aa)*11,0,0,'#b89aff',16,2,0);}}if(pt===145){SFX.cast2();S.shake=6;for(let i=0;i<16;i++)P(l.x+rnd(-14,14),l.y-rnd(5,60),rnd(-2,2),rnd(-2,2),'#b89aff',30,2,0);}}// 30.09: жертва поднимается, созвездие схлопывается
+if(l.sandT){for(let i=0;i<4;i++)P(l.x+rnd(-14,14),l.y-rnd(0,70),rnd(-1.4,1.4),rnd(-2,-.4),'#c8a060',24,2,-.01);if(pt>110)l.charred=1;}
+if(l.shatterT===1&&pt>120){l.shatterT=2;SFX.ice();l.hidden=1;gibs(l,'#a8d8f0');}
+if(l.bombT&&pt%16===0){S.fx.push({ty:'boom',x:l.x+rnd(-16,16),y:l.y-30,t:0});SFX.boom();S.shake=8;}
+if(l.bombT&&pt===141){l.hidden=1;gibs(l,'#b01818');SFX.boom();}// 08.09: было pt>140 — gibs и boom спамили каждый кадр
 if(l.drainT){l.scale=Math.max(.1,l.scale-.012);for(let i=0;i<2;i++)P(l.x+rnd(-8,8),l.y-rnd(0,60),rnd(-.5,.5),rnd(-1.5,-.4),'#7a3aa8',30,2,-.01);w.hp=Math.min(100,w.hp+.1);}
-if(l.drainB){l.scale=Math.max(.82,l.scale-.004);for(let i=0;i<3;i++)P(l.x+rnd(-10,10),l.y-rnd(10,60),rnd(-.2,.2),-rnd(2,3.6),'#d82040',34,2,-.01);if(t%10===0)SFX.hit();if(t>120)l.pale=1;}// 30.09: кровь тянется вверх к руке графини, жертва бледнеет
-if(l.laserT&&t>60){for(let i=0;i<3;i++)P(l.x+rnd(-6,6),l.y-rnd(10,70),rnd(-.5,.5),rnd(-2,-.5),'#f8f860',16,3,-.02);if(t>100)l.charred=1;}
-if(l.soulT&&t>90){l.tilt=lerp(l.tilt,-1.4,.08);P(l.x,l.y-70,rnd(-.3,.3),rnd(-1.2,-.6),'#e8f0f8',40,2,-.01);}}
-if(t===170){
+if(l.drainB){l.scale=Math.max(.82,l.scale-.004);for(let i=0;i<3;i++)P(l.x+rnd(-10,10),l.y-rnd(10,60),rnd(-.2,.2),-rnd(2,3.6),'#d82040',34,2,-.01);if(pt%10===0)SFX.hit();if(pt>120)l.pale=1;}// 30.09: кровь тянется вверх к руке графини, жертва бледнеет
+if(l.laserT&&pt>60){for(let i=0;i<3;i++)P(l.x+rnd(-6,6),l.y-rnd(10,70),rnd(-.5,.5),rnd(-2,-.5),'#f8f860',16,3,-.02);if(pt>100)l.charred=1;}
+if(l.soulT&&pt>90){l.tilt=lerp(l.tilt,-1.4,.08);P(l.x,l.y-70,rnd(-.3,.3),rnd(-1.2,-.6),'#e8f0f8',40,2,-.01);}}
+if(pt===170){
 if(fx==='burn'||fx==='laser'){l.hidden=1;gibs(l,'#181818');}
 else if(fx==='sand'){l.hidden=1;gibs(l,'#e8e0d0');}
 else if(fx==='claw'){l.hidden=1;gibs(l,'#7ac83a');gibs(l,l.def.skin);}
@@ -323,8 +325,8 @@ else if(fx==='drain'){l.hidden=1;gibs(l,'#7a3aa8');}
 else if(fx==='blood'){l.hidden=1;gibs(l,'#d82040');SFX.sting();}
 else if(fx==='blade'){l.hidden=1;gibs(l,'#b01818');gibs(l,'#c8d8e0');SFX.slash();}
 else if(fx==='star'){l.hidden=1;gibs(l,'#b89aff');gibs(l,'#e8e8ff');SFX.fatal();}
-S.announce={txt:'FATALITY',t:0,col:'#e02020'};SFX.fatal();}
-if(t===300)endBattle(w);}
+S.announce={txt:t('fatality'),t:0,col:'#e02020'};SFX.fatal();}
+if(pt===300)endBattle(w);}
 function gibs(l,col){for(let i=0;i<22;i++)P(l.x+rnd(-8,8),l.y-rnd(5,60),rnd(-3.5,3.5),rnd(-6,-1),col,rnd(40,90),rnd(2,5));blood(l.x,l.y-30,20,2);}
 function battleUpd(){const b=S.battle;b.phaseT++;
 if(b.mode==='training'){
@@ -334,14 +336,14 @@ if(b.mode==='training'){
   S.freeze=0;
   return;
 }
-if(b.phase==='intro'){if(b.phaseT===90){S.announce={txt:'FIGHT!',t:0,col:'#e02020'};say('Fight!');}if(b.phaseT>120)b.phase='fight';updFs(0);return;}// 08.09: бойцы анимируются в интро (ввод заблокирован)
+if(b.phase==='intro'){if(b.phaseT===90){S.announce={txt:t('fight'),t:0,col:'#e02020'};say('Fight!');}if(b.phaseT>120)b.phase='fight';updFs(0);return;}// 08.09: бойцы анимируются в интро (ввод заблокирован)
 if(b.phase==='fatal'){fatalStep(b.winner,b.loser);updFs(0);return;}
 if(b.phase==='over'){updFs(0);if(b.phaseT>200)afterBattle();return;}
 if(S.freeze>0){for(const f of[b.p1,b.p2])f.bufferAtk();S.freeze--;return;}// 08.09: удалён мёртвый if(paused) — step уже не вызывает battleUpd на паузе; 25.10: нажатия в hitstop буферизуются
 if(b.p1.hp<25&&b.p1.hp>0&&S.FRAME%50===0)SFX.heart();if(b.p2.hp<25&&b.p2.hp>0&&S.FRAME%50===25)SFX.heart();// 30.09: сердцебиение при HP<25
 b.timer-=1/60;
 if(b.timer<11&&b.timer>0&&S.FRAME%60===0)SFX.tick();// 08.09: тик на последних секундах
-if(b.timer<=0){b.timer=0;b.phase='ko';b.phaseT=0;S.announce={txt:'\u041d\u0418\u0427\u042c\u042f',t:0,col:'#e8c040'};say('Draw');return;}
+if(b.timer<=0){b.timer=0;b.phase='ko';b.phaseT=0;S.announce={txt:t('draw'),t:0,col:'#e8c040'};say('Draw');return;}
 updFs(1);}
 function updFs(act){const b=S.battle;
 for(const f of[b.p1,b.p2])f.bufferAtk();// 25.10: буфер атак читается до update — нажатие не зависит от hitstop
@@ -350,15 +352,15 @@ if(f.ctrl.ai&&act&&b.phase!=='finish'&&b.mode!=='training')aiUpd(f,f.foe,b.aiLvl
 if(f.state!=='fatal'&&f.state!=='victim')f.update(S.FRAME,f.foe);else{f.st++;f.animT++;}
 f.updSuper();}
 if(b.phase==='fight'&&b.mode!=='training'){const dead=[b.p1,b.p2].filter(f=>f.hp<=0&&f.state!=='victim');
-if(dead.length>=2){b.phase='ko';b.phaseT=0;S.projs.length=0;for(const f of dead){f.defeated=1;f.state='down';f.st=0;f.vx=0;f.vy=0;f.y=FL+GR;}S.announce={txt:'НИЧЬЯ',t:0,col:'#e8c040'};say('Draw');}
+if(dead.length>=2){b.phase='ko';b.phaseT=0;S.projs.length=0;for(const f of dead){f.defeated=1;f.state='down';f.st=0;f.vx=0;f.vy=0;f.y=FL+GR;}S.announce={txt:t('draw'),t:0,col:'#e8c040'};say('Draw');}
 else if(dead.length===1)roundWon(dead[0].foe);}}
 function roundWon(w){const b=S.battle;w.wins++;S.projs.length=0;
 if(w.wins>=2){b.loser=w.foe;b.winner=w;b.phase='finish';b.phaseT=0;
 w.ctrl.clear();w.foe.ctrl.clear();
 w.foe.hp=0;w.foe.state='dizzy';w.foe.st=0;w.foe.vx=0;w.foe.vy=0;w.foe.y=FL+GR;w.foe.atk=null;w.foe.defeated=1;w.foe.netT=0;w.foe.frozen=0;
-b.fatalProg=0;b.fatalFace=w.foe.x<w.x?-1:1;S.announce={txt:'FINISH HIM!',t:0,col:'#e02020',pulse:1};say('Finish him');
+b.fatalProg=0;b.fatalFace=w.foe.x<w.x?-1:1;S.announce={txt:t('finishHim'),t:0,col:'#e02020',pulse:1};say('Finish him');
 const wx=w.x,wf=w.face;w.reset(wx,wf);w.hp=100;w.defeated=0;}
-else{b.phase='ko';b.phaseT=0;const fl=(w.damageTaken||0)===0;if(fl)SFX.coin();S.announce={txt:fl?'FLAWLESS VICTORY':'K.O.',t:0,col:fl?'#e8e0c0':'#e02020'};w.state='win';w.st=0;w.atk=null;w.foe.state='down';w.foe.st=0;w.foe.hp=0;w.foe.vx=0;w.foe.vy=0;w.foe.y=FL+GR;w.foe.defeated=1;w.foe.netT=0;w.foe.frozen=0;SFX.ko();say(fl?'Excellent. Flawless victory':'K O');}}
+else{b.phase='ko';b.phaseT=0;const fl=(w.damageTaken||0)===0;if(fl)SFX.coin();S.announce={txt:fl?t('flawless'):t('ko'),t:0,col:fl?'#e8e0c0':'#e02020'};w.state='win';w.st=0;w.atk=null;w.foe.state='down';w.foe.st=0;w.foe.hp=0;w.foe.vx=0;w.foe.vy=0;w.foe.y=FL+GR;w.foe.defeated=1;w.foe.netT=0;w.foe.frozen=0;SFX.ko();say(fl?'Excellent. Flawless victory':'K O');}}
 function fatalMapped(seq,face){return seq.split('').map(k=>k==='R'?(face>0?'R':'L'):k==='L'?(face>0?'L':'R'):k);}
 function fatalProgress(ctrl,seq,face){const b=ctrl.buf,now=b.length?b[b.length-1].t:0,n=seq.length;const scan=mapped=>{let best=0;for(let start=0;start<b.length;start++){if(now-b[start].t>FATAL_INPUT)continue;let k=0;while(k<n&&start+k<b.length){const got=b[start+k].k,want=mapped[k];if(got!==want&&!(k===n-1&&((want==='P'&&got==='K')||(want==='K'&&got==='P'))))break;k++;}if(k>best)best=k;}return best;};return Math.max(scan(fatalMapped(seq,face)),scan(fatalMapped(seq,-face)));}
 function finishUpd(){const b=S.battle;b.phaseT++;updFs(1);
@@ -379,9 +381,9 @@ else toLobby(S.lastSel?'rematch':'menu');}// 08.09: экран реванша
 function resumeArc(){SFX.coin();arcFight();}// 25.10: продолжение идёт через общий запуск аркады
 function resumeSavedArcade(){const run=loadArcRun();if(!run)return false;S.arcP1=run.c1;S.ladder=run.ladder.slice();S.lStep=run.step;S.arcDiff=run.diff??1;SFX.vsroar();arcFight();return true;}// 25.10: продолжение забега после перезагрузки
 /* ЭКРАНЫ: ВВОД */
-function menuItems(){let raw='';try{raw=localStorage[ARC_KEY]||'';}catch(e){}const key=raw+'|'+(isTouchUI()?1:0);if(menuCacheKey===key)return menuCache;const saved=!!loadArcRun(),items=[];if(saved)items.push({id:'resume',label:'ПРОДОЛЖИТЬ АРКАДУ'});items.push({id:'arcade',label:saved?'НОВАЯ АРКАДА':'АРКАДА'},{id:'cpu',label:'БОЙ ПРОТИВ CPU'},{id:'training',label:'ТРЕНИРОВКА'});if(!isTouchUI())items.push({id:'2p',label:'БОЙ НА ДВОИХ'});items.push({id:'settings',label:'НАСТРОЙКИ'},{id:'controls',label:'УПРАВЛЕНИЕ'},{id:'top',label:'ЗАЛ СЛАВЫ'});menuCacheKey=key;menuCache=items;return items;}// 25.10: сохранённый забег добавляет пункт продолжения + тренировка; 25.10: на touch 2P скрыт — второго набора управления нет
-function pauseItems(){return['ПРОДОЛЖИТЬ','ЗВУК: '+(AU.on?'ВКЛ':'ВЫКЛ'),'ГОЛОС ДИКТОРА: '+(AU.voice?'ВКЛ':'ВЫКЛ'),'ГРОМКОСТЬ: '+AU.vol+'%','В МЕНЮ'];}// 08.09: +громкость
-function settingsItems(){return['ЗВУК: '+(AU.on?'ВКЛ':'ВЫКЛ'),'ГОЛОС ДИКТОРА: '+(AU.voice?'ВКЛ':'ВЫКЛ'),'ГРОМКОСТЬ: '+AU.vol+'%','CRT-ФИЛЬТР: '+(OPT.crt?'ВКЛ':'ВЫКЛ'),'КРОВЬ: '+(OPT.blood?'ВКЛ':'ВЫКЛ'),'ТРЯСКА: '+(OPT.shake?'ВКЛ':'ВЫКЛ'),'МЕНЬШЕ ДВИЖЕНИЯ: '+(OPT.reduce?'ВКЛ':'ВЫКЛ'),'НАЗАД'];}
+function menuItems(){let raw='';try{raw=localStorage[ARC_KEY]||'';}catch(e){}const key=raw+'|'+(isTouchUI()?1:0)+'|'+getLang();if(menuCacheKey===key)return menuCache;const saved=!!loadArcRun(),items=[];if(saved)items.push({id:'resume',label:t('menuResume')});items.push({id:'arcade',label:saved?t('menuArcadeNew'):t('menuArcade')},{id:'cpu',label:t('menuCpu')},{id:'training',label:t('menuTraining')});if(!isTouchUI())items.push({id:'2p',label:t('menu2p')});items.push({id:'settings',label:t('menuSettings')},{id:'controls',label:t('menuControls')},{id:'top',label:t('menuTop')});menuCacheKey=key;menuCache=items;return items;}// 25.10: сохранённый забег добавляет пункт продолжения + тренировка; 25.10: на touch 2P скрыт — второго набора управления нет
+function pauseItems(){return[t('pauseResume'),t('sound',{v:AU.on?t('on'):t('off')}),t('voice',{v:AU.voice?t('on'):t('off')}),t('volume',{v:AU.vol}),t('toMenu')];}// 08.09: +громкость
+function settingsItems(){return[t('sound',{v:AU.on?t('on'):t('off')}),t('voice',{v:AU.voice?t('on'):t('off')}),t('volume',{v:AU.vol}),t('crt',{v:OPT.crt?t('on'):t('off')}),t('blood',{v:OPT.blood?t('on'):t('off')}),t('shake',{v:OPT.shake?t('on'):t('off')}),t('reduce',{v:OPT.reduce?t('on'):t('off')}),t('language',{v:getLang()==='en'?t('langEn'):t('langRu')}),t('back')];}
 function settingsChange(i,dir){
 if(i===0){AU.on=!AU.on;setVol();if(!AU.on){try{speechSynthesis.cancel();}catch(e){}}else SFX.menu();saveSet();}
 else if(i===1){AU.voice=!AU.voice;if(!AU.voice){try{speechSynthesis.cancel();}catch(e){}}saveSet();SFX.menu();}
@@ -389,7 +391,8 @@ else if(i===2){AU.vol=clamp(AU.vol+(dir<0?-10:10),0,100);setVol();saveSet();SFX.
 else if(i===3){OPT.crt=!OPT.crt;applyCrt();saveOpts();SFX.menu();}
 else if(i===4){OPT.blood=!OPT.blood;saveOpts();SFX.menu();}
 else if(i===5){OPT.shake=!OPT.shake;saveOpts();SFX.menu();}
-else if(i===6){OPT.reduce=!OPT.reduce;if(OPT.reduce){S.shake=0;S.flashS=0;}saveOpts();SFX.menu();}}
+else if(i===6){OPT.reduce=!OPT.reduce;if(OPT.reduce){S.shake=0;S.flashS=0;}saveOpts();SFX.menu();}
+else if(i===7){setLang(getLang()==='en'?'ru':'en');menuCacheKey='';redrawUiArt();syncTouchLang();SFX.menu();}}
 function onKey(k){
 if(S.GAME!=='fight'||S.paused)resetInput();// 25.10: клавиша меню/паузы не становится ударом после возврата в бой
 if(k==='KeyM'){AU.on=!AU.on;setVol();if(!AU.on){try{speechSynthesis.cancel();}catch(e){}}else SFX.menu();saveSet();return;}// 08.09: +сохранение настройки
@@ -449,23 +452,23 @@ function startSel(){const s=S.sel;
 const training=s.mode==='training';
 newBattle(s.c1,new Ctrl(KM1),training?DUMMY:s.c2,new Ctrl(KM2),training?DUMMY.arena:(s.ar<0?CH[s.c1].arena:s.ar));// 08.09: выбранная арена
 if(training){
-  const b=S.battle;b.mode='training';b.trainBlock=false;b.p2.ctrl.ai=true;b.p2.ctrl.ax={};b.p1.x=300;b.p1.face=1;b.p2.x=380;b.p2.face=-1;b.p1.rage=100;b.p2.rage=100;b.timer=99;b.phase='fight';b.phaseT=200;b.p1.ctrl.clear();b.p2.ctrl.clear();S.lastSel=null;S.announce={txt:'ТРЕНИРОВКА',t:0,col:'#e8c040'};S.GAME='fight';SFX.sel();return;
+  const b=S.battle;b.mode='training';b.trainBlock=false;b.p2.ctrl.ai=true;b.p2.ctrl.ax={};b.p1.x=300;b.p1.face=1;b.p2.x=380;b.p2.face=-1;b.p1.rage=100;b.p2.rage=100;b.timer=99;b.phase='fight';b.phaseT=200;b.p1.ctrl.clear();b.p2.ctrl.clear();S.lastSel=null;S.announce={txt:t('trainingTitle'),t:0,col:'#e8c040'};S.GAME='fight';SFX.sel();return;
 }
 S.battle.mode=s.mode==='cpu'?'cpu':'2p';
 if(s.mode==='cpu'){S.battle.p2.ctrl.ai=true;S.battle.aiLvl=[2,4,6][s.diff];}// 08.09: сложность CPU
 SFX.vsroar();S.lastSel={mode:s.mode,c1:s.c1,c2:s.c2,diff:s.diff,ar:s.ar};// 08.09: запомнить для реванша
 S.GAME='vs';S.vsT=0;}
-function resetTraining(){const b=S.battle;if(!b||b.mode!=='training')return;b.trainBlock=false;b.p1.reset(300,1);b.p2.reset(380,-1);b.p2.ctrl.ax={};b.p2.ctrl.poll(S.FRAME);b.p1.rage=100;b.p2.rage=100;b.phase='fight';b.phaseT=200;b.timer=99;S.freeze=0;S.paused=false;S.projs.length=0;S.fx.length=0;S.announce={txt:'СБРОС',t:0,col:'#c8a040'};}
+function resetTraining(){const b=S.battle;if(!b||b.mode!=='training')return;b.trainBlock=false;b.p1.reset(300,1);b.p2.reset(380,-1);b.p2.ctrl.ax={};b.p2.ctrl.poll(S.FRAME);b.p1.rage=100;b.p2.rage=100;b.phase='fight';b.phaseT=200;b.timer=99;S.freeze=0;S.paused=false;S.projs.length=0;S.fx.length=0;S.announce={txt:t('resetAnnounce'),t:0,col:'#c8a040'};}
 function toggleTrainingBlock(){const b=S.battle;if(!b||b.mode!=='training')return;b.trainBlock=!b.trainBlock;b.p2.ctrl.ax=b.trainBlock?{B:true}:{};b.p2.ctrl.poll(S.FRAME);if(b.trainBlock&&['idle','walk','crouch'].includes(b.p2.state)){b.p2.state='block';b.p2.st=0;}else if(!b.trainBlock&&b.p2.state==='block')b.p2.state='idle';SFX.menu();}
 function rematchStart(){newBattle(S.lastSel.c1,new Ctrl(KM1),S.lastSel.c2,new Ctrl(KM2),S.lastSel.ar<0?CH[S.lastSel.c1].arena:S.lastSel.ar);// 08.09: реванш теми же бойцами
 S.battle.mode=S.lastSel.mode==='cpu'?'cpu':'2p';
 if(S.lastSel.mode==='cpu'){S.battle.p2.ctrl.ai=true;S.battle.aiLvl=[2,4,6][S.lastSel.diff];}
 S.GAME='vs';S.vsT=0;SFX.vsroar();}
 function drawRematch(){bgFill();panel(102,70,220,116);// 08.09: экран реванша + статистика
-g.font='16px "Rubik Mono One","Russo One",sans-serif';g.fillStyle=UI_GOLD;g.textAlign='center';g.fillText('РЕВАНШ?',RW/2,100);
-g.font='9px "Russo One"';g.fillStyle='#e8e0c0';g.fillText(CH[S.lastSel.c1].name+'  VS  '+CH[S.lastSel.c2].name,RW/2,124);
-if(S.bstat){g.font='7px "Russo One"';g.fillStyle='#c8a040';g.fillText('УДАРЫ: '+S.bstat.h1+' — '+S.bstat.h2+' · УРОН: '+Math.round(S.bstat.d1)+' — '+Math.round(S.bstat.d2),RW/2,162);g.fillText('МАКС. КОМБО: '+S.bstat.c1+' — '+S.bstat.c2,RW/2,174);}
-uiHint(isTouchUI()?'P — ЕЩЁ БОЙ · B — МЕНЮ':'J — ЕЩЁ БОЙ · ESC — МЕНЮ',228,8);}// 08.09: статистика боя
+g.font='16px "Rubik Mono One","Russo One",sans-serif';g.fillStyle=UI_GOLD;g.textAlign='center';g.fillText(t('rematchTitle'),RW/2,100);
+g.font='9px "Russo One"';g.fillStyle='#e8e0c0';g.fillText(pickName(CH[S.lastSel.c1])+'  VS  '+pickName(CH[S.lastSel.c2]),RW/2,124);
+if(S.bstat){g.font='7px "Russo One"';g.fillStyle='#c8a040';g.fillText(t('rematchStats1',{a:S.bstat.h1,b:S.bstat.h2,c:Math.round(S.bstat.d1),d:Math.round(S.bstat.d2)}),RW/2,162);g.fillText(t('rematchStats2',{a:S.bstat.c1,b:S.bstat.c2}),RW/2,174);}
+uiHint(isTouchUI()?t('rematchHintTouch'):t('rematchHintKb'),228,8);}// 08.09: статистика боя
 function selKey(k){const s=S.sel;
 if(k==='Escape'){if(s.mode==='arcade'&&s.ph===2){s.ph=0;SFX.menu();return;}// 25.10: назад к выбору бойца
 if(s.mode==='cpu'&&s.ph===2){s.ph=1;SFX.menu();return;}// 08.09: назад из настроек
@@ -495,22 +498,22 @@ if(s.l1&&s.l2&&s.ph===0){s.ph=2;s.row=1;SFX.sel();}}// 08.09: 2p — сразу 
 function uiHint(text,y=228,size=7,col=UI_MUTED){g.font=size+'px "Russo One"';g.textAlign='center';g.fillStyle=col;g.globalAlpha=OPT.reduce?1:.8+.2*(.5+.5*Math.sin(S.FRAME*.08));g.fillText(text,RW/2,y);g.globalAlpha=1;}
 function bgFill(){uiArt.drawBase(g);}
 function drawControls(){bgFill();
-g.font='16px "Russo One"';g.fillStyle=UI_GOLD;g.textAlign='center';g.fillText('УПРАВЛЕНИЕ',RW/2,20);
+g.font='16px "Russo One"';g.fillStyle=UI_GOLD;g.textAlign='center';g.fillText(t('controlsTitle'),RW/2,20);
 panel(12,30,196,176);panel(216,30,196,176);
 g.fillStyle='rgba(200,160,64,.22)';g.fillRect(212,42,1,158);
-g.font='10px "Russo One"';g.fillStyle='#e8c040';g.textAlign='center';g.fillText('ИГРОК 1',110,46);g.fillText('ИГРОК 2',314,46);
+g.font='10px "Russo One"';g.fillStyle='#e8c040';g.textAlign='center';g.fillText(t('player1'),110,46);g.fillText(t('player2'),314,46);
 g.font='7px "Russo One"';g.fillStyle='#e8e0c0';g.textAlign='left';
-const L1=['A / D — ходьба','W — прыжок','S — присед','J — удар рукой','K — удар ногой','L — блок (удерживать)','S + J — апперкот','S + K — подсечка','назад + K — удар с разворота','бег + L — рывок-уклон','СПЕЦ2 — вторая комбинация'];// 30.09
-const L2=['СТРЕЛКИ — движение','СТРЕЛКА ВВЕРХ — прыжок','СТРЕЛКА ВНИЗ — присед','I — удар рукой','O — удар ногой','P — блок (удерживать)','ВНИЗ + I — апперкот','ВНИЗ + O — подсечка','назад + O — удар с разворота','бег + P — рывок-уклон','СПЕЦ2 — вторая комбинация'];// 30.09
+const L1=['ctlP1Walk','ctlP1Jump','ctlP1Crouch','ctlP1Punch','ctlP1Kick','ctlP1Block','ctlP1Upper','ctlP1Sweep','ctlP1Round','ctlP1Dash','ctlP1Spec2'].map(k=>t(k));// 30.09
+const L2=['ctlP2Move','ctlP2Jump','ctlP2Crouch','ctlP2Punch','ctlP2Kick','ctlP2Block','ctlP2Upper','ctlP2Sweep','ctlP2Round','ctlP2Dash','ctlP2Spec2'].map(k=>t(k));// 30.09
 L1.forEach((l,i)=>g.fillText(l,24,62+i*12));L2.forEach((l,i)=>g.fillText(l,228,62+i*12));
 g.font='7px "Russo One"';g.fillStyle=UI_ACCENT;g.textAlign='center';
-g.fillText('БРОСОК: P1 — J + K · P2 — I + O · ВНИЗ + БРОСОК — КОМАНДНЫЙ',RW/2,212);
-g.fillText('СПЕЦ — НАПРАВЛЕНИЯ + КНОПКА · СУПЕР — ВНИЗ, ВНИЗ + УДАР',RW/2,220);
-uiHint(isTouchUI()?'ФАТАЛИТИ — В ОКНЕ FINISH HIM · B — НАЗАД':'ФАТАЛИТИ — В ОКНЕ FINISH HIM · J / ESC — НАЗАД',228);}
+g.fillText(t('ctlThrow'),RW/2,212);
+g.fillText(t('ctlSpec'),RW/2,220);
+uiHint(isTouchUI()?t('controlsHintTouch'):t('controlsHintKb'),228);}
 function drawSelect(){const s=S.sel;bgFill();
-g.font='15px "Russo One"';g.fillStyle=UI_GOLD;g.textAlign='center';g.fillText('ВЫБОР БОЙЦА',RW/2,16);
+g.font='15px "Russo One"';g.fillStyle=UI_GOLD;g.textAlign='center';g.fillText(t('selectTitle'),RW/2,16);
 g.font='7px "Russo One"';g.fillStyle='#807850';
-const hdr=s.mode==='training'?'ВЫБЕРИ БОЙЦА ДЛЯ ТРЕНИРОВКИ':s.mode==='arcade'?(s.ph===2?'СЛОЖНОСТЬ АРКАДЫ':(loadArcRun()?'НОВАЯ АРКАДА ЗАМЕНИТ СОХРАНЁННУЮ':'ВЫБЕРИ БОЙЦА — '+ARC_TOTAL+' БОЁВ · БОСС В ФИНАЛЕ')):s.ph===2?'ПОДГОТОВКА К БОЮ':s.mode==='cpu'?(s.ph===0?'ВЫБЕРИ СВОЕГО БОЙЦА':'ВЫБЕРИ СОПЕРНИКА'):'P1: WASD + J · P2: СТРЕЛКИ + I';// 25.10: предупреждение о замене сохранения
+const hdr=s.mode==='training'?t('hdrTraining'):s.mode==='arcade'?(s.ph===2?t('hdrArcDiff'):(loadArcRun()?t('hdrArcNew'):t('hdrArc',{n:ARC_TOTAL}))):s.ph===2?t('hdrPrep'):s.mode==='cpu'?(s.ph===0?t('hdrOwn'):t('hdrOpponent')):t('hdr2p');// 25.10: предупреждение о замене сохранения
 g.fillText(hdr,RW/2,27);
 for(let i=0;i<CH.length;i++){const x=12+(i%5)*37,y=36+((i/5)|0)*46;
 g.fillStyle='#100d0a';g.fillRect(x,y,34,42);g.strokeStyle='#3a3128';g.lineWidth=1;g.strokeRect(x+.5,y+.5,33,41);
@@ -519,93 +522,93 @@ if(s.c1===i){g.strokeStyle='#e02020';g.lineWidth=2;g.strokeRect(x-1,y-1,36,44);}
 if((s.mode==='2p'||(s.mode==='cpu'&&s.ph===1))&&s.c2===i){g.strokeStyle='#3868c8';g.lineWidth=2;g.strokeRect(x+1,y+1,32,40);}}
 g.fillStyle='rgba(0,0,0,.55)';g.fillRect(8,176,184,24);g.fillStyle='rgba(200,160,64,.28)';g.fillRect(8,176,184,1);// 25.10: подписи выбора в отдельной плашке
 g.font='7px "Russo One"';g.textAlign='left';const lx=isTouchUI()?34:12;
-g.fillStyle='#e02020';g.fillText('P1: '+CH[s.c1].name,lx,187);
-if(s.mode==='training'){g.fillStyle=UI_MUTED;g.fillText('МАНЕКЕН: ПАССИВНЫЙ',lx,197);}
-else if(s.mode!=='arcade'){g.fillStyle=UI_BLUE;g.fillText((s.mode==='2p'?'P2':'CPU')+': '+CH[s.c2].name,lx,197);}
+g.fillStyle='#e02020';g.fillText('P1: '+pickName(CH[s.c1]),lx,187);
+if(s.mode==='training'){g.fillStyle=UI_MUTED;g.fillText(t('dummyPassive'),lx,197);}
+else if(s.mode!=='arcade'){g.fillStyle=UI_BLUE;g.fillText((s.mode==='2p'?'P2':'CPU')+': '+pickName(CH[s.c2]),lx,197);}
 g.fillStyle='rgba(200,160,64,.22)';g.fillRect(196,34,1,150);
 const cur=s.mode==='2p'?(s.last==='c2'?s.c2:s.c1):(s.mode==='cpu'?(s.ph===0?s.c1:s.c2):s.c1);const seqP2=s.mode==='2p'&&cur===s.c2,seqGeneric=s.mode==='cpu'&&s.ph===1;
 const d=CH[cur];
 panel(200,34,216,150);
 g.fillStyle=d.acc;g.fillRect(202,36,4,146);
-g.font='13px "Rubik Mono One","Russo One",sans-serif';g.fillStyle='#e8e0c0';g.textAlign='left';g.fillText(d.name,298,52);
-g.font='7px "Russo One"';g.fillStyle=d.acc;g.fillText(RANGED.includes(d.id)?'ДАЛЬНИЙ БОЙ':'БЛИЖНИЙ БОЙ',298,63);
+g.font='13px "Rubik Mono One","Russo One",sans-serif';g.fillStyle='#e8e0c0';g.textAlign='left';g.fillText(pickName(d),298,52);
+g.font='7px "Russo One"';g.fillStyle=d.acc;g.fillText(t(RANGED.includes(d.id)?'ranged':'melee'),298,63);
 if(s.ph!==2){
 drawFake(cur,242,176,1.35,-1);
 g.strokeStyle='rgba(200,160,64,.25)';g.lineWidth=1;g.beginPath();g.moveTo(290.5,74);g.lineTo(290.5,174);g.stroke();
 const st=statBars(d);// 08.09: характеристики бойца; 25.10: полоски нормированы по ростеру
 st.forEach((s2,i)=>{const sy=78+i*12;g.font='7px "Russo One"';g.fillStyle='#c8a040';g.textAlign='left';g.fillText(s2[2],298,sy);
 g.fillStyle='#2a0808';g.fillRect(338,sy-6,70,5);g.fillStyle=s2[0]>=7?'#e04020':(s2[0]>=6?'#e8c040':'#7a8a4a');g.fillRect(338,sy-6,Math.max(2,Math.min(70,s2[0]/s2[1]*70)),5);});
-g.font='7px "Russo One"';g.fillStyle='#e8c040';g.fillText('СПЕЦ: '+d.specN,298,116);
+g.font='7px "Russo One"';g.fillStyle='#e8c040';g.fillText(t('specLine',{name:pickField(d,'specN')}),298,116);
 g.fillText('['+seqTxt(d.spec,seqP2,1,seqGeneric)+']',298,125);
-g.fillStyle='#c8a040';g.fillText('СПЕЦ2: '+d.spec2N,298,136);// 08.09: второй спецприём
+g.fillStyle='#c8a040';g.fillText(t('spec2Line',{name:pickField(d,'spec2N')}),298,136);// 08.09: второй спецприём
 g.fillText('['+seqTxt(d.spec2,seqP2,1,seqGeneric)+']',298,145);
-g.fillStyle='#e8c040';g.fillText('СУПЕР: '+d.sup,298,157);
-g.fillStyle='#807850';g.fillText('ФАТАЛИТИ: СЕКРЕТ',298,169);
+g.fillStyle='#e8c040';g.fillText(t('superLine',{name:pickField(d,'sup')}),298,157);
+g.fillStyle='#807850';g.fillText(t('fatalitySecret'),298,169);
 }else{// 25.10: настройка боя — отдельная карточка, без наложения на превью
 panel(206,80,204,96);drawPort(d,240,100,.8);
 g.fillStyle='rgba(200,160,64,.28)';g.fillRect(258,80,1,96);
-g.font='8px "Russo One"';g.fillStyle='#e8c040';g.textAlign='center';g.fillText(s.mode==='arcade'?'СЛОЖНОСТЬ АРКАДЫ':'НАСТРОЙКА БОЯ',333,94);
-if(s.mode==='cpu'||s.mode==='arcade'){if(s.row===0){g.fillStyle='rgba(224,32,32,.10)';g.fillRect(264,107,140,16);}g.fillStyle=s.row===0?(blink()?'#fff':'#e02020'):'#c8a040';g.fillText('СЛОЖНОСТЬ: '+AI_DIFF_NAMES[s.diff],334,120);}
+g.font='8px "Russo One"';g.fillStyle='#e8c040';g.textAlign='center';g.fillText(t(s.mode==='arcade'?'hdrArcDiff':'fightSetup'),333,94);
+if(s.mode==='cpu'||s.mode==='arcade'){if(s.row===0){g.fillStyle='rgba(224,32,32,.10)';g.fillRect(264,107,140,16);}g.fillStyle=s.row===0?(blink()?'#fff':'#e02020'):'#c8a040';g.fillText(t('difficulty',{name:aiDiffName(s.diff)}),334,120);}
 if(s.mode!=='arcade'&&s.row===1){g.fillStyle='rgba(224,32,32,.10)';g.fillRect(264,s.mode==='cpu'?125:115,140,16);}
-if(s.mode==='arcade'){g.fillStyle='#807850';g.fillText('СЕРИЯ: '+ARC_TOTAL+' БОЙЦОВ + ФИНАЛЬНЫЙ БОСС',334,138);}
-else{g.fillStyle=s.row===1?(blink()?'#fff':'#e02020'):'#c8a040';g.fillText('АРЕНА: '+(s.ar<0?'АРЕНА БОЙЦА':AR[s.ar].n),334,s.mode==='cpu'?138:128);}
-g.font='7px "Russo One"';g.fillStyle='#807850';g.fillText(s.mode==='arcade'?(isTouchUI()?'B — НАЗАД · D-PAD — СЛОЖНОСТЬ':'A/D — СЛОЖНОСТЬ · ESC — НАЗАД'):(isTouchUI()?'D-PAD — СТРОКА/ЗНАЧЕНИЕ':'W/S — СТРОКА · A/D — ИЗМЕНИТЬ'),333,156);g.fillText(isTouchUI()?'P — СТАРТ':'J — СТАРТ',333,166);}
-uiHint(isTouchUI()?'P — ПОДТВЕРДИТЬ · B — НАЗАД':'J — ПОДТВЕРДИТЬ · ESC — НАЗАД',228);}
+if(s.mode==='arcade'){g.fillStyle='#807850';g.fillText(t('series',{n:ARC_TOTAL}),334,138);}
+else{g.fillStyle=s.row===1?(blink()?'#fff':'#e02020'):'#c8a040';g.fillText(t('arenaLine',{name:s.ar<0?t('arenaFighter'):pickArena(AR[s.ar])}),334,s.mode==='cpu'?138:128);}
+g.font='7px "Russo One"';g.fillStyle='#807850';g.fillText(s.mode==='arcade'?(isTouchUI()?t('selHintArcTouch'):t('selHintArcKb')):(isTouchUI()?t('selHintSetupTouch'):t('selHintSetupKb')),333,156);g.fillText(isTouchUI()?t('startTouch'):t('startKb'),333,166);}
+uiHint(isTouchUI()?t('confirmTouch'):t('confirmKb'),228);}
 function drawVS(){bgFill();
 g.fillStyle='#2a0c0c';g.beginPath();g.moveTo(0,0);g.lineTo(RW*.62,0);g.lineTo(RW*.38,RH);g.lineTo(0,RH);g.fill();// 08.09: диагональный сплит — сторона P1
 g.fillStyle='#0c1626';g.beginPath();g.moveTo(RW*.62,0);g.lineTo(RW,0);g.lineTo(RW,RH);g.lineTo(RW*.38,RH);g.fill();// сторона P2
 if(S.battle.mode==='arcade'){const total=arcTotal(),boss=S.lStep>=S.ladder.length;panel(152,10,120,16);g.font='8px "Russo One"';g.textAlign='center';
 g.fillStyle=boss?(blink()?'#e02020':'#e8c040'):'#e8c040';
-g.fillText(boss?'ФИНАЛЬНЫЙ БОСС':'СТУПЕНЬ '+(S.lStep+1)+' ИЗ '+total,RW/2,21);}// 25.10: отдельный финальный босс
+g.fillText(boss?t('finalBoss'):t('stage',{i:S.lStep+1,n:total}),RW/2,21);}// 25.10: отдельный финальный босс
 panel(10,30,150,120);panel(RW-160,30,150,120);
 drawFake(S.battle.p1.def,85,132,1.25,1);drawFake(S.battle.p2.def,RW-85,132,S.battle.p2.def.boss?1:1.25,-1);// 25.10: босс и высокие бойцы вписываются в панель
 g.fillStyle='rgba(0,0,0,.55)';g.fillRect(12,136,146,12);g.fillRect(RW-158,136,146,12);// 25.10: плашки имён больше не ложатся на ноги
 g.fillStyle=S.battle.p1.def.acc;g.fillRect(12,136,146,1);g.fillStyle=S.battle.p2.def.acc;g.fillRect(RW-158,136,146,1);
 g.font='10px "Russo One"';g.textAlign='center';
-g.fillStyle='#e02020';g.fillText(S.battle.p1.def.name,85,145);
-g.fillStyle=UI_BLUE;g.fillText(S.battle.p2.def.name+(S.battle.p2.ctrl.ai?' [CPU]':''),RW-85,145);
-if(S.battle.mode==='cpu'&&S.lastSel){g.font='7px "Russo One"';g.fillStyle='#c8a040';g.textAlign='center';g.fillText('СЛОЖНОСТЬ: '+AI_DIFF_NAMES[S.lastSel.diff],RW/2,190);}// 08.09: арена уже есть в отдельной плашке, здесь только сложность
-if(S.battle.mode==='arcade'){g.font='7px "Russo One"';g.fillStyle='#c8a040';g.textAlign='center';g.fillText('СЛОЖНОСТЬ: '+AI_DIFF_NAMES[S.arcDiff],RW/2,190);}// 25.10: сложность видна перед каждым боем аркады
+g.fillStyle='#e02020';g.fillText(pickName(S.battle.p1.def),85,145);
+g.fillStyle=UI_BLUE;g.fillText(pickName(S.battle.p2.def)+(S.battle.p2.ctrl.ai?' [CPU]':''),RW-85,145);
+if(S.battle.mode==='cpu'&&S.lastSel){g.font='7px "Russo One"';g.fillStyle='#c8a040';g.textAlign='center';g.fillText(t('difficulty',{name:aiDiffName(S.lastSel.diff)}),RW/2,190);}// 08.09: арена уже есть в отдельной плашке, здесь только сложность
+if(S.battle.mode==='arcade'){g.font='7px "Russo One"';g.fillStyle='#c8a040';g.textAlign='center';g.fillText(t('difficulty',{name:aiDiffName(S.arcDiff)}),RW/2,190);}// 25.10: сложность видна перед каждым боем аркады
 g.font='40px "Russo One"';g.fillStyle='#000';g.fillText('VS',RW/2+3,103);g.fillStyle='#e02020';g.fillText('VS',RW/2,100);
 panel(132,158,160,18);g.font='8px "Russo One"';g.fillStyle='#e8c040';g.textAlign='center';
-g.fillText('АРЕНА: '+AR[S.battle.arena].n,RW/2,170);
-if(S.vsEscT>0){uiHint(isTouchUI()?'ЕЩЁ РАЗ B — ПОКИНУТЬ ТУРНИР':'ЕЩЁ РАЗ ESC — ПОКИНУТЬ ТУРНИР',202,8,UI_RED);}else if(S.vsT>50){uiHint(isTouchUI()?'P — НАЧАТЬ БОЙ':'J — НАЧАТЬ БОЙ',228,9,UI_TEXT);}}// 08.09: подтверждение выхода
-function arcEnding(){const d=CH[S.arcP1]||CH[0];const e=ENDINGS.find((item)=>item.id===d.id);return {fighter:d,ending:e||{title:'ТУРНИР ЗАВЕРШЁН',lines:['Арена опустела.','Победитель уходит в тишину.'],col:'#e8c040'}};}
+g.fillText(t('arenaLine',{name:pickArena(AR[S.battle.arena])}),RW/2,170);
+if(S.vsEscT>0){uiHint(isTouchUI()?t('vsQuitTouch'):t('vsQuitKb'),202,8,UI_RED);}else if(S.vsT>50){uiHint(isTouchUI()?t('vsStartTouch'):t('vsStartKb'),228,9,UI_TEXT);}}// 08.09: подтверждение выхода
+function arcEnding(){const d=CH[S.arcP1]||CH[0];const e=ENDINGS.find((item)=>item.id===d.id);return {fighter:d,ending:e||{title:t('endingDefaultTitle'),lines:[t('endingDefault1'),t('endingDefault2')],col:'#e8c040'}};}
 function drawEnd(){bgFill();
-panel(102,12,220,28);g.font='10px "Russo One"';g.fillStyle='#e8c040';g.textAlign='center';g.fillText('ПОБЕДИТЕЛЬ ТУРНИРА',RW/2,30);
-const {fighter:d,ending:e}=arcEnding();
+panel(102,12,220,28);g.font='10px "Russo One"';g.fillStyle='#e8c040';g.textAlign='center';g.fillText(t('endingWinner'),RW/2,30);
+const {fighter:d,ending:e}=arcEnding();const ee=pickEnding(e);
 const halo=g.createRadialGradient(RW/2,100,8,RW/2,100,68);halo.addColorStop(0,e.col);halo.addColorStop(.55,e.col);halo.addColorStop(1,'rgba(0,0,0,0)');g.save();g.globalAlpha=.12;g.fillStyle=halo;g.fillRect(RW/2-72,28,144,144);g.restore();
 drawPort(d,RW/2,94,2.1);
-g.font='16px "Russo One"';g.fillStyle='#e8e0c0';g.fillText(d.name,RW/2,146);
-g.font='9px "Russo One"';g.fillStyle=e.col;g.fillText(e.title,RW/2,166);
-g.font='7px "Russo One"';g.fillStyle='#c8a040';const lines=(e.lines||[]).filter(l=>typeof l==='string'&&l.trim()).slice(0,2);for(let i=0;i<lines.length;i++)g.fillText(lines[i],RW/2,182+i*12);
-g.font='7px "Russo One"';g.fillStyle='#807850';g.fillText('КАЙЗЕР-ПРАЙМ ПОВЕРЖЕН',RW/2,212);
-uiHint(isTouchUI()?'P — В МЕНЮ':'J — В МЕНЮ',228,8);}
+g.font='16px "Russo One"';g.fillStyle='#e8e0c0';g.fillText(pickName(d),RW/2,146);
+g.font='9px "Russo One"';g.fillStyle=e.col;g.fillText(ee.title,RW/2,166);
+g.font='7px "Russo One"';g.fillStyle='#c8a040';const lines=(ee.lines||[]).filter(l=>typeof l==='string'&&l.trim()).slice(0,2);for(let i=0;i<lines.length;i++)g.fillText(lines[i],RW/2,182+i*12);
+g.font='7px "Russo One"';g.fillStyle='#807850';g.fillText(t('endingBossDown',{name:pickName(BOSS)}),RW/2,212);
+uiHint(isTouchUI()?t('endingToMenuTouch'):t('endingToMenuKb'),228,8);}
 function drawTop(){bgFill();// 08.09: зал славы — топ-5 аркады
-g.font='15px "Russo One"';g.fillStyle=UI_GOLD;g.textAlign='center';g.fillText('ЗАЛ СЛАВЫ',RW/2,24);
+g.font='15px "Russo One"';g.fillStyle=UI_GOLD;g.textAlign='center';g.fillText(t('menuTop'),RW/2,24);
 panel(102,40,220,170);
 const tp=TOP();
-if(!tp.length){g.font='8px "Russo One"';g.fillStyle='#807850';g.fillText('РЕКОРДОВ ПОКА НЕТ',RW/2,120);g.fillText('ПРОЙДИ АРКАДУ — ИМЯ ЗДЕСЬ',RW/2,134);}
-else tp.forEach((e,i)=>{const y=66+i*28;g.textAlign='left';g.font='9px "Russo One"';g.fillStyle=i===0?(blink()?'#e04020':'#e8c040'):'#e8e0c0';g.fillText((i+1)+'.',128,y);g.fillStyle=i===0?'#e8c040':'#e8e0c0';g.fillText(CH[e.id].name,152,y);g.textAlign='right';g.fillStyle='#c8a040';g.fillText(e.step+' / '+ARC_TOTAL,300,y);if(e.date){g.font='7px "Russo One"';g.fillStyle='#807850';g.fillText(e.date.slice(8,10)+'.'+e.date.slice(5,7)+'.'+e.date.slice(2,4),300,y+9);}});
-uiHint(isTouchUI()?'P / B — НАЗАД':'J / ESC — НАЗАД',228,8);}
+if(!tp.length){g.font='8px "Russo One"';g.fillStyle='#807850';g.fillText(t('topEmpty1'),RW/2,120);g.fillText(t('topEmpty2'),RW/2,134);}
+else tp.forEach((e,i)=>{const y=66+i*28;g.textAlign='left';g.font='9px "Russo One"';g.fillStyle=i===0?(blink()?'#e04020':'#e8c040'):'#e8e0c0';g.fillText((i+1)+'.',128,y);g.fillStyle=i===0?'#e8c040':'#e8e0c0';g.fillText(pickName(CH[e.id]),152,y);g.textAlign='right';g.fillStyle='#c8a040';g.fillText(e.step+' / '+ARC_TOTAL,300,y);if(e.date){g.font='7px "Russo One"';g.fillStyle='#807850';g.fillText(e.date.slice(8,10)+'.'+e.date.slice(5,7)+'.'+e.date.slice(2,4),300,y+9);}});
+uiHint(isTouchUI()?t('topBackTouch'):t('topBackKb'),228,8);}
 function drawOver(){bgFill();
-g.font='28px "Rubik Mono One","Russo One",sans-serif';g.textAlign='center';g.fillStyle='#000';g.fillText('ИГРА ОКОНЧЕНА',RW/2+2,112);g.fillStyle='#e02020';g.fillText('ИГРА ОКОНЧЕНА',RW/2,110);
-g.font='9px "Russo One"';g.fillStyle='#e8e0c0';g.fillText('Турнир не прощает слабости.',RW/2,140);
-uiHint(isTouchUI()?'P — В МЕНЮ':'J — В МЕНЮ',228,8);}
+g.font='28px "Rubik Mono One","Russo One",sans-serif';g.textAlign='center';g.fillStyle='#000';g.fillText(t('gameOverTitle'),RW/2+2,112);g.fillStyle='#e02020';g.fillText(t('gameOverTitle'),RW/2,110);
+g.font='9px "Russo One"';g.fillStyle='#e8e0c0';g.fillText(t('gameOverLine'),RW/2,140);
+uiHint(isTouchUI()?t('endingToMenuTouch'):t('endingToMenuKb'),228,8);}
 function drawCont(){bgFill();
-bigText('ПРОДОЛЖИТЬ?',84,'#e8c040',1.1);
+bigText(t('continueTitle'),84,'#e8c040',1.1);
 const n=Math.max(0,Math.ceil(S.contT/60));const sc=1+.15*Math.sin(S.FRAME*.3);
 g.save();g.translate(RW/2,156);g.scale(sc,sc);g.font='46px "Russo One"';g.textAlign='center';
 g.fillStyle='#000';g.fillText(''+n,3,3);g.fillStyle='#e02020';g.fillText(''+n,0,0);g.restore();
-uiHint(isTouchUI()?'P — ДА · B — В МЕНЮ':'J — ДА · ESC — В МЕНЮ',228,10,UI_TEXT);}
+uiHint(isTouchUI()?t('continueHintTouch'):t('continueHintKb'),228,10,UI_TEXT);}
 const SK=['....SSSSSSSS....','..SSSSSSSSSSSS..','.SSSSSSSSSSSSSS.','.SSSSSSSSSSSSSS.','SSSSSSSSSSSSSSS','SSSSSSSSSSSSSSSS','SSSSSSSSSSSSSSSS','SSEESSSSSSEESSSS','SSEESSSSSSEESSSS','SSSSSSSSSSSSSSSS','.SSSSSDDDSSSSSS.','..SSDDDDDDDSS...','...TDTDTDTDT....','....SSSSSSSS....'];
 function _drawSkull(cx,cy,px){const w=SK[0].length,h=SK.length,ox=cx-w*px/2,oy=cy-h*px/2;// 25.10: старый пиксельный череп оставлен как справка; титул рисует ui-art
 for(let r=0;r<h;r++)for(let c=0;c<w;c++){const ch=SK[r][c];if(ch==='.')continue;g.fillStyle=ch==='S'?'#d8d0c0':ch==='D'?'#a89c88':'#c8c0b0';g.fillRect(ox+c*px,oy+r*px,px,px);}
 g.fillStyle='rgba(224,32,32,'+(.45+.45*Math.sin(S.FRAME*.08))+')';g.fillRect(ox+2*px,oy+7*px,2*px,2*px);g.fillRect(ox+10*px,oy+7*px,2*px,2*px);}
 function drawTitle(){uiArt.drawTitleBackground(g,S.titleT,OPT.reduce);uiArt.drawLogo(g,S.titleT,OPT.reduce);
-try{const tp=TOP();if(tp.length){g.font='8px "Russo One"';g.fillStyle=UI_ACCENT;g.textAlign='center';g.fillText('РЕКОРД: '+CH[tp[0].id].name+' — '+tp[0].step+' / '+ARC_TOTAL,RW/2,198);}else{g.font='7px "Russo One"';g.fillStyle=UI_MUTED;g.textAlign='center';g.fillText(CH.length+' БОЙЦОВ · '+AR.length+' АРЕН · ОДИН ПОБЕДИТЕЛЬ',RW/2,198);}}catch(e){}// 08.09: лучший результат зала славы на титуле; 25.10: числа из данных
+try{const tp=TOP();if(tp.length){g.font='8px "Russo One"';g.fillStyle=UI_ACCENT;g.textAlign='center';g.fillText(t('titleRecord',{name:pickName(CH[tp[0].id]),step:tp[0].step,total:ARC_TOTAL}),RW/2,198);}else{g.font='7px "Russo One"';g.fillStyle=UI_MUTED;g.textAlign='center';g.fillText(t('titleStats',{fighters:CH.length,arenas:AR.length}),RW/2,198);}}catch(e){}// 08.09: лучший результат зала славы на титуле; 25.10: числа из данных
 g.fillStyle='rgba(200,160,64,.22)';g.fillRect(RW/2-58,207,116,1);
-uiHint(isTouchUI()?'КОСНИСЬ ЭКРАНА':'НАЖМИ ЛЮБУЮ КЛАВИШУ',228,11,UI_TEXT);}
+uiHint(isTouchUI()?t('titleTapTouch'):t('titleTapKb'),228,11,UI_TEXT);}
 function drawMenu(){uiArt.drawMenuBackground(g,S.FRAME,OPT.reduce);uiArt.drawCompact(g);
 panel(20,54,208,160);panel(244,54,160,160);
 const items=menuItems();S.menuIdx=clamp(S.menuIdx,0,items.length-1);
@@ -630,26 +633,26 @@ const si=S.FRAME/300%CH.length|0,d=CH[si];
 g.save();g.globalCompositeOperation='lighter';g.globalAlpha=.11;const pg=g.createRadialGradient(324,126,4,324,126,58);pg.addColorStop(0,d.acc);pg.addColorStop(.5,d.acc);pg.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=pg;g.fillRect(266,68,116,116);g.restore();
 g.fillStyle='rgba(0,0,0,.45)';g.beginPath();g.ellipse(324,179,34,5,0,0,7);g.fill();
 g.fillStyle=d.acc;g.fillRect(246,56,2,156);
-g.font='7px "Russo One"';g.fillStyle=UI_MUTED;g.textAlign='center';g.fillText('ПРЕТЕНДЕНТ '+(si+1)+' / '+CH.length,324,68);
+g.font='7px "Russo One"';g.fillStyle=UI_MUTED;g.textAlign='center';g.fillText(t('menuContender',{i:si+1,n:CH.length}),324,68);
 drawFake(si,324,179,1.08,-1);
 g.fillStyle='rgba(0,0,0,.72)';g.fillRect(248,181,152,24);g.fillStyle=d.acc;g.fillRect(248,181,152,1);
-g.font='9px "Russo One"';g.fillStyle='#f0e8d0';g.textAlign='center';g.fillText(d.name,324,192);
-g.font='7px "Russo One"';g.fillStyle=d.acc;g.fillText(RANGED.includes(d.id)?'ДАЛЬНИЙ БОЙ':'БЛИЖНИЙ БОЙ',324,201);
-uiHint(isTouchUI()?'D-PAD — ВЫБОР · P — ПОДТВЕРДИТЬ':'W/S — ВЫБОР · J — ПОДТВЕРДИТЬ · M — ЗВУК: '+(AU.on?'ВКЛ':'ВЫКЛ'),228,8);}
-function settingsIcon(kind,x,y,on){g.save();g.translate(x,y);const c=on?'#f0e8d0':'#c8a040';g.fillStyle=c;g.strokeStyle=c;g.lineWidth=1;if(kind==='sound'){g.fillRect(0,3,2,4);g.beginPath();g.moveTo(2,5);g.lineTo(5,2);g.lineTo(5,8);g.closePath();g.fill();g.beginPath();g.arc(6,5,2,-.8,.8);g.stroke();}else if(kind==='voice'){g.fillRect(2,0,4,5);g.fillRect(3,5,2,2);g.fillRect(1,7,6,1);}else if(kind==='volume'){for(let i=0;i<4;i++)g.fillRect(i*2,7-i*2,1,2+i*2);}else if(kind==='crt'){g.strokeRect(0,1,8,6);g.fillRect(1,2,6,1);g.fillRect(1,4,6,1);g.fillRect(1,6,6,1);}else if(kind==='blood'){g.beginPath();g.moveTo(4,0);g.lineTo(7,5);g.quadraticCurveTo(4,9,1,5);g.closePath();g.fill();}else if(kind==='shake'){g.fillRect(0,3,8,1);g.fillRect(0,5,8,1);g.fillRect(0,3,2,3);g.fillRect(6,3,2,3);}else if(kind==='motion'){g.beginPath();g.ellipse(4,4,4,2,0,0,7);g.stroke();g.fillRect(3,3,2,2);}else{g.fillRect(1,3,5,1);g.beginPath();g.moveTo(6,1);g.lineTo(8,4);g.lineTo(6,7);g.fill();}g.restore();}
+g.font='9px "Russo One"';g.fillStyle='#f0e8d0';g.textAlign='center';g.fillText(pickName(d),324,192);
+g.font='7px "Russo One"';g.fillStyle=d.acc;g.fillText(t(RANGED.includes(d.id)?'ranged':'melee'),324,201);
+uiHint(isTouchUI()?t('menuHintTouch'):t('menuHintKb',{v:AU.on?t('on'):t('off')}),228,8);}
+function settingsIcon(kind,x,y,on){g.save();g.translate(x,y);const c=on?'#f0e8d0':'#c8a040';g.fillStyle=c;g.strokeStyle=c;g.lineWidth=1;if(kind==='sound'){g.fillRect(0,3,2,4);g.beginPath();g.moveTo(2,5);g.lineTo(5,2);g.lineTo(5,8);g.closePath();g.fill();g.beginPath();g.arc(6,5,2,-.8,.8);g.stroke();}else if(kind==='voice'){g.fillRect(2,0,4,5);g.fillRect(3,5,2,2);g.fillRect(1,7,6,1);}else if(kind==='volume'){for(let i=0;i<4;i++)g.fillRect(i*2,7-i*2,1,2+i*2);}else if(kind==='crt'){g.strokeRect(0,1,8,6);g.fillRect(1,2,6,1);g.fillRect(1,4,6,1);g.fillRect(1,6,6,1);}else if(kind==='blood'){g.beginPath();g.moveTo(4,0);g.lineTo(7,5);g.quadraticCurveTo(4,9,1,5);g.closePath();g.fill();}else if(kind==='shake'){g.fillRect(0,3,8,1);g.fillRect(0,5,8,1);g.fillRect(0,3,2,3);g.fillRect(6,3,2,3);}else if(kind==='motion'){g.beginPath();g.ellipse(4,4,4,2,0,0,7);g.stroke();g.fillRect(3,3,2,2);}else if(kind==='lang'){g.beginPath();g.arc(4,4,3.5,0,7);g.stroke();g.fillRect(1,3.5,6,1);g.fillRect(3.5,1,1,6);}else{g.fillRect(1,3,5,1);g.beginPath();g.moveTo(6,1);g.lineTo(8,4);g.lineTo(6,7);g.fill();}g.restore();}
 function drawSettings(){bgFill();
-g.font='16px "Russo One"';g.textAlign='center';g.fillStyle=UI_GOLD;g.fillText('НАСТРОЙКИ',RW/2,24);
+g.font='16px "Russo One"';g.textAlign='center';g.fillStyle=UI_GOLD;g.fillText(t('settingsTitle'),RW/2,24);
 panel(30,50,RW-60,158);
 g.fillStyle='rgba(200,160,64,.16)';g.fillRect(52,110,RW-104,1);g.fillRect(52,174,RW-104,1);// 25.10: звук и экран разделены
-const items=settingsItems(),kinds=['sound','voice','volume','crt','blood','shake','motion','back'];const y0=70,step=16;
+const items=settingsItems(),kinds=['sound','voice','volume','crt','blood','shake','motion','lang','back'];const y0=70,step=16;
 items.forEach((it,i)=>{const y=y0+i*step,on=i===S.settingsIdx;
 if(on){g.fillStyle='rgba(224,32,32,.08)';g.fillRect(64,y-12,RW-128,15);frame(64,y-12,RW-128,15,'button');g.fillStyle='rgba(54,8,6,.50)';g.fillRect(64,y-12,RW-128,15);}
 settingsIcon(kinds[i],69,y-8,on);
 g.font=on?'9px "Russo One"':'8px "Russo One"';
 g.fillStyle=on?'#fff':'#c8a040';g.textAlign='center';g.fillText((on?'> ':'')+it,RW/2,y);});
-uiHint(isTouchUI()?'D-PAD — ВЫБОР/ИЗМЕНИТЬ · P — ПЕРЕКЛЮЧИТЬ · B — НАЗАД':'W/S — ВЫБОР · A/D — ИЗМЕНИТЬ · J — ПЕРЕКЛЮЧИТЬ · ESC — НАЗАД',228);}
+uiHint(isTouchUI()?t('settingsHintTouch'):t('settingsHintKb'),228);}
 function drawPause(){g.fillStyle='rgba(0,0,0,.72)';g.fillRect(0,0,RW,RH);panel(10,44,RW-20,170);// 25.10: три карточки — меню, P1 и P2 — без наезда текста на края
-g.font='13px "Russo One"';g.fillStyle=UI_GOLD;g.textAlign='center';g.fillText('ПАУЗА',RW/2,60);
+g.font='13px "Russo One"';g.fillStyle=UI_GOLD;g.textAlign='center';g.fillText(t('pauseTitle'),RW/2,60);
 g.fillStyle='rgba(200,160,64,.38)';g.fillRect(24,68,RW-48,1);
 g.fillStyle='rgba(0,0,0,.28)';g.fillRect(20,74,120,126);g.fillRect(146,74,126,126);g.fillRect(278,74,126,126);
 g.fillStyle='rgba(200,160,64,.24)';g.fillRect(20,74,120,1);g.fillRect(146,74,126,1);g.fillRect(278,74,126,1);
@@ -657,29 +660,29 @@ pauseItems().forEach((it,i)=>{const y=92+i*17,on=i===S.pauseIdx;
 if(on){g.fillStyle='rgba(224,32,32,.10)';g.fillRect(24,y-11,112,15);}
 g.font=on?'8px "Russo One"':'7px "Russo One"';g.fillStyle=on?'#fff':'#c8a040';g.textAlign='center';g.fillText(it,80,y);});
 const ab=(f,x)=>{const d=f.def,p2=f===S.battle.p2;
-g.font='8px "Russo One"';g.fillStyle=d.acc;g.textAlign='center';g.fillText(d.name,x,88);
+g.font='8px "Russo One"';g.fillStyle=d.acc;g.textAlign='center';g.fillText(pickName(d),x,88);
 g.fillStyle='rgba(200,160,64,.22)';g.fillRect(x-56,92,112,1);
 if(S.battle.mode==='training'&&p2){
- g.font='8px "Russo One"';g.fillStyle='#e8e0c0';g.fillText('ПАССИВНЫЙ',x,110);
- g.font='7px "Russo One"';g.fillStyle='#807850';g.fillText('НЕ АТАКУЕТ',x,124);
- g.fillStyle='#c8a040';g.fillText(isTouchUI()?'B — БЛОК':'T — БЛОК',x,140);
- g.fillText(isTouchUI()?'Ⅱ — ПРИЁМЫ':'R — СБРОС',x,154);
+ g.font='8px "Russo One"';g.fillStyle='#e8e0c0';g.fillText(t('trainingPassive'),x,110);
+ g.font='7px "Russo One"';g.fillStyle='#807850';g.fillText(t('trainingNoAttack'),x,124);
+ g.fillStyle='#c8a040';g.fillText(isTouchUI()?t('pauseBlockTouch'):t('pauseBlockKb'),x,140);
+ g.fillText(isTouchUI()?t('pauseMovesTouch'):t('pauseResetKb'),x,154);
  return;
 }
-g.font='7px "Russo One"';g.fillStyle='#e8e0c0';g.fillText('СПЕЦ: '+d.specN,x,104);
+g.font='7px "Russo One"';g.fillStyle='#e8e0c0';g.fillText(t('specLine',{name:pickField(d,'specN')}),x,104);
 g.fillStyle='#c8a040';g.fillText('['+seqTxt(d.spec,p2,f.face)+']',x,113);
-g.fillStyle='#e8e0c0';g.fillText('СПЕЦ2: '+d.spec2N,x,122);// 08.09: СПЕЦ2 добавлен в панель способностей
+g.fillStyle='#e8e0c0';g.fillText(t('spec2Line',{name:pickField(d,'spec2N')}),x,122);// 08.09: СПЕЦ2 добавлен в панель способностей
 g.fillStyle='#c8a040';g.fillText('['+seqTxt(d.spec2,p2,f.face)+']',x,131);
-g.fillStyle='#e8e0c0';g.fillText('СУПЕР: '+d.sup,x,141);
-g.fillStyle='#c8a040';g.fillText('['+seqTxt('DDP',p2,f.face)+'] при ярости 100',x,150);
-g.font='6px "Russo One"';g.fillStyle='#e8e0c0';g.fillText('ФАТАЛИТИ: '+(d.fatN||'—'),x,161);
+g.fillStyle='#e8e0c0';g.fillText(t('superLine',{name:pickField(d,'sup')}),x,141);
+g.fillStyle='#c8a040';g.fillText(t('rage100',{seq:seqTxt('DDP',p2,f.face)}),x,150);
+g.font='6px "Russo One"';g.fillStyle='#e8e0c0';g.fillText(t('fatalityLine',{name:pickField(d,'fatN')||'—'}),x,161);
 g.font='7px "Russo One"';g.fillStyle='#c8a040';g.fillText('['+seqTxt(d.fat,p2,f.face)+']',x,168);
-g.fillStyle='#e8e0c0';g.fillText('БРОСОК [P+K]: '+(d.throwN||'ЗАХВАТ'),x,178,118);
-g.fillStyle='#c8a040';g.fillText('ЗАХВАТ: '+seqTxt('DPK',p2,f.face).replace(/ /g,'')+(d.grappler?' · '+seqTxt('RPK',p2,f.face).replace(/ /g,''):''),x,187);
-g.fillStyle='#e8e0c0';g.fillText('ЦЕПЬ: '+d.target.seq.split('').join('+'),x,196);
+g.fillStyle='#e8e0c0';g.fillText(t('throwLine',{name:pickField(d,'throwN')||t('grabName')}),x,178,118);
+g.fillStyle='#c8a040';g.fillText(t('grabLine',{seq:seqTxt('DPK',p2,f.face).replace(/ /g,'')+(d.grappler?' · '+seqTxt('RPK',p2,f.face).replace(/ /g,''):'')}),x,187);
+g.fillStyle='#e8e0c0';g.fillText(t('chainLine',{seq:d.target.seq.split('').join('+')}),x,196);
 g.font='6px "Russo One"';g.fillStyle='#807850';g.fillText('P '+Math.round(d.norm.punch.d*d.dmg)+'/'+Math.round(d.norm.punch.rng*d.bulk)+' · K '+Math.round(d.norm.kick.d*d.dmg)+'/'+Math.round(d.norm.kick.rng*d.bulk)+' · RH '+Math.round(d.norm.rh.d*d.dmg)+'/'+Math.round(d.norm.rh.rng*d.bulk),x,205);};
 ab(S.battle.p1,209);ab(S.battle.p2,341);
-uiHint(isTouchUI()?'P — ВЫБОР/ГРОМКОСТЬ · B — ЗАКРЫТЬ':'J — ВЫБОР · A/D — ГРОМКОСТЬ · ESC — ЗАКРЫТЬ',228);}
+uiHint(isTouchUI()?t('pauseHintTouch'):t('pauseHintKb'),228);}
 /* ГЛАВНЫЙ ЦИКЛ */
 function tuneScale(dt){
  perfLast=dt;
@@ -757,15 +760,15 @@ if(b.phase==='fight'&&(b.p1.hp<=25||b.p2.hp<=25)){const da=.045+.025*Math.sin(S.
 if(S.flashS>0&&!OPT.reduce){g.fillStyle='rgba(255,255,255,'+(S.flashS/10)+')';g.fillRect(0,0,RW,RH);}
 drawHUD(b);
 if(S.wipe>0&&!OPT.reduce){const wh=RH*(S.wipe/24);g.fillStyle='#000';g.fillRect(0,0,RW,wh/2);g.fillRect(0,RH-wh/2,RW,wh/2);}// 30.09: раскрывающиеся шторки
-for(const f of[b.p1,b.p2])if(f.combo>=2&&f.comboT<50){const sc2=1+.25*Math.max(0,1-f.comboT/8);g.save();g.translate(f===b.p1?70:RW-70,80);g.scale(sc2,sc2);g.font='12px "Russo One"';g.textAlign='center';g.fillStyle=f.combo>=5?'#e02020':f.combo>=3?'#f08020':'#e8c040';g.fillText('КОМБО x'+f.combo,0,0);g.restore();}// 08.09: комбо-счётчик — цвет растёт с серией
+for(const f of[b.p1,b.p2])if(f.combo>=2&&f.comboT<50){const sc2=1+.25*Math.max(0,1-f.comboT/8);g.save();g.translate(f===b.p1?70:RW-70,80);g.scale(sc2,sc2);g.font='12px "Russo One"';g.textAlign='center';g.fillStyle=f.combo>=5?'#e02020':f.combo>=3?'#f08020':'#e8c040';g.fillText(t('combo',{n:f.combo}),0,0);g.restore();}// 08.09: комбо-счётчик — цвет растёт с серией
 if(b.phase==='finish')drawFatalPanel(b);
-if((b.phase==='fatal'||b.phase==='over')&&b.phaseT>30){g.font='8px "Russo One"';g.fillStyle='#e8e0c0';g.textAlign='center';g.fillText(isTouchUI()?'P — ПРОПУСТИТЬ':'J — ПРОПУСТИТЬ',RW/2,232);}
+if((b.phase==='fatal'||b.phase==='over')&&b.phaseT>30){g.font='8px "Russo One"';g.fillStyle='#e8e0c0';g.textAlign='center';g.fillText(isTouchUI()?t('skipTouch'):t('skipKb'),RW/2,232);}
 if(b.mode==='training'){
   const ik={L:'←',R:'→',U:'↑',D:'↓',P:'P',K:'K'},recent=b.p1.ctrl.buf.slice(-8).map(e=>ik[e.k]||e.k).join(' ');
-  g.font='6px "Russo One"';g.textAlign='left';g.fillStyle=UI_TEXT;g.fillText('ВВОД: '+(recent||'—'),8,230);
-  g.textAlign='right';g.fillStyle=b.trainBlock?'#f08020':UI_MUTED;g.fillText('МАНЕКЕН: '+(b.trainBlock?'БЛОК':'СТОИТ'),RW-8,230);
-  g.textAlign='center';g.fillStyle=UI_MUTED;const close=Math.abs(b.p1.x-b.p2.x)<70;g.fillText(isTouchUI()?(close?'P+K — БРОСОК · B — БЛОК · Ⅱ — ПРИЁМЫ':'B — БЛОК · Ⅱ — ПРИЁМЫ'):(close?'P+K — БРОСОК · D+P+K — ЗАХВАТ · T — БЛОК':'T — БЛОК · R — СБРОС · ESC — ПРИЁМЫ'),RW/2,238);}// 25.10: подсказка захвата вблизи — броски неочевидны
-if(S.announce&&S.announce.t<110){const t=S.announce.t;const sc=t<10?3-t*.2:1;
+  g.font='6px "Russo One"';g.textAlign='left';g.fillStyle=UI_TEXT;g.fillText(t('inputLabel',{seq:recent||'—'}),8,230);
+  g.textAlign='right';g.fillStyle=b.trainBlock?'#f08020':UI_MUTED;g.fillText(t('dummyLabel',{state:b.trainBlock?t('dummyBlock'):t('dummyStand')}),RW-8,230);
+  g.textAlign='center';g.fillStyle=UI_MUTED;const close=Math.abs(b.p1.x-b.p2.x)<70;g.fillText(isTouchUI()?(close?t('trainHintTouchClose'):t('trainHintTouchFar')):(close?t('trainHintKbClose'):t('trainHintKbFar')),RW/2,238);}// 25.10: подсказка захвата вблизи — броски неочевидны
+if(S.announce&&S.announce.t<110){const at=S.announce.t;const sc=at<10?3-at*.2:1;
 let a=1;if(t>90)a=1-(t-90)/20;
 g.save();g.globalAlpha=clamp(a,0,1);
 let col=S.announce.col;if(S.announce.pulse)col=blink()?'#e02020':'#e8c040';
@@ -802,7 +805,11 @@ if (new URLSearchParams(location.search).has('debug')) {
     get RH() { return RH; },
     get baseRW() { return BASE_RW; },
     get OPT() { return OPT; },
+    get lang() { return getLang(); },
     get settingsIdx() { return S.settingsIdx; },
+    get menuItems() { return menuItems(); },
+    get pauseItems() { return pauseItems(); },
+    get settingsItems() { return settingsItems(); },
     get ladder() { return S.ladder; },
     get lStep() { return S.lStep; },
     get arcP1() { return S.arcP1; },

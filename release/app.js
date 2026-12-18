@@ -962,6 +962,22 @@
     if (typeof document !== "undefined") document.documentElement.lang = lang === "en" ? "en" : "ru";
   } catch (e) {
   }
+  function getLang() {
+    return lang;
+  }
+  function setLang(next) {
+    if (!LANGS.includes(next)) return lang;
+    lang = next;
+    try {
+      localStorage.setItem(STORE_KEY, lang);
+    } catch (e) {
+    }
+    try {
+      if (typeof document !== "undefined") document.documentElement.lang = lang === "en" ? "en" : "ru";
+    } catch (e) {
+    }
+    return lang;
+  }
   function t(key, vars) {
     const table = DICT[lang] || DICT.ru;
     let value = table[key] ?? DICT.ru[key] ?? key;
@@ -969,6 +985,31 @@
       value = value.replace(/\{(\w+)\}/g, (match, name) => name in vars ? String(vars[name]) : match);
     }
     return value;
+  }
+  function pick(obj, field) {
+    if (!obj) return "";
+    if (lang === "en") {
+      const localized = obj[field + "En"];
+      if (localized !== void 0) return localized;
+      if (field === "name" && obj.en) return obj.en;
+    }
+    return obj[field];
+  }
+  function pickName(def) {
+    if (!def) return "";
+    return lang === "en" ? def.en || def.name || "" : def.name || "";
+  }
+  function pickArena(arena) {
+    return pick(arena, "n");
+  }
+  function pickEnding(ending) {
+    if (lang === "en") {
+      return {
+        title: ending.titleEn || ending.title,
+        lines: ending.linesEn || ending.lines || []
+      };
+    }
+    return { title: ending.title, lines: ending.lines || [] };
   }
 
   // src/data/characters.js
@@ -1730,7 +1771,7 @@
     clamp: clamp2,
     lerp,
     rnd,
-    pick,
+    pick: pick2,
     P,
     blood,
     spriteFx,
@@ -1842,10 +1883,10 @@
         let A = { ...ATK[type], ...d.norm?.[type] || {} };
         let name = null;
         if (stats) {
-          const { n, ...rest } = stats;
+          const { n: _n, ...rest } = stats;
           delete rest.t;
           A = { ...A, ...rest };
-          name = n || null;
+          name = pick(stats, "n") || null;
         }
         const btn = key ? key === "fP" || key === "bP" ? "P" : key === "fK" ? "K" : null : type === "punch" || type === "upper" ? "P" : type === "kick" || type === "sweep" || type === "rh" ? "K" : null;
         let target = null, chainPart = false;
@@ -1941,7 +1982,7 @@
         if (this.specCd > 0) this.specCd--;
         if (this.aiSpecT > 0) this.aiSpecT--;
         if (S.GAME === "fight" && !this.hidden) {
-          if (d.id === 0 && FR % 9 === 0) P(this.x + rnd(-4, 4), this.y - d.h - 4, rnd(-0.3, 0.3), rnd(-1.2, -0.5), pick(["#f06020", "#f0a030"]), 26, 1, -0.02);
+          if (d.id === 0 && FR % 9 === 0) P(this.x + rnd(-4, 4), this.y - d.h - 4, rnd(-0.3, 0.3), rnd(-1.2, -0.5), pick2(["#f06020", "#f0a030"]), 26, 1, -0.02);
           if (d.id === 6 && FR % 12 === 0) P(this.x + rnd(-7, 7), this.y - d.h * rnd(0.3, 1), 0, rnd(0.2, 0.6), "#cfeaff", 30, 1, 0.02);
           if (d.id === 12 && FR % 13 === 0) P(this.x + rnd(-11, 11), this.y - d.h * rnd(0.1, 1.1), rnd(-0.2, 0.2), rnd(-0.7, -0.2), "#b89aff", 22, 1, -0.01);
         }
@@ -2132,7 +2173,7 @@
             SFX.whiff();
             const hb = this.atkBox();
             S.fx.push({ ty: "whiff", x: hb ? hb.x + hb.w / 2 : this.x + this.face * 22, y: hb ? hb.y + hb.h / 2 : this.y - this.def.h * 0.6, face: this.face, t: 0, life: 12, col: this.def.acc || "#cfe8ff" });
-            if (A.throw) S.fx.push({ ty: "name", x: this.x + this.face * 12, y: this.y - this.def.h - 6, txt: foe.state === "crouch" && !this.atk.cmdThrow ? "\u041F\u0420\u0418\u0421\u0415\u0412 \xB7 D+\u0411\u0420\u041E\u0421\u041E\u041A" : "\u041F\u0420\u041E\u041C\u0410\u0425", col: "#c8a0a0", life: 34, t: 0 });
+            if (A.throw) S.fx.push({ ty: "name", x: this.x + this.face * 12, y: this.y - this.def.h - 6, txt: foe.state === "crouch" && !this.atk.cmdThrow ? t("crouchThrowFx") : t("whiffFx"), col: "#c8a0a0", life: 34, t: 0 });
           }
           if (this.atk.hit && this.atk.connected && !this.atk.blocked && !this.atk.cancel && !A.throw && this.st > A.wd + A.ac && this.st <= A.wd + A.ac + 16 && this.onGround) {
             if (this.ctrl.matchRel(d.spec, this.face, 75)) {
@@ -2176,7 +2217,7 @@
         return { x: this.x + (this.face > 0 ? 4 : -4 - w), y: this.y - d.h * A.hh - (this.atk.t === "sweep" ? 0 : 6), w: w + 6, h: this.atk.t === "sweep" ? 12 : this.atk.t === "upper" ? 34 : 14 };
       }
       finishThrow(foe) {
-        const d = this.def, cmd = !!(this.atk && this.atk.cmdThrow), type = cmd ? d.throwCmdT || d.throwT || "slam" : d.throwT || "slam", col = d.throwC || d.acc || "#f8d060", dmg = cmd ? d.throwCmdD || (d.throwD || 10) + 1 : d.throwD || 10, name = cmd ? d.throwCmdN || d.throwN : d.throwN, launch = type === "star", fin = S.battle && S.battle.phase === "finish";
+        const d = this.def, cmd = !!(this.atk && this.atk.cmdThrow), type = cmd ? d.throwCmdT || d.throwT || "slam" : d.throwT || "slam", col = d.throwC || d.acc || "#f8d060", dmg = cmd ? d.throwCmdD || (d.throwD || 10) + 1 : d.throwD || 10, name = cmd ? pick(d, "throwCmdN") || pick(d, "throwN") : pick(d, "throwN"), launch = type === "star", fin = S.battle && S.battle.phase === "finish";
         foe.grabbedBy = 0;
         this.throwTarget = 0;
         if (fin) {
@@ -2195,7 +2236,7 @@
           this.squash = 0.86;
           S.battle.fatalProg = 0;
           S.shake = Math.max(S.shake, 4);
-          for (let i = S.fx.length; i--; ) if (S.fx[i].ty === "name" && S.fx[i].txt === "\u0417\u0410\u0425\u0412\u0410\u0422!") S.fx.splice(i, 1);
+          for (let i = S.fx.length; i--; ) if (S.fx[i].ty === "name" && S.fx[i].txt === t("grabFx")) S.fx.splice(i, 1);
           S.fx.push({ ty: "ring", x: foe.x, y: foe.y - foe.def.h * 0.55, t: 0, col });
           S.fx.push({ ty: "name", x: this.x + this.face * 10, y: this.y - this.def.h - 10, txt: name, col, life: 70, t: 0, big: 1 });
           SFX.hitV();
@@ -2211,7 +2252,7 @@
         foe.vx = this.face * (launch ? 4.5 : 5);
         this.x = clamp2(this.x - this.face * 3, 16, AW - 16);
         this.squash = 0.86;
-        for (let i = S.fx.length; i--; ) if (S.fx[i].ty === "name" && S.fx[i].txt === "\u0417\u0410\u0425\u0412\u0410\u0422!") S.fx.splice(i, 1);
+        for (let i = S.fx.length; i--; ) if (S.fx[i].ty === "name" && S.fx[i].txt === t("grabFx")) S.fx.splice(i, 1);
         S.shake = Math.max(S.shake, type === "slam" || type === "blast" || type === "royal" ? 7 : 4);
         S.fx.push({ ty: "ring", x: foe.x, y: foe.y - foe.def.h * 0.55, t: 0, col });
         S.fx.push({ ty: "name", x: this.x + this.face * 10, y: this.y - this.def.h - 10, txt: name, col, life: 70, t: 0, big: 1 });
@@ -2262,7 +2303,7 @@
       specReady(quiet) {
         if (this.specCd <= 0 && !(this.ctrl.ai && this.aiSpecT > 0)) return true;
         if (!quiet) {
-          S.fx.push({ ty: "name", x: this.x + this.face * 10, y: this.y - this.def.h - 10, txt: "\u041F\u0415\u0420\u0415\u0417\u0410\u0420\u042F\u0414\u041A\u0410", col: "#c8a040", life: 28, t: 0 });
+          S.fx.push({ ty: "name", x: this.x + this.face * 10, y: this.y - this.def.h - 10, txt: t("cooldownFx"), col: "#c8a040", life: 28, t: 0 });
           SFX.whiff();
         }
         return false;
@@ -2311,7 +2352,7 @@
         SFX.supwave();
         const sy = this.y - this.def.h * 0.55;
         S.fx.push({ ty: "super", x: this.x, y: sy, gy: this.y, t: 0, life: 26, col: this.def.acc || "#e8c040" });
-        S.fx.push({ ty: "name", x: this.x, y: this.y - this.def.h - 14, txt: this.def.sup, col: this.def.acc || "#e8c040", life: 46, t: 0, big: 1 });
+        S.fx.push({ ty: "name", x: this.x, y: this.y - this.def.h - 14, txt: pick(this.def, "sup"), col: this.def.acc || "#e8c040", life: 46, t: 0, big: 1 });
         for (let i = 0; i < 18; i++) {
           const a = i / 18 * Math.PI * 2;
           P(this.x + Math.cos(a) * 7, sy + Math.sin(a) * 7, Math.cos(a) * rnd(1.2, 3), Math.sin(a) * rnd(1.2, 3), i % 2 ? this.def.acc : "#f8e8b0", 26, 2, -0.02);
@@ -2711,7 +2752,7 @@
   }
 
   // src/game/combat.js
-  function createCombat({ S, SFX, P, blood, spriteFx, rnd, pick, AW = 760, clamp: clamp2 = (v) => v }) {
+  function createCombat({ S, SFX, P, blood, spriteFx, rnd, pick: pick2, AW = 760, clamp: clamp2 = (v) => v }) {
     function comboScale(f) {
       const chain = f.comboT !== void 0 && f.comboT < 60 ? f.combo || 0 : 0;
       return Math.max(0.55, 1 - chain * 0.07);
@@ -2809,7 +2850,7 @@
         SFX.hitV();
         S.freeze = Math.max(S.freeze, 2);
         S.fx.push({ ty: "ring", x: def.x, y: def.y - def.def.h * 0.5, t: 0, col: att.def.acc || "#f8d060" });
-        S.fx.push({ ty: "name", x: att.x + att.face * 12, y: att.y - att.def.h - 12, txt: "\u0417\u0410\u0425\u0412\u0410\u0422!", col: "#f8d060", life: 30, t: 0, big: 1 });
+        S.fx.push({ ty: "name", x: att.x + att.face * 12, y: att.y - att.def.h - 12, txt: t("grabFx"), col: "#f8d060", life: 30, t: 0, big: 1 });
         return "grab";
       }
       if (def.defeated) return "miss";
@@ -2863,7 +2904,7 @@
         if (def.hp <= 0) S.freeze = Math.max(S.freeze, 12);
         for (let i = 0; i < 4; i++) P(def.x + rnd(-8, 8), def.y - rnd(10, 48), rnd(-1, 1), rnd(-1.5, 0), "#fff", 12, 2, 0.03);
         S.fx.push({ ty: "ring", x: def.x, y: def.y - def.def.h * 0.5, t: 0, col: att.def.acc || "#f8d060" });
-        S.fx.push({ ty: "name", x: att.x + att.face * 12, y: att.y - att.def.h - 12, txt: "\u0417\u0410\u0425\u0412\u0410\u0422!", col: "#f8d060", life: 30, t: 0, big: 1 });
+        S.fx.push({ ty: "name", x: att.x + att.face * 12, y: att.y - att.def.h - 12, txt: t("grabFx"), col: "#f8d060", life: 30, t: 0, big: 1 });
         return "grab";
       }
       if (opts.throw) def.blockStun = 0;
@@ -2885,7 +2926,7 @@
       let d = dmg * (opts.flat ? 1 : att.def.dmg) * comboScale(att);
       if (opts.target) {
         d *= 1.2;
-        S.fx.push({ ty: "name", x: att.x + att.face * 10, y: att.y - att.def.h - 20, txt: opts.target.n, col: att.def.acc, life: 45, t: 0 });
+        S.fx.push({ ty: "name", x: att.x + att.face * 10, y: att.y - att.def.h - 20, txt: pick(opts.target, "n"), col: att.def.acc, life: 45, t: 0 });
         S.shake = Math.max(S.shake, 3);
       }
       if (def.frozen > 0) {
@@ -2925,7 +2966,7 @@
       blood(def.x, def.y - def.def.h * 0.55, Math.min(14, 3 + d), d > 10 ? 1.6 : 1);
       if (!opts.noHitFx) {
         spriteFx(d > 15 ? "hitHeavy" : "hitLight", def.x, def.y - def.def.h * 0.55, { scale: d > 15 ? 1 : 0.65, alpha: d > 15 ? 0.45 : 0.65 });
-        for (let i = 0; i < 6; i++) P(def.x - att.face * 8, def.y - def.def.h * 0.55, rnd(-2.5, 2.5), rnd(-2.5, 1), pick(["#fff", "#f8d060", "#f0a030"]), 10, rnd(1, 2), 0.05);
+        for (let i = 0; i < 6; i++) P(def.x - att.face * 8, def.y - def.def.h * 0.55, rnd(-2.5, 2.5), rnd(-2.5, 1), pick2(["#fff", "#f8d060", "#f0a030"]), 10, rnd(1, 2), 0.05);
       }
       S.freeze = def.hp <= 0 ? Math.max(S.freeze, 12) : Math.max(S.freeze, Math.min(6, 2 + d * 0.25));
       const mass = massScale(def), kb = (opts.kb || 5) * (opts.knock ? mass : 1);
@@ -6997,13 +7038,13 @@
         g.fillRect(dir > 0 ? x - 1 : x + w - 1, 12, 2, 10);
         g.font = '8px "Russo One"';
         g.textAlign = dir > 0 ? "left" : "right";
-        const nw = g.measureText(f.def.name).width;
+        const hudName = pickName(f.def), nw = g.measureText(hudName).width;
         g.fillStyle = "rgba(0,0,0,.6)";
         g.fillRect(dir > 0 ? x - 2 : x + w - nw - 6, 25, nw + 8, 10);
         g.fillStyle = d.acc;
         g.fillRect(dir > 0 ? x - 2 : x + w - nw - 6, 25, 2, 10);
         g.fillStyle = "#f0e8d0";
-        g.fillText(f.def.name, dir > 0 ? x + 2 : x + w - 2, 33);
+        g.fillText(hudName, dir > 0 ? x + 2 : x + w - 2, 33);
         g.fillStyle = "#2a0a0a";
         g.fillRect(x, 40, w, 3);
         g.fillStyle = f.rage >= 100 ? blink() ? "#ff7050" : "#c02010" : "#8a2018";
@@ -7025,7 +7066,7 @@
           g.fillStyle = "#ff5030";
           g.font = '7px "Russo One"';
           g.globalAlpha = 0.72 + 0.28 * (0.5 + 0.5 * Math.sin(S.FRAME * 0.08));
-          g.fillText("\u0421\u0423\u041F\u0415\u0420 \u0413\u041E\u0422\u041E\u0412", dir > 0 ? x + 2 : x + w - 2, 52);
+          g.fillText(t("superReady"), dir > 0 ? x + 2 : x + w - 2, 52);
           g.globalAlpha = 1;
         }
       };
@@ -7136,17 +7177,17 @@
         g.font = '7px "Russo One"';
         g.fillStyle = "#c8a040";
         g.textAlign = "left";
-        g.fillText("\u0424\u0410\u0422\u0410\u041B\u0418\u0422\u0418 \xB7 " + (w.def.fatN || ""), 124, 63);
+        g.fillText(t("fatalLabel", { name: pick(w.def, "fatN") || "" }), 124, 63);
         g.textAlign = "right";
         g.fillStyle = secs > 3 ? "#c8a040" : "#e04020";
-        g.fillText(secs + " \u0421", 300, 63);
+        g.fillText(t("fatalSeconds", { n: secs }), 300, 63);
         g.font = '12px "Russo One"';
         g.fillStyle = blink() ? "#e02020" : "#f0e8d0";
         g.textAlign = "center";
         g.fillText(seqTxt(w.def.fat, p2, fdir), 212, 76);
         g.font = '6px "Russo One"';
         g.fillStyle = "#807850";
-        g.fillText((p2 ? "I+O" : "J+K") + " \u2014 \u0437\u0430\u0445\u0432\u0430\u0442", 212, 96);
+        g.fillText((p2 ? "I+O" : "J+K") + t("fatalGrab"), 212, 96);
         const bw = 12, gap = 5, tw = n * bw + (n - 1) * gap, sx = 212 - tw / 2;
         for (let i = 0; i < n; i++) {
           const x = sx + i * (bw + gap), on = i < prog;
@@ -7532,7 +7573,7 @@
     context.font = '9px "Russo One", sans-serif';
     context.textAlign = "center";
     context.fillStyle = "#e8c040";
-    context.fillText("\u0421 \u041C \u0415 \u0420 \u0422 \u0415 \u041B \u042C \u041D \u042B \u0419   \u0422 \u0423 \u0420 \u041D \u0418 \u0420", cx, 154);
+    context.fillText(t("tagline"), cx, 154);
   }
   function buildCompactLogo(context, RW) {
     const cx = RW / 2;
@@ -8220,7 +8261,8 @@
     }, resizeArenas = () => {
     };
     const UI_GOLD = "#e8c040", UI_RED = "#e02020", UI_BLUE = "#3868c8", UI_TEXT = "#e8e0c0", UI_MUTED = "#807850", UI_ACCENT = "#c8a040";
-    const AI_DIFF_NAMES = ["\u041B\u0401\u0413\u041A\u0410\u042F", "\u041D\u041E\u0420\u041C\u0410\u041B\u042C\u041D\u0410\u042F", "\u0422\u042F\u0416\u0401\u041B\u0410\u042F"];
+    const AI_DIFF_KEYS = ["diffEasy", "diffNormal", "diffHard"];
+    const aiDiffName = (i) => t(AI_DIFF_KEYS[i] || "diffNormal");
     const isTouchUI = () => document.body.classList.contains("touch");
     const FATAL_FRAMES = 600, FATAL_INPUT = 240;
     const FX = fxAssets || {}, ARENA_IMG = arenaAssets || {}, UI = uiAssets || {};
@@ -8316,7 +8358,7 @@
     addEventListener("scroll", syncLayoutViewport, { passive: true });
     fit();
     if (document.fonts) document.fonts.load('20px "Russo One"');
-    const clamp2 = (v, a, b) => v < a ? a : v > b ? b : v, lerp = (a, b, t2) => a + (b - a) * t2, rnd = (a, b) => a + Math.random() * (b - a), pick = (a) => a[Math.random() * a.length | 0], blink = () => (S.FRAME >> 4) % 2 === 0;
+    const clamp2 = (v, a, b) => v < a ? a : v > b ? b : v, lerp = (a, b, t2) => a + (b - a) * t2, rnd = (a, b) => a + Math.random() * (b - a), pick2 = (a) => a[Math.random() * a.length | 0], blink = () => (S.FRAME >> 4) % 2 === 0;
     function mul(s) {
       return function() {
         s |= 0;
@@ -8495,6 +8537,7 @@
     const { keys, TOUCH, KM1: KM12, KM2: KM22, Ctrl, press, clearPress } = createInput();
     let resetTouch = () => {
     }, touchSync = () => {
+    }, syncTouchLang = () => {
     };
     function resetInput() {
       for (const k in keys) keys[k] = false;
@@ -8519,7 +8562,7 @@
       document.body.classList.add("touch");
       const root = document.createElement("div");
       root.id = "touch";
-      root.innerHTML = '<div class="dpad"><button class="up" data-key="u">\u25B2</button><button class="left" data-key="l">\u25C0</button><button class="down" data-key="d">\u25BC</button><button class="right" data-key="r">\u25B6</button><button class="more" data-action="more" aria-label="\u041F\u043E\u043A\u0430\u0437\u0430\u0442\u044C \u043A\u043E\u043C\u0430\u043D\u0434\u043D\u044B\u0439 \u0431\u0440\u043E\u0441\u043E\u043A">\u0415\u0429\u0401</button></div><div class="actions"><button class="punch" data-key="P" aria-label="\u0420\u0443\u043A\u0430">P</button><button class="kick" data-key="K" aria-label="\u041D\u043E\u0433\u0430">K</button><button class="block" data-key="B" aria-label="\u0411\u043B\u043E\u043A">\u0411\u041B\u041E\u041A</button><button class="throw" data-keys="P K" aria-label="\u0411\u0440\u043E\u0441\u043E\u043A P+K"><span>P+K</span><small>\u0411\u0420\u041E\u0421\u041E\u041A</small></button><button class="cmdthrow" data-keys="d P K" aria-label="\u041A\u043E\u043C\u0430\u043D\u0434\u043D\u044B\u0439 \u0431\u0440\u043E\u0441\u043E\u043A \u0432\u043D\u0438\u0437 P+K"><span>\u2193P+K</span><small>\u041A\u041E\u041C\u0410\u041D\u0414\u041D\u042B\u0419</small></button><button class="spec1" data-action="spec1" aria-label="\u041F\u0435\u0440\u0432\u044B\u0439 \u0441\u043F\u0435\u0446\u043F\u0440\u0438\u0451\u043C">\u0421\u041F\u0415\u04261</button><button class="spec2" data-action="spec2" aria-label="\u0412\u0442\u043E\u0440\u043E\u0439 \u0441\u043F\u0435\u0446\u043F\u0440\u0438\u0451\u043C">\u0421\u041F\u0415\u04262</button><button class="super" data-action="super" aria-label="\u0421\u0443\u043F\u0435\u0440\u043F\u0440\u0438\u0451\u043C">\u0421\u0423\u041F\u0415\u0420</button></div><button class="pause" data-key="pause" aria-label="\u041F\u0430\u0443\u0437\u0430">\u2161</button><button class="fullscreen" data-action="fullscreen" aria-label="\u041F\u043E\u043B\u043D\u044B\u0439 \u044D\u043A\u0440\u0430\u043D">\u042D\u041A\u0420\u0410\u041D</button><button class="rotate" data-action="rotate" aria-label="\u0420\u0430\u0437\u0432\u0435\u0440\u043D\u0443\u0442\u044C \u043D\u0430 \u0432\u0435\u0441\u044C \u044D\u043A\u0440\u0430\u043D">\u0420\u0410\u0417\u0412\u0415\u0420\u041D\u0423\u0422\u042C</button>';
+      root.innerHTML = '<div class="dpad"><button class="up" data-key="u">\u25B2</button><button class="left" data-key="l">\u25C0</button><button class="down" data-key="d">\u25BC</button><button class="right" data-key="r">\u25B6</button><button class="more" data-action="more" aria-label="' + t("touchMoreShow") + '">' + t("touchMore") + '</button></div><div class="actions"><button class="punch" data-key="P" aria-label="' + t("touchHand") + '">P</button><button class="kick" data-key="K" aria-label="' + t("touchFoot") + '">K</button><button class="block" data-key="B" aria-label="' + t("touchBlockAria") + '">' + t("blockState") + '</button><button class="throw" data-keys="P K" aria-label="' + t("touchThrowAria") + '"><span>P+K</span><small>' + t("touchThrow") + '</small></button><button class="cmdthrow" data-keys="d P K" aria-label="' + t("touchCmdThrowAria") + '"><span>\u2193P+K</span><small>' + t("touchCmdThrow") + '</small></button><button class="spec1" data-action="spec1" aria-label="' + t("touchSpec1Aria") + '">' + t("touchSpec1") + '</button><button class="spec2" data-action="spec2" aria-label="' + t("touchSpec2Aria") + '">' + t("touchSpec2") + '</button><button class="super" data-action="super" aria-label="' + t("touchSuperAria") + '">' + t("touchSuper") + '</button></div><button class="pause" data-key="pause" aria-label="' + t("touchPauseAria") + '">\u2161</button><button class="fullscreen" data-action="fullscreen" aria-label="' + t("touchFullscreenAria") + '">' + t("touchFullscreen") + '</button><button class="rotate" data-action="rotate" aria-label="' + t("touchRotateAria") + '">' + t("touchRotate") + "</button>";
       document.body.appendChild(root);
       syncLayoutViewport();
       const codes = { l: "ArrowLeft", r: "ArrowRight", u: "ArrowUp", d: "ArrowDown", P: "Enter", K: "KeyK", B: "Escape" };
@@ -8536,8 +8579,8 @@
       const syncFullscreen = () => {
         const on = !!document.fullscreenElement;
         fullscreenButton.classList.toggle("on", on);
-        fullscreenButton.textContent = on ? "\u0412\u042B\u0419\u0422\u0418" : "\u042D\u041A\u0420\u0410\u041D";
-        fullscreenButton.setAttribute("aria-label", on ? "\u0412\u044B\u0439\u0442\u0438 \u0438\u0437 \u043F\u043E\u043B\u043D\u043E\u0433\u043E \u044D\u043A\u0440\u0430\u043D\u0430" : "\u041F\u043E\u043B\u043D\u044B\u0439 \u044D\u043A\u0440\u0430\u043D");
+        fullscreenButton.textContent = on ? t("touchFullscreenExit") : t("touchFullscreen");
+        fullscreenButton.setAttribute("aria-label", on ? t("touchFullscreenExitAria") : t("touchFullscreenAria"));
       };
       async function toggleFullscreen() {
         const el = document.documentElement;
@@ -8583,8 +8626,8 @@
       const moreBtn = root.querySelector(".more"), ADV_KEY = "KARNAGE_TOUCH_ADV";
       const setAdvanced = (on) => {
         document.body.classList.toggle("touch-advanced", on);
-        moreBtn.textContent = on ? "\u2212" : "\u0415\u0429\u0401";
-        moreBtn.setAttribute("aria-label", on ? "\u0421\u043A\u0440\u044B\u0442\u044C \u043A\u043E\u043C\u0430\u043D\u0434\u043D\u044B\u0439 \u0431\u0440\u043E\u0441\u043E\u043A" : "\u041F\u043E\u043A\u0430\u0437\u0430\u0442\u044C \u043A\u043E\u043C\u0430\u043D\u0434\u043D\u044B\u0439 \u0431\u0440\u043E\u0441\u043E\u043A");
+        moreBtn.textContent = on ? "\u2212" : t("touchMore");
+        moreBtn.setAttribute("aria-label", on ? t("touchMoreHide") : t("touchMoreShow"));
       };
       let touchAdvanced = false;
       try {
@@ -8592,6 +8635,34 @@
       } catch (err) {
       }
       setAdvanced(touchAdvanced);
+      syncTouchLang = () => {
+        const btn = (sel, text, aria) => {
+          const el = root.querySelector(sel);
+          if (!el) return;
+          if (text !== null) el.textContent = text;
+          if (aria) el.setAttribute("aria-label", aria);
+        };
+        btn(".punch", null, t("touchHand"));
+        btn(".kick", null, t("touchFoot"));
+        btn(".block", t("blockState"), t("touchBlockAria"));
+        btn(".spec1", t("touchSpec1"), t("touchSpec1Aria"));
+        btn(".spec2", t("touchSpec2"), t("touchSpec2Aria"));
+        btn(".super", t("touchSuper"), t("touchSuperAria"));
+        btn(".pause", null, t("touchPauseAria"));
+        btn(".rotate", t("touchRotate"), t("touchRotateAria"));
+        const th = root.querySelector(".throw");
+        if (th) {
+          th.setAttribute("aria-label", t("touchThrowAria"));
+          th.querySelector("small").textContent = t("touchThrow");
+        }
+        const ct = root.querySelector(".cmdthrow");
+        if (ct) {
+          ct.setAttribute("aria-label", t("touchCmdThrowAria"));
+          ct.querySelector("small").textContent = t("touchCmdThrow");
+        }
+        syncFullscreen();
+        setAdvanced(touchAdvanced);
+      };
       moreBtn.addEventListener("click", (e) => {
         e.preventDefault();
         e.stopPropagation();
@@ -8613,7 +8684,7 @@
         if (AU.ctx && AU.ctx.state === "suspended") AU.ctx.resume();
         if (kind === "super") {
           if (p.rage < 100) {
-            S.fx.push({ ty: "name", x: p.x + p.face * 10, y: p.y - p.def.h - 10, txt: "\u041D\u0415\u0422 \u042F\u0420\u041E\u0421\u0422\u0418", col: "#c8a040", life: 28, t: 0 });
+            S.fx.push({ ty: "name", x: p.x + p.face * 10, y: p.y - p.def.h - 10, txt: t("noRage"), col: "#c8a040", life: 28, t: 0 });
             SFX.whiff();
             return;
           }
@@ -8946,7 +9017,7 @@
       if (A.rain && S.FRAME % 2 === 0) S.parts.push({ x: S.cam + rnd(-20, RW + 30), y: -6, vx: -0.6, vy: 7, c: "rgba(170,190,215,.28)", l: 60, s: 1, gv: 0, line: 1, kf: 1 });
       if (A.snow && S.FRAME % 2 === 0) S.parts.push({ x: S.cam + rnd(-10, RW + 10), y: -4, vx: rnd(-0.3, 0.3), vy: rnd(0.3, 0.6), c: "rgba(230,240,255,.7)", l: 420, s: 1, gv: 0, kf: 1 });
       if (A.sand && S.FRAME % 8 === 0) S.parts.push({ x: S.cam + RW + 10, y: rnd(60, FL), vx: rnd(-2.6, -1.6), vy: 0, c: "rgba(220,180,110,.2)", l: 120, s: 1, gv: 0, line: 1, kf: 1 });
-      if (A.ember && S.FRAME % 3 === 0) S.parts.push({ x: S.cam + rnd(0, RW), y: FL + rnd(-4, 10), vx: rnd(-0.3, 0.3), vy: -rnd(0.4, 1), c: pick(["#f06020", "#c84018", "#f0a030"]), l: rnd(60, 120), s: rnd(1, 2), gv: -0.01 });
+      if (A.ember && S.FRAME % 3 === 0) S.parts.push({ x: S.cam + rnd(0, RW), y: FL + rnd(-4, 10), vx: rnd(-0.3, 0.3), vy: -rnd(0.4, 1), c: pick2(["#f06020", "#c84018", "#f0a030"]), l: rnd(60, 120), s: rnd(1, 2), gv: -0.01 });
       if (A.rain && Math.random() < 4e-3) {
         S.flashS = Math.max(S.flashS, 3);
         SFX.thunder();
@@ -9047,7 +9118,7 @@
       }
       return false;
     }
-    const { autoHit, resolveHit } = createCombat({ S, SFX, P, blood, spriteFx, rnd, pick, AW, clamp: clamp2 });
+    const { autoHit, resolveHit } = createCombat({ S, SFX, P, blood, spriteFx, rnd, pick: pick2, AW, clamp: clamp2 });
     const F = createFighter({
       S,
       FL,
@@ -9056,7 +9127,7 @@
       clamp: clamp2,
       lerp,
       rnd,
-      pick,
+      pick: pick2,
       P,
       blood,
       spriteFx,
@@ -9082,15 +9153,15 @@
         p.x += p.vx;
         p.y += p.vy;
         if (S.FRAME % 2 === 0) {
-          if (p.ty === "fire") P(p.x, p.y, rnd(-0.4, 0.4), rnd(-0.8, -0.2), pick(["#f06020", "#f8d060"]), 16, 2, -0.01);
+          if (p.ty === "fire") P(p.x, p.y, rnd(-0.4, 0.4), rnd(-0.8, -0.2), pick2(["#f06020", "#f8d060"]), 16, 2, -0.01);
           else if (p.ty === "ice") P(p.x, p.y, rnd(-0.3, 0.3), rnd(-0.5, 0.2), "#c8ecff", 16, 1, -5e-3);
           else if (p.ty === "shadow") P(p.x, p.y, rnd(-0.3, 0.3), rnd(-0.6, -0.1), "#7a3aa8", 18, 2, -0.01);
           else if (p.ty === "wave") P(p.x, FL + GR - 2, rnd(-0.5, 0.5), rnd(-1.6, -0.5), p.c || "#9a9080", 14, 2, 0.06);
           else if (p.ty === "meteor" || p.ty === "rocket") {
-            P(p.x + rnd(-3, 3), p.y - 5, rnd(-0.5, 0.5), rnd(-2, -0.6), pick(["#f06020", "#f8d060"]), 16, 2, -0.01);
+            P(p.x + rnd(-3, 3), p.y - 5, rnd(-0.5, 0.5), rnd(-2, -0.6), pick2(["#f06020", "#f8d060"]), 16, 2, -0.01);
             if (S.FRAME % 6 === 0) P(p.x + rnd(-4, 4), p.y - 10, rnd(-0.4, 0.4), rnd(-1.2, -0.2), "#6a5a44", 24, 3, -0.02);
           } else if (p.ty === "bomb") {
-            P(p.x + rnd(-2, 2), p.y + 2, rnd(-0.4, 0.4), rnd(-1.2, -0.1), pick(["#6a5a44", "#f0a030"]), 20, 2, -0.01);
+            P(p.x + rnd(-2, 2), p.y + 2, rnd(-0.4, 0.4), rnd(-1.2, -0.1), pick2(["#6a5a44", "#f0a030"]), 20, 2, -0.01);
           } else if (p.ty === "net" && S.FRAME % 4 === 0) P(p.x, p.y, rnd(-0.6, 0.6), rnd(-0.6, 0.2), "#c8c8a0", 14, 1, 0);
           else if (p.ty === "bolt" && S.FRAME % 2 === 0) P(p.x + rnd(-9, 9), FL + GR - 2, rnd(-1, 1), rnd(-1.8, -0.3), "#f8f860", 12, 1, 0.08);
         }
@@ -9152,8 +9223,8 @@
           S.fx.push({ ty: "impact", x: p.x, y: FL + GR - 4, t: 0, life: 16, col, r: 30 });
           SFX.boom();
           S.shake = 6;
-          for (let j = 0; j < 10; j++) P(p.x + rnd(-14, 14), FL + GR - 2, rnd(-2.4, 2.4), rnd(-3.4, -0.6), pick(["#6a5a44", "#3a3028", "#8a7a5c"]), 24, 2, 0.12);
-          for (let j = 0; j < 8; j++) P(p.x + rnd(-10, 10), FL + GR - 4, rnd(-1.5, 1.5), rnd(-2.5, -0.4), pick(["#f06020", "#f8d060", "#f0a030"]), 18, 2, -0.01);
+          for (let j = 0; j < 10; j++) P(p.x + rnd(-14, 14), FL + GR - 2, rnd(-2.4, 2.4), rnd(-3.4, -0.6), pick2(["#6a5a44", "#3a3028", "#8a7a5c"]), 24, 2, 0.12);
+          for (let j = 0; j < 8; j++) P(p.x + rnd(-10, 10), FL + GR - 4, rnd(-1.5, 1.5), rnd(-2.5, -0.4), pick2(["#f06020", "#f8d060", "#f0a030"]), 18, 2, -0.01);
           const f2 = p.o.foe;
           if (f2 && !f2.dodging && Math.abs(f2.x - p.x) < 30 && f2.state !== "down" && f2.state !== "victim") resolveHit(p.o, f2, p.d, { still: 1, noHitFx: 1 });
           S.projs.splice(i, 1);
@@ -9341,7 +9412,7 @@
       b.timer = 60;
       b.p1.rage = Math.floor(b.p1.rage * 0.5);
       b.p2.rage = Math.floor(b.p2.rage * 0.5);
-      S.announce = { txt: "\u0420\u0410\u0423\u041D\u0414 " + b.round, t: 0, col: "#e8c040" };
+      S.announce = { txt: t("round", { n: b.round }), t: 0, col: "#e8c040" };
       say("Round " + ["one", "two", "three"][Math.min(2, b.round - 1)]);
     }
     function endBattle(w) {
@@ -9353,7 +9424,7 @@
       w.atk = null;
       if (S.battle.loser) S.battle.loser.defeated = 1;
       S.projs.length = 0;
-      S.announce = { txt: w.def.name + " \u041F\u041E\u0411\u0415\u0416\u0414\u0410\u0415\u0422", t: 0, col: "#e8c040" };
+      S.announce = { txt: t("wins", { name: pickName(w.def) }), t: 0, col: "#e8c040" };
       say(w.def.en + " wins");
       SFX.win();
     }
@@ -9373,8 +9444,8 @@
       say("Fatality");
     }
     function fatalStep(w, l) {
-      const t2 = S.battle.phaseT, fx = w.def.fatT || "laser", fc = w.def.fatC || w.def.acc || "#f8f860";
-      if (t2 === 50) {
+      const pt = S.battle.phaseT, fx = w.def.fatT || "laser", fc = w.def.fatC || w.def.acc || "#f8f860";
+      if (pt === 50) {
         S.flashS = 8;
         S.shake = 10;
         if (fx === "burn") {
@@ -9424,31 +9495,31 @@
           l.laserT = 1;
         }
       }
-      if (t2 > 50 && t2 < 160) {
-        if (t2 % 6 === 0) P(w.x + w.face * 22, w.y - w.def.h * 0.72, rnd(-0.4, 0.4) + w.face * 0.5, rnd(-1, -0.2), fc, 14, 2, -0.01);
+      if (pt > 50 && pt < 160) {
+        if (pt % 6 === 0) P(w.x + w.face * 22, w.y - w.def.h * 0.72, rnd(-0.4, 0.4) + w.face * 0.5, rnd(-1, -0.2), fc, 14, 2, -0.01);
         if (l.burnT) {
           for (let i = 0; i < 3; i++) P(l.x + rnd(-8, 8), l.y - rnd(5, 60), rnd(-0.4, 0.4), rnd(-2, -0.6), "#f06020", 22, 3, -0.02);
-          if (t2 > 110) l.charred = 1;
+          if (pt > 110) l.charred = 1;
         }
         if (l.clawT) {
           for (let i = 0; i < 2; i++) P(l.x + rnd(-10, 10), l.y - rnd(5, 65), rnd(-0.8, 0.8), rnd(-1.6, -0.2), "#7ac83a", 22, 2, -0.01);
         }
-        if (l.shockT && t2 % 4 === 0) {
+        if (l.shockT && pt % 4 === 0) {
           SFX.zap();
           for (let i = 0; i < 3; i++) P(l.x + rnd(-10, 10), l.y - rnd(20, 70), rnd(-1, 1), rnd(-1, 1), "#f8f860", 8, 2, 0);
         }
-        if (l.crushT && t2 % 12 === 0) {
+        if (l.crushT && pt % 12 === 0) {
           SFX.bone();
           S.shake = 8;
           blood(l.x, l.y - 30, 10, 2);
           l.squash = Math.max(0.25, l.squash - 0.12);
         }
-        if (l.sliceT && t2 % 6 === 0) {
+        if (l.sliceT && pt % 6 === 0) {
           SFX.slash();
           blood(l.x + rnd(-6, 6), l.y - rnd(10, 60), 6, 1.5);
           S.fx.push({ ty: "slash", x: l.x + rnd(-10, 10), y: l.y - rnd(10, 60), t: 0 });
         }
-        if (l.cutT && (t2 === 55 || t2 === 80 || t2 === 105 || t2 === 130)) {
+        if (l.cutT && (pt === 55 || pt === 80 || pt === 105 || pt === 130)) {
           w.face = l.x > w.x ? 1 : -1;
           const nx = clamp2(l.x + w.face * rnd(20, 28), 20, AW - 20);
           for (let i = 0; i < 8; i++) P(w.x + (nx - w.x) * (i / 8), w.y - rnd(6, 50), (nx - w.x) / 10, rnd(-0.5, 0.5), "#9adcee", 18, 2, 0);
@@ -9459,7 +9530,7 @@
           blood(l.x + rnd(-6, 6), l.y - rnd(10, 55), 5, 1.4);
           S.shake = Math.max(S.shake, 3);
         }
-        if (l.cutT && t2 === 150) {
+        if (l.cutT && pt === 150) {
           SFX.slash();
           S.shake = 8;
           S.fx.push({ ty: "slash", x: l.x, y: l.y - 34, t: 0 });
@@ -9468,14 +9539,14 @@
         }
         if (l.floatT) {
           if (l.y > l.float0 - 58) l.y -= 0.55;
-          if (t2 % 3 === 0) {
-            const a = t2 * 0.14;
+          if (pt % 3 === 0) {
+            const a = pt * 0.14;
             for (let i = 0; i < 3; i++) {
               const aa = a + i * 2.09;
               P(l.x + Math.cos(aa) * 16, l.float0 - 30 + Math.sin(aa) * 11, 0, 0, "#b89aff", 16, 2, 0);
             }
           }
-          if (t2 === 145) {
+          if (pt === 145) {
             SFX.cast2();
             S.shake = 6;
             for (let i = 0; i < 16; i++) P(l.x + rnd(-14, 14), l.y - rnd(5, 60), rnd(-2, 2), rnd(-2, 2), "#b89aff", 30, 2, 0);
@@ -9483,20 +9554,20 @@
         }
         if (l.sandT) {
           for (let i = 0; i < 4; i++) P(l.x + rnd(-14, 14), l.y - rnd(0, 70), rnd(-1.4, 1.4), rnd(-2, -0.4), "#c8a060", 24, 2, -0.01);
-          if (t2 > 110) l.charred = 1;
+          if (pt > 110) l.charred = 1;
         }
-        if (l.shatterT === 1 && t2 > 120) {
+        if (l.shatterT === 1 && pt > 120) {
           l.shatterT = 2;
           SFX.ice();
           l.hidden = 1;
           gibs(l, "#a8d8f0");
         }
-        if (l.bombT && t2 % 16 === 0) {
+        if (l.bombT && pt % 16 === 0) {
           S.fx.push({ ty: "boom", x: l.x + rnd(-16, 16), y: l.y - 30, t: 0 });
           SFX.boom();
           S.shake = 8;
         }
-        if (l.bombT && t2 === 141) {
+        if (l.bombT && pt === 141) {
           l.hidden = 1;
           gibs(l, "#b01818");
           SFX.boom();
@@ -9509,19 +9580,19 @@
         if (l.drainB) {
           l.scale = Math.max(0.82, l.scale - 4e-3);
           for (let i = 0; i < 3; i++) P(l.x + rnd(-10, 10), l.y - rnd(10, 60), rnd(-0.2, 0.2), -rnd(2, 3.6), "#d82040", 34, 2, -0.01);
-          if (t2 % 10 === 0) SFX.hit();
-          if (t2 > 120) l.pale = 1;
+          if (pt % 10 === 0) SFX.hit();
+          if (pt > 120) l.pale = 1;
         }
-        if (l.laserT && t2 > 60) {
+        if (l.laserT && pt > 60) {
           for (let i = 0; i < 3; i++) P(l.x + rnd(-6, 6), l.y - rnd(10, 70), rnd(-0.5, 0.5), rnd(-2, -0.5), "#f8f860", 16, 3, -0.02);
-          if (t2 > 100) l.charred = 1;
+          if (pt > 100) l.charred = 1;
         }
-        if (l.soulT && t2 > 90) {
+        if (l.soulT && pt > 90) {
           l.tilt = lerp(l.tilt, -1.4, 0.08);
           P(l.x, l.y - 70, rnd(-0.3, 0.3), rnd(-1.2, -0.6), "#e8f0f8", 40, 2, -0.01);
         }
       }
-      if (t2 === 170) {
+      if (pt === 170) {
         if (fx === "burn" || fx === "laser") {
           l.hidden = 1;
           gibs(l, "#181818");
@@ -9555,10 +9626,10 @@
           gibs(l, "#e8e8ff");
           SFX.fatal();
         }
-        S.announce = { txt: "FATALITY", t: 0, col: "#e02020" };
+        S.announce = { txt: t("fatality"), t: 0, col: "#e02020" };
         SFX.fatal();
       }
-      if (t2 === 300) endBattle(w);
+      if (pt === 300) endBattle(w);
     }
     function gibs(l, col) {
       for (let i = 0; i < 22; i++) P(l.x + rnd(-8, 8), l.y - rnd(5, 60), rnd(-3.5, 3.5), rnd(-6, -1), col, rnd(40, 90), rnd(2, 5));
@@ -9591,7 +9662,7 @@
       }
       if (b.phase === "intro") {
         if (b.phaseT === 90) {
-          S.announce = { txt: "FIGHT!", t: 0, col: "#e02020" };
+          S.announce = { txt: t("fight"), t: 0, col: "#e02020" };
           say("Fight!");
         }
         if (b.phaseT > 120) b.phase = "fight";
@@ -9621,7 +9692,7 @@
         b.timer = 0;
         b.phase = "ko";
         b.phaseT = 0;
-        S.announce = { txt: "\u041D\u0418\u0427\u042C\u042F", t: 0, col: "#e8c040" };
+        S.announce = { txt: t("draw"), t: 0, col: "#e8c040" };
         say("Draw");
         return;
       }
@@ -9654,7 +9725,7 @@
             f.vy = 0;
             f.y = FL + GR;
           }
-          S.announce = { txt: "\u041D\u0418\u0427\u042C\u042F", t: 0, col: "#e8c040" };
+          S.announce = { txt: t("draw"), t: 0, col: "#e8c040" };
           say("Draw");
         } else if (dead.length === 1) roundWon(dead[0].foe);
       }
@@ -9682,7 +9753,7 @@
         w.foe.frozen = 0;
         b.fatalProg = 0;
         b.fatalFace = w.foe.x < w.x ? -1 : 1;
-        S.announce = { txt: "FINISH HIM!", t: 0, col: "#e02020", pulse: 1 };
+        S.announce = { txt: t("finishHim"), t: 0, col: "#e02020", pulse: 1 };
         say("Finish him");
         const wx = w.x, wf = w.face;
         w.reset(wx, wf);
@@ -9693,7 +9764,7 @@
         b.phaseT = 0;
         const fl = (w.damageTaken || 0) === 0;
         if (fl) SFX.coin();
-        S.announce = { txt: fl ? "FLAWLESS VICTORY" : "K.O.", t: 0, col: fl ? "#e8e0c0" : "#e02020" };
+        S.announce = { txt: fl ? t("flawless") : t("ko"), t: 0, col: fl ? "#e8e0c0" : "#e02020" };
         w.state = "win";
         w.st = 0;
         w.atk = null;
@@ -9818,22 +9889,22 @@
         raw = localStorage[ARC_KEY] || "";
       } catch (e) {
       }
-      const key = raw + "|" + (isTouchUI() ? 1 : 0);
+      const key = raw + "|" + (isTouchUI() ? 1 : 0) + "|" + getLang();
       if (menuCacheKey === key) return menuCache;
       const saved = !!loadArcRun(), items = [];
-      if (saved) items.push({ id: "resume", label: "\u041F\u0420\u041E\u0414\u041E\u041B\u0416\u0418\u0422\u042C \u0410\u0420\u041A\u0410\u0414\u0423" });
-      items.push({ id: "arcade", label: saved ? "\u041D\u041E\u0412\u0410\u042F \u0410\u0420\u041A\u0410\u0414\u0410" : "\u0410\u0420\u041A\u0410\u0414\u0410" }, { id: "cpu", label: "\u0411\u041E\u0419 \u041F\u0420\u041E\u0422\u0418\u0412 CPU" }, { id: "training", label: "\u0422\u0420\u0415\u041D\u0418\u0420\u041E\u0412\u041A\u0410" });
-      if (!isTouchUI()) items.push({ id: "2p", label: "\u0411\u041E\u0419 \u041D\u0410 \u0414\u0412\u041E\u0418\u0425" });
-      items.push({ id: "settings", label: "\u041D\u0410\u0421\u0422\u0420\u041E\u0419\u041A\u0418" }, { id: "controls", label: "\u0423\u041F\u0420\u0410\u0412\u041B\u0415\u041D\u0418\u0415" }, { id: "top", label: "\u0417\u0410\u041B \u0421\u041B\u0410\u0412\u042B" });
+      if (saved) items.push({ id: "resume", label: t("menuResume") });
+      items.push({ id: "arcade", label: saved ? t("menuArcadeNew") : t("menuArcade") }, { id: "cpu", label: t("menuCpu") }, { id: "training", label: t("menuTraining") });
+      if (!isTouchUI()) items.push({ id: "2p", label: t("menu2p") });
+      items.push({ id: "settings", label: t("menuSettings") }, { id: "controls", label: t("menuControls") }, { id: "top", label: t("menuTop") });
       menuCacheKey = key;
       menuCache = items;
       return items;
     }
     function pauseItems() {
-      return ["\u041F\u0420\u041E\u0414\u041E\u041B\u0416\u0418\u0422\u042C", "\u0417\u0412\u0423\u041A: " + (AU.on ? "\u0412\u041A\u041B" : "\u0412\u042B\u041A\u041B"), "\u0413\u041E\u041B\u041E\u0421 \u0414\u0418\u041A\u0422\u041E\u0420\u0410: " + (AU.voice ? "\u0412\u041A\u041B" : "\u0412\u042B\u041A\u041B"), "\u0413\u0420\u041E\u041C\u041A\u041E\u0421\u0422\u042C: " + AU.vol + "%", "\u0412 \u041C\u0415\u041D\u042E"];
+      return [t("pauseResume"), t("sound", { v: AU.on ? t("on") : t("off") }), t("voice", { v: AU.voice ? t("on") : t("off") }), t("volume", { v: AU.vol }), t("toMenu")];
     }
     function settingsItems() {
-      return ["\u0417\u0412\u0423\u041A: " + (AU.on ? "\u0412\u041A\u041B" : "\u0412\u042B\u041A\u041B"), "\u0413\u041E\u041B\u041E\u0421 \u0414\u0418\u041A\u0422\u041E\u0420\u0410: " + (AU.voice ? "\u0412\u041A\u041B" : "\u0412\u042B\u041A\u041B"), "\u0413\u0420\u041E\u041C\u041A\u041E\u0421\u0422\u042C: " + AU.vol + "%", "CRT-\u0424\u0418\u041B\u042C\u0422\u0420: " + (OPT.crt ? "\u0412\u041A\u041B" : "\u0412\u042B\u041A\u041B"), "\u041A\u0420\u041E\u0412\u042C: " + (OPT.blood ? "\u0412\u041A\u041B" : "\u0412\u042B\u041A\u041B"), "\u0422\u0420\u042F\u0421\u041A\u0410: " + (OPT.shake ? "\u0412\u041A\u041B" : "\u0412\u042B\u041A\u041B"), "\u041C\u0415\u041D\u042C\u0428\u0415 \u0414\u0412\u0418\u0416\u0415\u041D\u0418\u042F: " + (OPT.reduce ? "\u0412\u041A\u041B" : "\u0412\u042B\u041A\u041B"), "\u041D\u0410\u0417\u0410\u0414"];
+      return [t("sound", { v: AU.on ? t("on") : t("off") }), t("voice", { v: AU.voice ? t("on") : t("off") }), t("volume", { v: AU.vol }), t("crt", { v: OPT.crt ? t("on") : t("off") }), t("blood", { v: OPT.blood ? t("on") : t("off") }), t("shake", { v: OPT.shake ? t("on") : t("off") }), t("reduce", { v: OPT.reduce ? t("on") : t("off") }), t("language", { v: getLang() === "en" ? t("langEn") : t("langRu") }), t("back")];
     }
     function settingsChange(i, dir) {
       if (i === 0) {
@@ -9881,6 +9952,12 @@
           S.flashS = 0;
         }
         saveOpts();
+        SFX.menu();
+      } else if (i === 7) {
+        setLang(getLang() === "en" ? "ru" : "en");
+        menuCacheKey = "";
+        redrawUiArt();
+        syncTouchLang();
         SFX.menu();
       }
     }
@@ -10151,7 +10228,7 @@
         b.p1.ctrl.clear();
         b.p2.ctrl.clear();
         S.lastSel = null;
-        S.announce = { txt: "\u0422\u0420\u0415\u041D\u0418\u0420\u041E\u0412\u041A\u0410", t: 0, col: "#e8c040" };
+        S.announce = { txt: t("trainingTitle"), t: 0, col: "#e8c040" };
         S.GAME = "fight";
         SFX.sel();
         return;
@@ -10183,7 +10260,7 @@
       S.paused = false;
       S.projs.length = 0;
       S.fx.length = 0;
-      S.announce = { txt: "\u0421\u0411\u0420\u041E\u0421", t: 0, col: "#c8a040" };
+      S.announce = { txt: t("resetAnnounce"), t: 0, col: "#c8a040" };
     }
     function toggleTrainingBlock() {
       const b = S.battle;
@@ -10214,17 +10291,17 @@
       g.font = '16px "Rubik Mono One","Russo One",sans-serif';
       g.fillStyle = UI_GOLD;
       g.textAlign = "center";
-      g.fillText("\u0420\u0415\u0412\u0410\u041D\u0428?", RW / 2, 100);
+      g.fillText(t("rematchTitle"), RW / 2, 100);
       g.font = '9px "Russo One"';
       g.fillStyle = "#e8e0c0";
-      g.fillText(CH[S.lastSel.c1].name + "  VS  " + CH[S.lastSel.c2].name, RW / 2, 124);
+      g.fillText(pickName(CH[S.lastSel.c1]) + "  VS  " + pickName(CH[S.lastSel.c2]), RW / 2, 124);
       if (S.bstat) {
         g.font = '7px "Russo One"';
         g.fillStyle = "#c8a040";
-        g.fillText("\u0423\u0414\u0410\u0420\u042B: " + S.bstat.h1 + " \u2014 " + S.bstat.h2 + " \xB7 \u0423\u0420\u041E\u041D: " + Math.round(S.bstat.d1) + " \u2014 " + Math.round(S.bstat.d2), RW / 2, 162);
-        g.fillText("\u041C\u0410\u041A\u0421. \u041A\u041E\u041C\u0411\u041E: " + S.bstat.c1 + " \u2014 " + S.bstat.c2, RW / 2, 174);
+        g.fillText(t("rematchStats1", { a: S.bstat.h1, b: S.bstat.h2, c: Math.round(S.bstat.d1), d: Math.round(S.bstat.d2) }), RW / 2, 162);
+        g.fillText(t("rematchStats2", { a: S.bstat.c1, b: S.bstat.c2 }), RW / 2, 174);
       }
-      uiHint(isTouchUI() ? "P \u2014 \u0415\u0429\u0401 \u0411\u041E\u0419 \xB7 B \u2014 \u041C\u0415\u041D\u042E" : "J \u2014 \u0415\u0429\u0401 \u0411\u041E\u0419 \xB7 ESC \u2014 \u041C\u0415\u041D\u042E", 228, 8);
+      uiHint(isTouchUI() ? t("rematchHintTouch") : t("rematchHintKb"), 228, 8);
     }
     function selKey(k) {
       const s = S.sel;
@@ -10343,7 +10420,7 @@
       g.font = '16px "Russo One"';
       g.fillStyle = UI_GOLD;
       g.textAlign = "center";
-      g.fillText("\u0423\u041F\u0420\u0410\u0412\u041B\u0415\u041D\u0418\u0415", RW / 2, 20);
+      g.fillText(t("controlsTitle"), RW / 2, 20);
       panel(12, 30, 196, 176);
       panel(216, 30, 196, 176);
       g.fillStyle = "rgba(200,160,64,.22)";
@@ -10351,21 +10428,21 @@
       g.font = '10px "Russo One"';
       g.fillStyle = "#e8c040";
       g.textAlign = "center";
-      g.fillText("\u0418\u0413\u0420\u041E\u041A 1", 110, 46);
-      g.fillText("\u0418\u0413\u0420\u041E\u041A 2", 314, 46);
+      g.fillText(t("player1"), 110, 46);
+      g.fillText(t("player2"), 314, 46);
       g.font = '7px "Russo One"';
       g.fillStyle = "#e8e0c0";
       g.textAlign = "left";
-      const L1 = ["A / D \u2014 \u0445\u043E\u0434\u044C\u0431\u0430", "W \u2014 \u043F\u0440\u044B\u0436\u043E\u043A", "S \u2014 \u043F\u0440\u0438\u0441\u0435\u0434", "J \u2014 \u0443\u0434\u0430\u0440 \u0440\u0443\u043A\u043E\u0439", "K \u2014 \u0443\u0434\u0430\u0440 \u043D\u043E\u0433\u043E\u0439", "L \u2014 \u0431\u043B\u043E\u043A (\u0443\u0434\u0435\u0440\u0436\u0438\u0432\u0430\u0442\u044C)", "S + J \u2014 \u0430\u043F\u043F\u0435\u0440\u043A\u043E\u0442", "S + K \u2014 \u043F\u043E\u0434\u0441\u0435\u0447\u043A\u0430", "\u043D\u0430\u0437\u0430\u0434 + K \u2014 \u0443\u0434\u0430\u0440 \u0441 \u0440\u0430\u0437\u0432\u043E\u0440\u043E\u0442\u0430", "\u0431\u0435\u0433 + L \u2014 \u0440\u044B\u0432\u043E\u043A-\u0443\u043A\u043B\u043E\u043D", "\u0421\u041F\u0415\u04262 \u2014 \u0432\u0442\u043E\u0440\u0430\u044F \u043A\u043E\u043C\u0431\u0438\u043D\u0430\u0446\u0438\u044F"];
-      const L2 = ["\u0421\u0422\u0420\u0415\u041B\u041A\u0418 \u2014 \u0434\u0432\u0438\u0436\u0435\u043D\u0438\u0435", "\u0421\u0422\u0420\u0415\u041B\u041A\u0410 \u0412\u0412\u0415\u0420\u0425 \u2014 \u043F\u0440\u044B\u0436\u043E\u043A", "\u0421\u0422\u0420\u0415\u041B\u041A\u0410 \u0412\u041D\u0418\u0417 \u2014 \u043F\u0440\u0438\u0441\u0435\u0434", "I \u2014 \u0443\u0434\u0430\u0440 \u0440\u0443\u043A\u043E\u0439", "O \u2014 \u0443\u0434\u0430\u0440 \u043D\u043E\u0433\u043E\u0439", "P \u2014 \u0431\u043B\u043E\u043A (\u0443\u0434\u0435\u0440\u0436\u0438\u0432\u0430\u0442\u044C)", "\u0412\u041D\u0418\u0417 + I \u2014 \u0430\u043F\u043F\u0435\u0440\u043A\u043E\u0442", "\u0412\u041D\u0418\u0417 + O \u2014 \u043F\u043E\u0434\u0441\u0435\u0447\u043A\u0430", "\u043D\u0430\u0437\u0430\u0434 + O \u2014 \u0443\u0434\u0430\u0440 \u0441 \u0440\u0430\u0437\u0432\u043E\u0440\u043E\u0442\u0430", "\u0431\u0435\u0433 + P \u2014 \u0440\u044B\u0432\u043E\u043A-\u0443\u043A\u043B\u043E\u043D", "\u0421\u041F\u0415\u04262 \u2014 \u0432\u0442\u043E\u0440\u0430\u044F \u043A\u043E\u043C\u0431\u0438\u043D\u0430\u0446\u0438\u044F"];
+      const L1 = ["ctlP1Walk", "ctlP1Jump", "ctlP1Crouch", "ctlP1Punch", "ctlP1Kick", "ctlP1Block", "ctlP1Upper", "ctlP1Sweep", "ctlP1Round", "ctlP1Dash", "ctlP1Spec2"].map((k) => t(k));
+      const L2 = ["ctlP2Move", "ctlP2Jump", "ctlP2Crouch", "ctlP2Punch", "ctlP2Kick", "ctlP2Block", "ctlP2Upper", "ctlP2Sweep", "ctlP2Round", "ctlP2Dash", "ctlP2Spec2"].map((k) => t(k));
       L1.forEach((l, i) => g.fillText(l, 24, 62 + i * 12));
       L2.forEach((l, i) => g.fillText(l, 228, 62 + i * 12));
       g.font = '7px "Russo One"';
       g.fillStyle = UI_ACCENT;
       g.textAlign = "center";
-      g.fillText("\u0411\u0420\u041E\u0421\u041E\u041A: P1 \u2014 J + K \xB7 P2 \u2014 I + O \xB7 \u0412\u041D\u0418\u0417 + \u0411\u0420\u041E\u0421\u041E\u041A \u2014 \u041A\u041E\u041C\u0410\u041D\u0414\u041D\u042B\u0419", RW / 2, 212);
-      g.fillText("\u0421\u041F\u0415\u0426 \u2014 \u041D\u0410\u041F\u0420\u0410\u0412\u041B\u0415\u041D\u0418\u042F + \u041A\u041D\u041E\u041F\u041A\u0410 \xB7 \u0421\u0423\u041F\u0415\u0420 \u2014 \u0412\u041D\u0418\u0417, \u0412\u041D\u0418\u0417 + \u0423\u0414\u0410\u0420", RW / 2, 220);
-      uiHint(isTouchUI() ? "\u0424\u0410\u0422\u0410\u041B\u0418\u0422\u0418 \u2014 \u0412 \u041E\u041A\u041D\u0415 FINISH HIM \xB7 B \u2014 \u041D\u0410\u0417\u0410\u0414" : "\u0424\u0410\u0422\u0410\u041B\u0418\u0422\u0418 \u2014 \u0412 \u041E\u041A\u041D\u0415 FINISH HIM \xB7 J / ESC \u2014 \u041D\u0410\u0417\u0410\u0414", 228);
+      g.fillText(t("ctlThrow"), RW / 2, 212);
+      g.fillText(t("ctlSpec"), RW / 2, 220);
+      uiHint(isTouchUI() ? t("controlsHintTouch") : t("controlsHintKb"), 228);
     }
     function drawSelect() {
       const s = S.sel;
@@ -10373,10 +10450,10 @@
       g.font = '15px "Russo One"';
       g.fillStyle = UI_GOLD;
       g.textAlign = "center";
-      g.fillText("\u0412\u042B\u0411\u041E\u0420 \u0411\u041E\u0419\u0426\u0410", RW / 2, 16);
+      g.fillText(t("selectTitle"), RW / 2, 16);
       g.font = '7px "Russo One"';
       g.fillStyle = "#807850";
-      const hdr = s.mode === "training" ? "\u0412\u042B\u0411\u0415\u0420\u0418 \u0411\u041E\u0419\u0426\u0410 \u0414\u041B\u042F \u0422\u0420\u0415\u041D\u0418\u0420\u041E\u0412\u041A\u0418" : s.mode === "arcade" ? s.ph === 2 ? "\u0421\u041B\u041E\u0416\u041D\u041E\u0421\u0422\u042C \u0410\u0420\u041A\u0410\u0414\u042B" : loadArcRun() ? "\u041D\u041E\u0412\u0410\u042F \u0410\u0420\u041A\u0410\u0414\u0410 \u0417\u0410\u041C\u0415\u041D\u0418\u0422 \u0421\u041E\u0425\u0420\u0410\u041D\u0401\u041D\u041D\u0423\u042E" : "\u0412\u042B\u0411\u0415\u0420\u0418 \u0411\u041E\u0419\u0426\u0410 \u2014 " + ARC_TOTAL + " \u0411\u041E\u0401\u0412 \xB7 \u0411\u041E\u0421\u0421 \u0412 \u0424\u0418\u041D\u0410\u041B\u0415" : s.ph === 2 ? "\u041F\u041E\u0414\u0413\u041E\u0422\u041E\u0412\u041A\u0410 \u041A \u0411\u041E\u042E" : s.mode === "cpu" ? s.ph === 0 ? "\u0412\u042B\u0411\u0415\u0420\u0418 \u0421\u0412\u041E\u0415\u0413\u041E \u0411\u041E\u0419\u0426\u0410" : "\u0412\u042B\u0411\u0415\u0420\u0418 \u0421\u041E\u041F\u0415\u0420\u041D\u0418\u041A\u0410" : "P1: WASD + J \xB7 P2: \u0421\u0422\u0420\u0415\u041B\u041A\u0418 + I";
+      const hdr = s.mode === "training" ? t("hdrTraining") : s.mode === "arcade" ? s.ph === 2 ? t("hdrArcDiff") : loadArcRun() ? t("hdrArcNew") : t("hdrArc", { n: ARC_TOTAL }) : s.ph === 2 ? t("hdrPrep") : s.mode === "cpu" ? s.ph === 0 ? t("hdrOwn") : t("hdrOpponent") : t("hdr2p");
       g.fillText(hdr, RW / 2, 27);
       for (let i = 0; i < CH.length; i++) {
         const x = 12 + i % 5 * 37, y = 36 + (i / 5 | 0) * 46;
@@ -10405,13 +10482,13 @@
       g.textAlign = "left";
       const lx = isTouchUI() ? 34 : 12;
       g.fillStyle = "#e02020";
-      g.fillText("P1: " + CH[s.c1].name, lx, 187);
+      g.fillText("P1: " + pickName(CH[s.c1]), lx, 187);
       if (s.mode === "training") {
         g.fillStyle = UI_MUTED;
-        g.fillText("\u041C\u0410\u041D\u0415\u041A\u0415\u041D: \u041F\u0410\u0421\u0421\u0418\u0412\u041D\u042B\u0419", lx, 197);
+        g.fillText(t("dummyPassive"), lx, 197);
       } else if (s.mode !== "arcade") {
         g.fillStyle = UI_BLUE;
-        g.fillText((s.mode === "2p" ? "P2" : "CPU") + ": " + CH[s.c2].name, lx, 197);
+        g.fillText((s.mode === "2p" ? "P2" : "CPU") + ": " + pickName(CH[s.c2]), lx, 197);
       }
       g.fillStyle = "rgba(200,160,64,.22)";
       g.fillRect(196, 34, 1, 150);
@@ -10424,10 +10501,10 @@
       g.font = '13px "Rubik Mono One","Russo One",sans-serif';
       g.fillStyle = "#e8e0c0";
       g.textAlign = "left";
-      g.fillText(d.name, 298, 52);
+      g.fillText(pickName(d), 298, 52);
       g.font = '7px "Russo One"';
       g.fillStyle = d.acc;
-      g.fillText(RANGED.includes(d.id) ? "\u0414\u0410\u041B\u042C\u041D\u0418\u0419 \u0411\u041E\u0419" : "\u0411\u041B\u0418\u0416\u041D\u0418\u0419 \u0411\u041E\u0419", 298, 63);
+      g.fillText(t(RANGED.includes(d.id) ? "ranged" : "melee"), 298, 63);
       if (s.ph !== 2) {
         drawFake(cur, 242, 176, 1.35, -1);
         g.strokeStyle = "rgba(200,160,64,.25)";
@@ -10450,15 +10527,15 @@
         });
         g.font = '7px "Russo One"';
         g.fillStyle = "#e8c040";
-        g.fillText("\u0421\u041F\u0415\u0426: " + d.specN, 298, 116);
+        g.fillText(t("specLine", { name: pick(d, "specN") }), 298, 116);
         g.fillText("[" + seqTxt(d.spec, seqP2, 1, seqGeneric) + "]", 298, 125);
         g.fillStyle = "#c8a040";
-        g.fillText("\u0421\u041F\u0415\u04262: " + d.spec2N, 298, 136);
+        g.fillText(t("spec2Line", { name: pick(d, "spec2N") }), 298, 136);
         g.fillText("[" + seqTxt(d.spec2, seqP2, 1, seqGeneric) + "]", 298, 145);
         g.fillStyle = "#e8c040";
-        g.fillText("\u0421\u0423\u041F\u0415\u0420: " + d.sup, 298, 157);
+        g.fillText(t("superLine", { name: pick(d, "sup") }), 298, 157);
         g.fillStyle = "#807850";
-        g.fillText("\u0424\u0410\u0422\u0410\u041B\u0418\u0422\u0418: \u0421\u0415\u041A\u0420\u0415\u0422", 298, 169);
+        g.fillText(t("fatalitySecret"), 298, 169);
       } else {
         panel(206, 80, 204, 96);
         drawPort(d, 240, 100, 0.8);
@@ -10467,14 +10544,14 @@
         g.font = '8px "Russo One"';
         g.fillStyle = "#e8c040";
         g.textAlign = "center";
-        g.fillText(s.mode === "arcade" ? "\u0421\u041B\u041E\u0416\u041D\u041E\u0421\u0422\u042C \u0410\u0420\u041A\u0410\u0414\u042B" : "\u041D\u0410\u0421\u0422\u0420\u041E\u0419\u041A\u0410 \u0411\u041E\u042F", 333, 94);
+        g.fillText(t(s.mode === "arcade" ? "hdrArcDiff" : "fightSetup"), 333, 94);
         if (s.mode === "cpu" || s.mode === "arcade") {
           if (s.row === 0) {
             g.fillStyle = "rgba(224,32,32,.10)";
             g.fillRect(264, 107, 140, 16);
           }
           g.fillStyle = s.row === 0 ? blink() ? "#fff" : "#e02020" : "#c8a040";
-          g.fillText("\u0421\u041B\u041E\u0416\u041D\u041E\u0421\u0422\u042C: " + AI_DIFF_NAMES[s.diff], 334, 120);
+          g.fillText(t("difficulty", { name: aiDiffName(s.diff) }), 334, 120);
         }
         if (s.mode !== "arcade" && s.row === 1) {
           g.fillStyle = "rgba(224,32,32,.10)";
@@ -10482,17 +10559,17 @@
         }
         if (s.mode === "arcade") {
           g.fillStyle = "#807850";
-          g.fillText("\u0421\u0415\u0420\u0418\u042F: " + ARC_TOTAL + " \u0411\u041E\u0419\u0426\u041E\u0412 + \u0424\u0418\u041D\u0410\u041B\u042C\u041D\u042B\u0419 \u0411\u041E\u0421\u0421", 334, 138);
+          g.fillText(t("series", { n: ARC_TOTAL }), 334, 138);
         } else {
           g.fillStyle = s.row === 1 ? blink() ? "#fff" : "#e02020" : "#c8a040";
-          g.fillText("\u0410\u0420\u0415\u041D\u0410: " + (s.ar < 0 ? "\u0410\u0420\u0415\u041D\u0410 \u0411\u041E\u0419\u0426\u0410" : AR[s.ar].n), 334, s.mode === "cpu" ? 138 : 128);
+          g.fillText(t("arenaLine", { name: s.ar < 0 ? t("arenaFighter") : pickArena(AR[s.ar]) }), 334, s.mode === "cpu" ? 138 : 128);
         }
         g.font = '7px "Russo One"';
         g.fillStyle = "#807850";
-        g.fillText(s.mode === "arcade" ? isTouchUI() ? "B \u2014 \u041D\u0410\u0417\u0410\u0414 \xB7 D-PAD \u2014 \u0421\u041B\u041E\u0416\u041D\u041E\u0421\u0422\u042C" : "A/D \u2014 \u0421\u041B\u041E\u0416\u041D\u041E\u0421\u0422\u042C \xB7 ESC \u2014 \u041D\u0410\u0417\u0410\u0414" : isTouchUI() ? "D-PAD \u2014 \u0421\u0422\u0420\u041E\u041A\u0410/\u0417\u041D\u0410\u0427\u0415\u041D\u0418\u0415" : "W/S \u2014 \u0421\u0422\u0420\u041E\u041A\u0410 \xB7 A/D \u2014 \u0418\u0417\u041C\u0415\u041D\u0418\u0422\u042C", 333, 156);
-        g.fillText(isTouchUI() ? "P \u2014 \u0421\u0422\u0410\u0420\u0422" : "J \u2014 \u0421\u0422\u0410\u0420\u0422", 333, 166);
+        g.fillText(s.mode === "arcade" ? isTouchUI() ? t("selHintArcTouch") : t("selHintArcKb") : isTouchUI() ? t("selHintSetupTouch") : t("selHintSetupKb"), 333, 156);
+        g.fillText(isTouchUI() ? t("startTouch") : t("startKb"), 333, 166);
       }
-      uiHint(isTouchUI() ? "P \u2014 \u041F\u041E\u0414\u0422\u0412\u0415\u0420\u0414\u0418\u0422\u042C \xB7 B \u2014 \u041D\u0410\u0417\u0410\u0414" : "J \u2014 \u041F\u041E\u0414\u0422\u0412\u0415\u0420\u0414\u0418\u0422\u042C \xB7 ESC \u2014 \u041D\u0410\u0417\u0410\u0414", 228);
+      uiHint(isTouchUI() ? t("confirmTouch") : t("confirmKb"), 228);
     }
     function drawVS() {
       bgFill();
@@ -10516,7 +10593,7 @@
         g.font = '8px "Russo One"';
         g.textAlign = "center";
         g.fillStyle = boss ? blink() ? "#e02020" : "#e8c040" : "#e8c040";
-        g.fillText(boss ? "\u0424\u0418\u041D\u0410\u041B\u042C\u041D\u042B\u0419 \u0411\u041E\u0421\u0421" : "\u0421\u0422\u0423\u041F\u0415\u041D\u042C " + (S.lStep + 1) + " \u0418\u0417 " + total, RW / 2, 21);
+        g.fillText(boss ? t("finalBoss") : t("stage", { i: S.lStep + 1, n: total }), RW / 2, 21);
       }
       panel(10, 30, 150, 120);
       panel(RW - 160, 30, 150, 120);
@@ -10532,20 +10609,20 @@
       g.font = '10px "Russo One"';
       g.textAlign = "center";
       g.fillStyle = "#e02020";
-      g.fillText(S.battle.p1.def.name, 85, 145);
+      g.fillText(pickName(S.battle.p1.def), 85, 145);
       g.fillStyle = UI_BLUE;
-      g.fillText(S.battle.p2.def.name + (S.battle.p2.ctrl.ai ? " [CPU]" : ""), RW - 85, 145);
+      g.fillText(pickName(S.battle.p2.def) + (S.battle.p2.ctrl.ai ? " [CPU]" : ""), RW - 85, 145);
       if (S.battle.mode === "cpu" && S.lastSel) {
         g.font = '7px "Russo One"';
         g.fillStyle = "#c8a040";
         g.textAlign = "center";
-        g.fillText("\u0421\u041B\u041E\u0416\u041D\u041E\u0421\u0422\u042C: " + AI_DIFF_NAMES[S.lastSel.diff], RW / 2, 190);
+        g.fillText(t("difficulty", { name: aiDiffName(S.lastSel.diff) }), RW / 2, 190);
       }
       if (S.battle.mode === "arcade") {
         g.font = '7px "Russo One"';
         g.fillStyle = "#c8a040";
         g.textAlign = "center";
-        g.fillText("\u0421\u041B\u041E\u0416\u041D\u041E\u0421\u0422\u042C: " + AI_DIFF_NAMES[S.arcDiff], RW / 2, 190);
+        g.fillText(t("difficulty", { name: aiDiffName(S.arcDiff) }), RW / 2, 190);
       }
       g.font = '40px "Russo One"';
       g.fillStyle = "#000";
@@ -10556,17 +10633,17 @@
       g.font = '8px "Russo One"';
       g.fillStyle = "#e8c040";
       g.textAlign = "center";
-      g.fillText("\u0410\u0420\u0415\u041D\u0410: " + AR[S.battle.arena].n, RW / 2, 170);
+      g.fillText(t("arenaLine", { name: pickArena(AR[S.battle.arena]) }), RW / 2, 170);
       if (S.vsEscT > 0) {
-        uiHint(isTouchUI() ? "\u0415\u0429\u0401 \u0420\u0410\u0417 B \u2014 \u041F\u041E\u041A\u0418\u041D\u0423\u0422\u042C \u0422\u0423\u0420\u041D\u0418\u0420" : "\u0415\u0429\u0401 \u0420\u0410\u0417 ESC \u2014 \u041F\u041E\u041A\u0418\u041D\u0423\u0422\u042C \u0422\u0423\u0420\u041D\u0418\u0420", 202, 8, UI_RED);
+        uiHint(isTouchUI() ? t("vsQuitTouch") : t("vsQuitKb"), 202, 8, UI_RED);
       } else if (S.vsT > 50) {
-        uiHint(isTouchUI() ? "P \u2014 \u041D\u0410\u0427\u0410\u0422\u042C \u0411\u041E\u0419" : "J \u2014 \u041D\u0410\u0427\u0410\u0422\u042C \u0411\u041E\u0419", 228, 9, UI_TEXT);
+        uiHint(isTouchUI() ? t("vsStartTouch") : t("vsStartKb"), 228, 9, UI_TEXT);
       }
     }
     function arcEnding() {
       const d = CH[S.arcP1] || CH[0];
       const e = ENDINGS.find((item) => item.id === d.id);
-      return { fighter: d, ending: e || { title: "\u0422\u0423\u0420\u041D\u0418\u0420 \u0417\u0410\u0412\u0415\u0420\u0428\u0401\u041D", lines: ["\u0410\u0440\u0435\u043D\u0430 \u043E\u043F\u0443\u0441\u0442\u0435\u043B\u0430.", "\u041F\u043E\u0431\u0435\u0434\u0438\u0442\u0435\u043B\u044C \u0443\u0445\u043E\u0434\u0438\u0442 \u0432 \u0442\u0438\u0448\u0438\u043D\u0443."], col: "#e8c040" } };
+      return { fighter: d, ending: e || { title: t("endingDefaultTitle"), lines: [t("endingDefault1"), t("endingDefault2")], col: "#e8c040" } };
     }
     function drawEnd() {
       bgFill();
@@ -10574,8 +10651,9 @@
       g.font = '10px "Russo One"';
       g.fillStyle = "#e8c040";
       g.textAlign = "center";
-      g.fillText("\u041F\u041E\u0411\u0415\u0414\u0418\u0422\u0415\u041B\u042C \u0422\u0423\u0420\u041D\u0418\u0420\u0410", RW / 2, 30);
+      g.fillText(t("endingWinner"), RW / 2, 30);
       const { fighter: d, ending: e } = arcEnding();
+      const ee = pickEnding(e);
       const halo = g.createRadialGradient(RW / 2, 100, 8, RW / 2, 100, 68);
       halo.addColorStop(0, e.col);
       halo.addColorStop(0.55, e.col);
@@ -10588,32 +10666,32 @@
       drawPort(d, RW / 2, 94, 2.1);
       g.font = '16px "Russo One"';
       g.fillStyle = "#e8e0c0";
-      g.fillText(d.name, RW / 2, 146);
+      g.fillText(pickName(d), RW / 2, 146);
       g.font = '9px "Russo One"';
       g.fillStyle = e.col;
-      g.fillText(e.title, RW / 2, 166);
+      g.fillText(ee.title, RW / 2, 166);
       g.font = '7px "Russo One"';
       g.fillStyle = "#c8a040";
-      const lines = (e.lines || []).filter((l) => typeof l === "string" && l.trim()).slice(0, 2);
+      const lines = (ee.lines || []).filter((l) => typeof l === "string" && l.trim()).slice(0, 2);
       for (let i = 0; i < lines.length; i++) g.fillText(lines[i], RW / 2, 182 + i * 12);
       g.font = '7px "Russo One"';
       g.fillStyle = "#807850";
-      g.fillText("\u041A\u0410\u0419\u0417\u0415\u0420-\u041F\u0420\u0410\u0419\u041C \u041F\u041E\u0412\u0415\u0420\u0416\u0415\u041D", RW / 2, 212);
-      uiHint(isTouchUI() ? "P \u2014 \u0412 \u041C\u0415\u041D\u042E" : "J \u2014 \u0412 \u041C\u0415\u041D\u042E", 228, 8);
+      g.fillText(t("endingBossDown", { name: pickName(BOSS) }), RW / 2, 212);
+      uiHint(isTouchUI() ? t("endingToMenuTouch") : t("endingToMenuKb"), 228, 8);
     }
     function drawTop() {
       bgFill();
       g.font = '15px "Russo One"';
       g.fillStyle = UI_GOLD;
       g.textAlign = "center";
-      g.fillText("\u0417\u0410\u041B \u0421\u041B\u0410\u0412\u042B", RW / 2, 24);
+      g.fillText(t("menuTop"), RW / 2, 24);
       panel(102, 40, 220, 170);
       const tp = TOP();
       if (!tp.length) {
         g.font = '8px "Russo One"';
         g.fillStyle = "#807850";
-        g.fillText("\u0420\u0415\u041A\u041E\u0420\u0414\u041E\u0412 \u041F\u041E\u041A\u0410 \u041D\u0415\u0422", RW / 2, 120);
-        g.fillText("\u041F\u0420\u041E\u0419\u0414\u0418 \u0410\u0420\u041A\u0410\u0414\u0423 \u2014 \u0418\u041C\u042F \u0417\u0414\u0415\u0421\u042C", RW / 2, 134);
+        g.fillText(t("topEmpty1"), RW / 2, 120);
+        g.fillText(t("topEmpty2"), RW / 2, 134);
       } else tp.forEach((e, i) => {
         const y = 66 + i * 28;
         g.textAlign = "left";
@@ -10621,7 +10699,7 @@
         g.fillStyle = i === 0 ? blink() ? "#e04020" : "#e8c040" : "#e8e0c0";
         g.fillText(i + 1 + ".", 128, y);
         g.fillStyle = i === 0 ? "#e8c040" : "#e8e0c0";
-        g.fillText(CH[e.id].name, 152, y);
+        g.fillText(pickName(CH[e.id]), 152, y);
         g.textAlign = "right";
         g.fillStyle = "#c8a040";
         g.fillText(e.step + " / " + ARC_TOTAL, 300, y);
@@ -10631,24 +10709,24 @@
           g.fillText(e.date.slice(8, 10) + "." + e.date.slice(5, 7) + "." + e.date.slice(2, 4), 300, y + 9);
         }
       });
-      uiHint(isTouchUI() ? "P / B \u2014 \u041D\u0410\u0417\u0410\u0414" : "J / ESC \u2014 \u041D\u0410\u0417\u0410\u0414", 228, 8);
+      uiHint(isTouchUI() ? t("topBackTouch") : t("topBackKb"), 228, 8);
     }
     function drawOver() {
       bgFill();
       g.font = '28px "Rubik Mono One","Russo One",sans-serif';
       g.textAlign = "center";
       g.fillStyle = "#000";
-      g.fillText("\u0418\u0413\u0420\u0410 \u041E\u041A\u041E\u041D\u0427\u0415\u041D\u0410", RW / 2 + 2, 112);
+      g.fillText(t("gameOverTitle"), RW / 2 + 2, 112);
       g.fillStyle = "#e02020";
-      g.fillText("\u0418\u0413\u0420\u0410 \u041E\u041A\u041E\u041D\u0427\u0415\u041D\u0410", RW / 2, 110);
+      g.fillText(t("gameOverTitle"), RW / 2, 110);
       g.font = '9px "Russo One"';
       g.fillStyle = "#e8e0c0";
-      g.fillText("\u0422\u0443\u0440\u043D\u0438\u0440 \u043D\u0435 \u043F\u0440\u043E\u0449\u0430\u0435\u0442 \u0441\u043B\u0430\u0431\u043E\u0441\u0442\u0438.", RW / 2, 140);
-      uiHint(isTouchUI() ? "P \u2014 \u0412 \u041C\u0415\u041D\u042E" : "J \u2014 \u0412 \u041C\u0415\u041D\u042E", 228, 8);
+      g.fillText(t("gameOverLine"), RW / 2, 140);
+      uiHint(isTouchUI() ? t("endingToMenuTouch") : t("endingToMenuKb"), 228, 8);
     }
     function drawCont() {
       bgFill();
-      bigText("\u041F\u0420\u041E\u0414\u041E\u041B\u0416\u0418\u0422\u042C?", 84, "#e8c040", 1.1);
+      bigText(t("continueTitle"), 84, "#e8c040", 1.1);
       const n = Math.max(0, Math.ceil(S.contT / 60));
       const sc = 1 + 0.15 * Math.sin(S.FRAME * 0.3);
       g.save();
@@ -10661,7 +10739,7 @@
       g.fillStyle = "#e02020";
       g.fillText("" + n, 0, 0);
       g.restore();
-      uiHint(isTouchUI() ? "P \u2014 \u0414\u0410 \xB7 B \u2014 \u0412 \u041C\u0415\u041D\u042E" : "J \u2014 \u0414\u0410 \xB7 ESC \u2014 \u0412 \u041C\u0415\u041D\u042E", 228, 10, UI_TEXT);
+      uiHint(isTouchUI() ? t("continueHintTouch") : t("continueHintKb"), 228, 10, UI_TEXT);
     }
     const SK = ["....SSSSSSSS....", "..SSSSSSSSSSSS..", ".SSSSSSSSSSSSSS.", ".SSSSSSSSSSSSSS.", "SSSSSSSSSSSSSSS", "SSSSSSSSSSSSSSSS", "SSSSSSSSSSSSSSSS", "SSEESSSSSSEESSSS", "SSEESSSSSSEESSSS", "SSSSSSSSSSSSSSSS", ".SSSSSDDDSSSSSS.", "..SSDDDDDDDSS...", "...TDTDTDTDT....", "....SSSSSSSS...."];
     function _drawSkull(cx, cy, px) {
@@ -10685,18 +10763,18 @@
           g.font = '8px "Russo One"';
           g.fillStyle = UI_ACCENT;
           g.textAlign = "center";
-          g.fillText("\u0420\u0415\u041A\u041E\u0420\u0414: " + CH[tp[0].id].name + " \u2014 " + tp[0].step + " / " + ARC_TOTAL, RW / 2, 198);
+          g.fillText(t("titleRecord", { name: pickName(CH[tp[0].id]), step: tp[0].step, total: ARC_TOTAL }), RW / 2, 198);
         } else {
           g.font = '7px "Russo One"';
           g.fillStyle = UI_MUTED;
           g.textAlign = "center";
-          g.fillText(CH.length + " \u0411\u041E\u0419\u0426\u041E\u0412 \xB7 " + AR.length + " \u0410\u0420\u0415\u041D \xB7 \u041E\u0414\u0418\u041D \u041F\u041E\u0411\u0415\u0414\u0418\u0422\u0415\u041B\u042C", RW / 2, 198);
+          g.fillText(t("titleStats", { fighters: CH.length, arenas: AR.length }), RW / 2, 198);
         }
       } catch (e) {
       }
       g.fillStyle = "rgba(200,160,64,.22)";
       g.fillRect(RW / 2 - 58, 207, 116, 1);
-      uiHint(isTouchUI() ? "\u041A\u041E\u0421\u041D\u0418\u0421\u042C \u042D\u041A\u0420\u0410\u041D\u0410" : "\u041D\u0410\u0416\u041C\u0418 \u041B\u042E\u0411\u0423\u042E \u041A\u041B\u0410\u0412\u0418\u0428\u0423", 228, 11, UI_TEXT);
+      uiHint(isTouchUI() ? t("titleTapTouch") : t("titleTapKb"), 228, 11, UI_TEXT);
     }
     function drawMenu() {
       uiArt.drawMenuBackground(g, S.FRAME, OPT.reduce);
@@ -10771,7 +10849,7 @@
       g.font = '7px "Russo One"';
       g.fillStyle = UI_MUTED;
       g.textAlign = "center";
-      g.fillText("\u041F\u0420\u0415\u0422\u0415\u041D\u0414\u0415\u041D\u0422 " + (si + 1) + " / " + CH.length, 324, 68);
+      g.fillText(t("menuContender", { i: si + 1, n: CH.length }), 324, 68);
       drawFake(si, 324, 179, 1.08, -1);
       g.fillStyle = "rgba(0,0,0,.72)";
       g.fillRect(248, 181, 152, 24);
@@ -10780,11 +10858,11 @@
       g.font = '9px "Russo One"';
       g.fillStyle = "#f0e8d0";
       g.textAlign = "center";
-      g.fillText(d.name, 324, 192);
+      g.fillText(pickName(d), 324, 192);
       g.font = '7px "Russo One"';
       g.fillStyle = d.acc;
-      g.fillText(RANGED.includes(d.id) ? "\u0414\u0410\u041B\u042C\u041D\u0418\u0419 \u0411\u041E\u0419" : "\u0411\u041B\u0418\u0416\u041D\u0418\u0419 \u0411\u041E\u0419", 324, 201);
-      uiHint(isTouchUI() ? "D-PAD \u2014 \u0412\u042B\u0411\u041E\u0420 \xB7 P \u2014 \u041F\u041E\u0414\u0422\u0412\u0415\u0420\u0414\u0418\u0422\u042C" : "W/S \u2014 \u0412\u042B\u0411\u041E\u0420 \xB7 J \u2014 \u041F\u041E\u0414\u0422\u0412\u0415\u0420\u0414\u0418\u0422\u042C \xB7 M \u2014 \u0417\u0412\u0423\u041A: " + (AU.on ? "\u0412\u041A\u041B" : "\u0412\u042B\u041A\u041B"), 228, 8);
+      g.fillText(t(RANGED.includes(d.id) ? "ranged" : "melee"), 324, 201);
+      uiHint(isTouchUI() ? t("menuHintTouch") : t("menuHintKb", { v: AU.on ? t("on") : t("off") }), 228, 8);
     }
     function settingsIcon(kind, x, y, on) {
       g.save();
@@ -10832,6 +10910,12 @@
         g.ellipse(4, 4, 4, 2, 0, 0, 7);
         g.stroke();
         g.fillRect(3, 3, 2, 2);
+      } else if (kind === "lang") {
+        g.beginPath();
+        g.arc(4, 4, 3.5, 0, 7);
+        g.stroke();
+        g.fillRect(1, 3.5, 6, 1);
+        g.fillRect(3.5, 1, 1, 6);
       } else {
         g.fillRect(1, 3, 5, 1);
         g.beginPath();
@@ -10847,12 +10931,12 @@
       g.font = '16px "Russo One"';
       g.textAlign = "center";
       g.fillStyle = UI_GOLD;
-      g.fillText("\u041D\u0410\u0421\u0422\u0420\u041E\u0419\u041A\u0418", RW / 2, 24);
+      g.fillText(t("settingsTitle"), RW / 2, 24);
       panel(30, 50, RW - 60, 158);
       g.fillStyle = "rgba(200,160,64,.16)";
       g.fillRect(52, 110, RW - 104, 1);
       g.fillRect(52, 174, RW - 104, 1);
-      const items = settingsItems(), kinds = ["sound", "voice", "volume", "crt", "blood", "shake", "motion", "back"];
+      const items = settingsItems(), kinds = ["sound", "voice", "volume", "crt", "blood", "shake", "motion", "lang", "back"];
       const y0 = 70, step2 = 16;
       items.forEach((it, i) => {
         const y = y0 + i * step2, on = i === S.settingsIdx;
@@ -10869,7 +10953,7 @@
         g.textAlign = "center";
         g.fillText((on ? "> " : "") + it, RW / 2, y);
       });
-      uiHint(isTouchUI() ? "D-PAD \u2014 \u0412\u042B\u0411\u041E\u0420/\u0418\u0417\u041C\u0415\u041D\u0418\u0422\u042C \xB7 P \u2014 \u041F\u0415\u0420\u0415\u041A\u041B\u042E\u0427\u0418\u0422\u042C \xB7 B \u2014 \u041D\u0410\u0417\u0410\u0414" : "W/S \u2014 \u0412\u042B\u0411\u041E\u0420 \xB7 A/D \u2014 \u0418\u0417\u041C\u0415\u041D\u0418\u0422\u042C \xB7 J \u2014 \u041F\u0415\u0420\u0415\u041A\u041B\u042E\u0427\u0418\u0422\u042C \xB7 ESC \u2014 \u041D\u0410\u0417\u0410\u0414", 228);
+      uiHint(isTouchUI() ? t("settingsHintTouch") : t("settingsHintKb"), 228);
     }
     function drawPause() {
       g.fillStyle = "rgba(0,0,0,.72)";
@@ -10878,7 +10962,7 @@
       g.font = '13px "Russo One"';
       g.fillStyle = UI_GOLD;
       g.textAlign = "center";
-      g.fillText("\u041F\u0410\u0423\u0417\u0410", RW / 2, 60);
+      g.fillText(t("pauseTitle"), RW / 2, 60);
       g.fillStyle = "rgba(200,160,64,.38)";
       g.fillRect(24, 68, RW - 48, 1);
       g.fillStyle = "rgba(0,0,0,.28)";
@@ -10905,53 +10989,53 @@
         g.font = '8px "Russo One"';
         g.fillStyle = d.acc;
         g.textAlign = "center";
-        g.fillText(d.name, x, 88);
+        g.fillText(pickName(d), x, 88);
         g.fillStyle = "rgba(200,160,64,.22)";
         g.fillRect(x - 56, 92, 112, 1);
         if (S.battle.mode === "training" && p2) {
           g.font = '8px "Russo One"';
           g.fillStyle = "#e8e0c0";
-          g.fillText("\u041F\u0410\u0421\u0421\u0418\u0412\u041D\u042B\u0419", x, 110);
+          g.fillText(t("trainingPassive"), x, 110);
           g.font = '7px "Russo One"';
           g.fillStyle = "#807850";
-          g.fillText("\u041D\u0415 \u0410\u0422\u0410\u041A\u0423\u0415\u0422", x, 124);
+          g.fillText(t("trainingNoAttack"), x, 124);
           g.fillStyle = "#c8a040";
-          g.fillText(isTouchUI() ? "B \u2014 \u0411\u041B\u041E\u041A" : "T \u2014 \u0411\u041B\u041E\u041A", x, 140);
-          g.fillText(isTouchUI() ? "\u2161 \u2014 \u041F\u0420\u0418\u0401\u041C\u042B" : "R \u2014 \u0421\u0411\u0420\u041E\u0421", x, 154);
+          g.fillText(isTouchUI() ? t("pauseBlockTouch") : t("pauseBlockKb"), x, 140);
+          g.fillText(isTouchUI() ? t("pauseMovesTouch") : t("pauseResetKb"), x, 154);
           return;
         }
         g.font = '7px "Russo One"';
         g.fillStyle = "#e8e0c0";
-        g.fillText("\u0421\u041F\u0415\u0426: " + d.specN, x, 104);
+        g.fillText(t("specLine", { name: pick(d, "specN") }), x, 104);
         g.fillStyle = "#c8a040";
         g.fillText("[" + seqTxt(d.spec, p2, f.face) + "]", x, 113);
         g.fillStyle = "#e8e0c0";
-        g.fillText("\u0421\u041F\u0415\u04262: " + d.spec2N, x, 122);
+        g.fillText(t("spec2Line", { name: pick(d, "spec2N") }), x, 122);
         g.fillStyle = "#c8a040";
         g.fillText("[" + seqTxt(d.spec2, p2, f.face) + "]", x, 131);
         g.fillStyle = "#e8e0c0";
-        g.fillText("\u0421\u0423\u041F\u0415\u0420: " + d.sup, x, 141);
+        g.fillText(t("superLine", { name: pick(d, "sup") }), x, 141);
         g.fillStyle = "#c8a040";
-        g.fillText("[" + seqTxt("DDP", p2, f.face) + "] \u043F\u0440\u0438 \u044F\u0440\u043E\u0441\u0442\u0438 100", x, 150);
+        g.fillText(t("rage100", { seq: seqTxt("DDP", p2, f.face) }), x, 150);
         g.font = '6px "Russo One"';
         g.fillStyle = "#e8e0c0";
-        g.fillText("\u0424\u0410\u0422\u0410\u041B\u0418\u0422\u0418: " + (d.fatN || "\u2014"), x, 161);
+        g.fillText(t("fatalityLine", { name: pick(d, "fatN") || "\u2014" }), x, 161);
         g.font = '7px "Russo One"';
         g.fillStyle = "#c8a040";
         g.fillText("[" + seqTxt(d.fat, p2, f.face) + "]", x, 168);
         g.fillStyle = "#e8e0c0";
-        g.fillText("\u0411\u0420\u041E\u0421\u041E\u041A [P+K]: " + (d.throwN || "\u0417\u0410\u0425\u0412\u0410\u0422"), x, 178, 118);
+        g.fillText(t("throwLine", { name: pick(d, "throwN") || t("grabName") }), x, 178, 118);
         g.fillStyle = "#c8a040";
-        g.fillText("\u0417\u0410\u0425\u0412\u0410\u0422: " + seqTxt("DPK", p2, f.face).replace(/ /g, "") + (d.grappler ? " \xB7 " + seqTxt("RPK", p2, f.face).replace(/ /g, "") : ""), x, 187);
+        g.fillText(t("grabLine", { seq: seqTxt("DPK", p2, f.face).replace(/ /g, "") + (d.grappler ? " \xB7 " + seqTxt("RPK", p2, f.face).replace(/ /g, "") : "") }), x, 187);
         g.fillStyle = "#e8e0c0";
-        g.fillText("\u0426\u0415\u041F\u042C: " + d.target.seq.split("").join("+"), x, 196);
+        g.fillText(t("chainLine", { seq: d.target.seq.split("").join("+") }), x, 196);
         g.font = '6px "Russo One"';
         g.fillStyle = "#807850";
         g.fillText("P " + Math.round(d.norm.punch.d * d.dmg) + "/" + Math.round(d.norm.punch.rng * d.bulk) + " \xB7 K " + Math.round(d.norm.kick.d * d.dmg) + "/" + Math.round(d.norm.kick.rng * d.bulk) + " \xB7 RH " + Math.round(d.norm.rh.d * d.dmg) + "/" + Math.round(d.norm.rh.rng * d.bulk), x, 205);
       };
       ab(S.battle.p1, 209);
       ab(S.battle.p2, 341);
-      uiHint(isTouchUI() ? "P \u2014 \u0412\u042B\u0411\u041E\u0420/\u0413\u0420\u041E\u041C\u041A\u041E\u0421\u0422\u042C \xB7 B \u2014 \u0417\u0410\u041A\u0420\u042B\u0422\u042C" : "J \u2014 \u0412\u042B\u0411\u041E\u0420 \xB7 A/D \u2014 \u0413\u0420\u041E\u041C\u041A\u041E\u0421\u0422\u042C \xB7 ESC \u2014 \u0417\u0410\u041A\u0420\u042B\u0422\u042C", 228);
+      uiHint(isTouchUI() ? t("pauseHintTouch") : t("pauseHintKb"), 228);
     }
     function tuneScale(dt) {
       perfLast = dt;
@@ -11063,7 +11147,7 @@
       } else {
         updParts();
         if (["title", "menu", "continue", "gameover", "top"].includes(S.GAME) && S.FRAME % 3 === 0)
-          S.parts.push({ x: rnd(0, RW), y: RH + 4, vx: rnd(-0.2, 0.2), vy: -rnd(0.6, 1.4), c: pick(["#f06020", "#c84018", "#f0a030"]), l: rnd(60, 140), s: rnd(1, 2), gv: -5e-3 });
+          S.parts.push({ x: rnd(0, RW), y: RH + 4, vx: rnd(-0.2, 0.2), vy: -rnd(0.6, 1.4), c: pick2(["#f06020", "#c84018", "#f0a030"]), l: rnd(60, 140), s: rnd(1, 2), gv: -5e-3 });
       }
       if (S.GAME === "continue") {
         S.contT--;
@@ -11229,7 +11313,7 @@
         g.font = '12px "Russo One"';
         g.textAlign = "center";
         g.fillStyle = f.combo >= 5 ? "#e02020" : f.combo >= 3 ? "#f08020" : "#e8c040";
-        g.fillText("\u041A\u041E\u041C\u0411\u041E x" + f.combo, 0, 0);
+        g.fillText(t("combo", { n: f.combo }), 0, 0);
         g.restore();
       }
       if (b.phase === "finish") drawFatalPanel(b);
@@ -11237,27 +11321,27 @@
         g.font = '8px "Russo One"';
         g.fillStyle = "#e8e0c0";
         g.textAlign = "center";
-        g.fillText(isTouchUI() ? "P \u2014 \u041F\u0420\u041E\u041F\u0423\u0421\u0422\u0418\u0422\u042C" : "J \u2014 \u041F\u0420\u041E\u041F\u0423\u0421\u0422\u0418\u0422\u042C", RW / 2, 232);
+        g.fillText(isTouchUI() ? t("skipTouch") : t("skipKb"), RW / 2, 232);
       }
       if (b.mode === "training") {
         const ik = { L: "\u2190", R: "\u2192", U: "\u2191", D: "\u2193", P: "P", K: "K" }, recent = b.p1.ctrl.buf.slice(-8).map((e) => ik[e.k] || e.k).join(" ");
         g.font = '6px "Russo One"';
         g.textAlign = "left";
         g.fillStyle = UI_TEXT;
-        g.fillText("\u0412\u0412\u041E\u0414: " + (recent || "\u2014"), 8, 230);
+        g.fillText(t("inputLabel", { seq: recent || "\u2014" }), 8, 230);
         g.textAlign = "right";
         g.fillStyle = b.trainBlock ? "#f08020" : UI_MUTED;
-        g.fillText("\u041C\u0410\u041D\u0415\u041A\u0415\u041D: " + (b.trainBlock ? "\u0411\u041B\u041E\u041A" : "\u0421\u0422\u041E\u0418\u0422"), RW - 8, 230);
+        g.fillText(t("dummyLabel", { state: b.trainBlock ? t("dummyBlock") : t("dummyStand") }), RW - 8, 230);
         g.textAlign = "center";
         g.fillStyle = UI_MUTED;
         const close = Math.abs(b.p1.x - b.p2.x) < 70;
-        g.fillText(isTouchUI() ? close ? "P+K \u2014 \u0411\u0420\u041E\u0421\u041E\u041A \xB7 B \u2014 \u0411\u041B\u041E\u041A \xB7 \u2161 \u2014 \u041F\u0420\u0418\u0401\u041C\u042B" : "B \u2014 \u0411\u041B\u041E\u041A \xB7 \u2161 \u2014 \u041F\u0420\u0418\u0401\u041C\u042B" : close ? "P+K \u2014 \u0411\u0420\u041E\u0421\u041E\u041A \xB7 D+P+K \u2014 \u0417\u0410\u0425\u0412\u0410\u0422 \xB7 T \u2014 \u0411\u041B\u041E\u041A" : "T \u2014 \u0411\u041B\u041E\u041A \xB7 R \u2014 \u0421\u0411\u0420\u041E\u0421 \xB7 ESC \u2014 \u041F\u0420\u0418\u0401\u041C\u042B", RW / 2, 238);
+        g.fillText(isTouchUI() ? close ? t("trainHintTouchClose") : t("trainHintTouchFar") : close ? t("trainHintKbClose") : t("trainHintKbFar"), RW / 2, 238);
       }
       if (S.announce && S.announce.t < 110) {
-        const t2 = S.announce.t;
-        const sc = t2 < 10 ? 3 - t2 * 0.2 : 1;
+        const at = S.announce.t;
+        const sc = at < 10 ? 3 - at * 0.2 : 1;
         let a = 1;
-        if (t2 > 90) a = 1 - (t2 - 90) / 20;
+        if (t > 90) a = 1 - (t - 90) / 20;
         g.save();
         g.globalAlpha = clamp2(a, 0, 1);
         let col = S.announce.col;
@@ -11354,8 +11438,20 @@
         get OPT() {
           return OPT;
         },
+        get lang() {
+          return getLang();
+        },
         get settingsIdx() {
           return S.settingsIdx;
+        },
+        get menuItems() {
+          return menuItems();
+        },
+        get pauseItems() {
+          return pauseItems();
+        },
+        get settingsItems() {
+          return settingsItems();
         },
         get ladder() {
           return S.ladder;
