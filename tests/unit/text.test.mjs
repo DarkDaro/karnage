@@ -83,6 +83,38 @@ test('english game data is complete', () => {
   }
 });
 
+test('touch labels are localized and distinct', () => {
+  const keys = [
+    'touchPunch', 'touchKick', 'touchThrow', 'touchCmdThrow',
+    'touchSpec1', 'touchSpec2', 'touchSuper', 'touchFullscreen',
+    'touchRotate', 'touchRotateHint', 'touchNext', 'touchStart',
+    'touchBack', 'touchMenu', 'touchFight', 'touchContinue', 'touchRematch'
+  ];
+  for (const key of keys) {
+    cleanText(DICT.ru[key], `ru:${key}`);
+    cleanText(DICT.en[key], `en:${key}`);
+    assert.notEqual(DICT.ru[key], DICT.en[key], `${key}: перевод не отличается`);
+    assert.equal(DICT.ru[key], DICT.ru[key].toUpperCase(), `ru:${key}: не капсом`);
+    assert.equal(DICT.en[key], DICT.en[key].toUpperCase(), `en:${key}: не капсом`);
+  }
+  for (const key of ['touchPunchAria', 'touchKickAria', 'touchBlockAria', 'touchThrowAria', 'touchCmdThrowAria', 'touchSpec1Aria', 'touchSpec2Aria', 'touchSuperAria', 'touchPauseAria', 'touchFullscreenAria', 'touchRotateAria', 'touchDpadUp', 'touchDpadDown', 'touchDpadLeft', 'touchDpadRight']) {
+    cleanText(DICT.ru[key], `ru:${key}`);
+    cleanText(DICT.en[key], `en:${key}`);
+  }
+  for (const lang of LANGS) {
+    const labels = ['touchPunch', 'touchKick', 'touchThrow', 'touchCmdThrow', 'touchSpec1', 'touchSpec2', 'touchSuper'].map((key) => DICT[lang][key]);
+    assert.equal(new Set(labels).size, labels.length, `${lang}: подписи кнопок боя повторяются`);
+    if (lang === 'ru') {
+      assert.equal(/[A-Za-z]/.test(labels.join(' ')), false, 'ru: латиница в подписях боя');
+      assert.ok(/^[А-ЯЁ0-9 ]+$/.test(labels.join(' ')), 'ru: посторонние символы в подписях боя');
+    }
+  }
+  cleanText(DICT.ru.pauseDummyBlock.replace('{v}', DICT.ru.on), 'ru:pauseDummyBlock');
+  cleanText(DICT.en.pauseDummyBlock.replace('{v}', DICT.en.on), 'en:pauseDummyBlock');
+  assert.equal(DICT.ru.pauseReset, 'СБРОС ТРЕНИРОВКИ');
+  assert.equal(DICT.en.pauseReset, 'RESET TRAINING');
+});
+
 test('language switch localizes ui and data', () => {
   try {
     assert.equal(getLang(), 'ru');
