@@ -936,6 +936,79 @@ test('settings open from the main menu and persist video toggles', async () => {
   assert.equal(result.closed, 'menu');
 });
 
+test('language setting switches the interface and survives reload', async () => {
+  await page.evaluate(() => {
+    localStorage.removeItem('karnageLang');
+    localStorage.removeItem('karnageArcRun');
+  });
+  await page.reload({ waitUntil: 'load' });
+  await page.waitForFunction(() => Boolean(window.KARNAGE), null, { polling: 100 });
+  const ru = await page.evaluate(() => {
+    const K = window.KARNAGE;
+    K.toLobby('menu');
+    return {
+      lang: K.lang,
+      html: document.documentElement.lang,
+      menu: K.menuItems.map((item) => item.label),
+      settings: K.settingsItems
+    };
+  });
+  assert.equal(ru.lang, 'ru');
+  assert.equal(ru.html, 'ru');
+  assert.ok(ru.menu.includes('НАСТРОЙКИ'));
+  assert.ok(ru.settings.includes('ЯЗЫК: РУС'));
+  const en = await page.evaluate(() => {
+    const K = window.KARNAGE;
+    K.onKey('ArrowDown');
+    K.onKey('ArrowDown');
+    K.onKey('ArrowDown');
+    K.onKey('ArrowDown');
+    K.onKey('Enter');
+    for (let i = 0; i < 7; i += 1) K.onKey('ArrowDown');
+    const before = K.settingsIdx;
+    K.onKey('Enter');
+    return {
+      before,
+      screen: K.GAME,
+      lang: K.lang,
+      html: document.documentElement.lang,
+      stored: localStorage.getItem('karnageLang'),
+      settings: K.settingsItems,
+      menu: K.menuItems.map((item) => item.label)
+    };
+  });
+  assert.equal(en.before, 7);
+  assert.equal(en.lang, 'en');
+  assert.equal(en.html, 'en');
+  assert.equal(en.stored, 'en');
+  assert.ok(en.settings.includes('LANGUAGE: ENG'));
+  assert.ok(en.menu.includes('SETTINGS'));
+  await page.reload({ waitUntil: 'load' });
+  await page.waitForFunction(() => Boolean(window.KARNAGE), null, { polling: 100 });
+  const restored = await page.evaluate(() => {
+    const K = window.KARNAGE;
+    localStorage.removeItem('karnageArcRun');
+    K.toLobby('menu');
+    const lang = K.lang;
+    const menu = K.menuItems.map((item) => item.label);
+    K.onKey('ArrowDown');
+    K.onKey('ArrowDown');
+    K.onKey('ArrowDown');
+    K.onKey('ArrowDown');
+    K.onKey('Enter');
+    for (let i = 0; i < 7; i += 1) K.onKey('ArrowDown');
+    K.onKey('Enter');
+    const back = K.lang;
+    localStorage.removeItem('karnageLang');
+    K.toLobby('menu');
+    return { lang, menu, back, finalMenu: K.menuItems.map((item) => item.label) };
+  });
+  assert.equal(restored.lang, 'en');
+  assert.ok(restored.menu.includes('SETTINGS'));
+  assert.equal(restored.back, 'ru');
+  assert.ok(restored.finalMenu.includes('НАСТРОЙКИ'));
+});
+
 test('combo damage scales and resets with the combo window', async () => {
   const result = await page.evaluate(() => {
     const K = window.KARNAGE;
