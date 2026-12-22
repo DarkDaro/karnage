@@ -1,7 +1,7 @@
 ---
 дата: 2026-12-18
 раздел: порт KARNAGE на Godot (папка godot/)
-статус: этапы 0–3 закрыты (каркас, данные, движение, бой), следующий — P2 и экранный бой
+статус: этап 0 и каркас этапа 1 закрыты (данные, движение, бой, ввод P1/P2), следующий — выбор бойцов и экранный бой
 ---
 
 # Порт KARNAGE на Godot — план и состояние
@@ -40,7 +40,7 @@ godot/
   project.godot              мир 424×240, окно 1272×720, stretch canvas_items/keep, nearest
   main.tscn                  главная сцена (Node2D + scripts/main.gd)
   scripts/
-    main.gd                  ввод P1, цикл боя, разделение бойцов, HUD, отрисовка-заглушка
+    main.gd                  ввод P1/P2, цикл боя, разделение бойцов, HUD, отрисовка-заглушка
     characters.gd            class_name Characters — загрузка JSON, by_id/roster/boss/dummy
     fighter.gd               class_name Fighter — состояния, физика, нормалы, попадания
     combat.gd                class_name Combat — resolve_hit, блок, стан, спад урона, нокдаун
@@ -50,6 +50,7 @@ godot/
     test_characters.gd       headless-проверка данных и кириллицы
     test_fighter.gd          headless-проверка движения и приседания
     test_combat.gd           headless-проверка боя и правил против станлока
+    test_input.gd            headless-проверка Input Map и управления P2
 ```
 
 ## Что уже сделано
@@ -71,10 +72,13 @@ godot/
 ### Движение (Эмбер)
 - `Fighter`: состояния `idle`, `walk`, `crouch`, `jump`, `block`, `atk`, `hit`, `down`, `getup`;
   гравитация 0.42, прыжок `-jmp`, присед, стены 16..744, разворот к противнику.
-- Ввод: `A/D` — ходьба, `W` — прыжок, `S` — присед, `L` — блок, `J` — удар рукой,
-  `K` — удар ногой, `R` — сброс боя. Действия регистрируются в `main.gd` через `InputMap`
-  (физические клавиши), в `project.godot` Input Map пока не вынесен.
+- Ввод: P1 — `A/D` ходьба, `W` прыжок, `S` присед, `L` блок, `J` рука, `K` нога;
+  P2 — стрелки `←/→` ходьба, `↑` прыжок, `↓` присед, `P` блок, `I` рука, `O` нога;
+  `R` — сброс боя. Действия `p1_*`, `p2_*`, `reset` объявлены в `project.godot` (`[input]`,
+  физические клавиши), `main.gd` читает их через `_read_player(prefix)`.
 - `test_fighter.gd`: скорость ходьбы, прыжок и приземление, присед, упор в обе стены.
+- `test_input.gd`: все 15 действий и их клавиши в Input Map, P2 ходит, бьёт, прыгает и
+  блокирует по реальным событиям клавиш, ввод P2 не двигает P1.
 
 ### Бой
 - `Combat` (порт `src/game/combat.js`): `resolve_hit`, `combo_scale`, `hit_stun_for`,
@@ -131,8 +135,8 @@ godot/
 - [x] Данные бойцов в JSON и загрузчик.
 - [x] Движение и ввод P1.
 - [x] Два бойца на арене, нормалы, блок, HP, HUD, KO.
-- [ ] Управление P2 (стрелки/I O P) и выбор бойцов.
-- [ ] Экранный прогон боя на реальном окне.
+- [x] Управление P2 (стрелки/I/O/P) и вынос Input Map в `project.godot`.
+- [ ] Выбор бойцов и экранный прогон боя на реальном окне.
 
 ### Этап 2 — боевое ядро
 - [ ] Буфер ввода и относительные направления (`matchRel`, окна бросков, hitstop-очередь).
@@ -190,6 +194,7 @@ godot --headless --path godot --quit-after 5
 godot --headless --path godot --script res://tests/test_characters.gd
 godot --headless --path godot --script res://tests/test_fighter.gd
 godot --headless --path godot --script res://tests/test_combat.gd
+godot --headless --path godot --script res://tests/test_input.gd
 ```
 
 После правки скриптов — `--import --quit` перед тестами, если менялись `class_name`.
@@ -217,13 +222,14 @@ godot --headless --path godot --script res://tests/test_combat.gd
 
 ## Следующие шаги
 
-1. P2-управление (стрелки, `I`/`O`/`P`) и разворот по вводу; вынести Input Map в
-   `project.godot`.
-2. Буфер ввода, `matchRel`, спецприёмы и снаряды (сначала Эмбер: `DRP` и `DRK`).
-3. Раунды и фазы матча в `scripts/match.gd` вместо локального KO в `combat.gd`.
-4. Перенос рендера бойцов (`fighter_art.gd`) и HUD из `render.js`.
-5. Арена из ассетов + FX-атласы + аудиобанк.
-6. Экспорт Windows exe, затем Web и mobile-проверка.
+1. ~~P2-управление (стрелки, `I`/`O`/`P`), разворот по вводу и Input Map в
+   `project.godot`~~ — сделано 2026-12-23.
+2. Экранный прогон на реальном окне и выбор бойцов (P1/P2).
+3. Буфер ввода, `matchRel`, спецприёмы и снаряды (сначала Эмбер: `DRP` и `DRK`).
+4. Раунды и фазы матча в `scripts/match.gd` вместо локального KO в `combat.gd`.
+5. Перенос рендера бойцов (`fighter_art.gd`) и HUD из `render.js`.
+6. Арена из ассетов + FX-атласы + аудиобанк.
+7. Экспорт Windows exe, затем Web и mobile-проверка.
 
 ## Ссылки
 

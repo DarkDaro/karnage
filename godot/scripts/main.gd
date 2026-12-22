@@ -12,36 +12,37 @@ const BORDER := Color("0e0b08")
 const OUTLINE := Color("0e0b08")
 const SHADOW := Color(0, 0, 0, 0.35)
 
-const P1_KEYS := {
-	"move_left": KEY_A,
-	"move_right": KEY_D,
-	"jump": KEY_W,
-	"crouch": KEY_S,
-	"punch": KEY_J,
-	"kick": KEY_K,
-	"block": KEY_L,
-	"reset": KEY_R,
-}
+# 2026-12-23: действия перенесены в project.godot [input], ручная регистрация не нужна.
+# const P1_KEYS := {
+# 	"move_left": KEY_A,
+# 	"move_right": KEY_D,
+# 	"jump": KEY_W,
+# 	"crouch": KEY_S,
+# 	"punch": KEY_J,
+# 	"kick": KEY_K,
+# 	"block": KEY_L,
+# 	"reset": KEY_R,
+# }
 
 var p1: Fighter
 var p2: Fighter
 
 
 func _ready() -> void:
-	_setup_input()
 	p1 = Fighter.new(Characters.by_id(0))
 	p2 = Fighter.new(Characters.by_id(3))
 	_reset()
 	queue_redraw()
 
 
-func _setup_input() -> void:
-	for action: String in P1_KEYS:
-		if not InputMap.has_action(action):
-			InputMap.add_action(action)
-			var ev := InputEventKey.new()
-			ev.physical_keycode = P1_KEYS[action]
-			InputMap.action_add_event(action, ev)
+# 2026-12-23: действия перенесены в project.godot [input], ручная регистрация не нужна.
+# func _setup_input() -> void:
+# 	for action: String in P1_KEYS:
+# 		if not InputMap.has_action(action):
+# 			InputMap.add_action(action)
+# 			var ev := InputEventKey.new()
+# 			ev.physical_keycode = P1_KEYS[action]
+# 			InputMap.action_add_event(action, ev)
 
 
 func _reset() -> void:
@@ -49,20 +50,23 @@ func _reset() -> void:
 	p2.reset(258.0, -1)
 
 
+func _read_player(prefix: String) -> Dictionary:
+	return {
+		"l": Input.is_action_pressed(prefix + "left"),
+		"r": Input.is_action_pressed(prefix + "right"),
+		"pu": Input.is_action_just_pressed(prefix + "jump"),
+		"d": Input.is_action_pressed(prefix + "crouch"),
+		"b": Input.is_action_pressed(prefix + "block"),
+		"pP": Input.is_action_just_pressed(prefix + "punch"),
+		"pK": Input.is_action_just_pressed(prefix + "kick"),
+	}
+
+
 func _physics_process(_delta: float) -> void:
 	if Input.is_action_just_pressed("reset"):
 		_reset()
-	var inp := {
-		"l": Input.is_action_pressed("move_left"),
-		"r": Input.is_action_pressed("move_right"),
-		"pu": Input.is_action_just_pressed("jump"),
-		"d": Input.is_action_pressed("crouch"),
-		"b": Input.is_action_pressed("block"),
-		"pP": Input.is_action_just_pressed("punch"),
-		"pK": Input.is_action_just_pressed("kick"),
-	}
-	p1.update(inp, p2)
-	p2.update({}, p1)
+	p1.update(_read_player("p1_"), p2)
+	p2.update(_read_player("p2_"), p1)
 	_separate(p1, p2)
 	queue_redraw()
 
